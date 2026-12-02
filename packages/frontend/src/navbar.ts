@@ -138,8 +138,8 @@ export const navbarItemDef = reactive<{
 		title: i18n.ts.noctuneGames,
 		icon: 'ti ti-device-gamepad-2',
 		action: () => {
-			// まだ URL は公開しない。クリックしても遷移せず、Coming soon を出すだけ。
-			os.alert({ type: 'info', title: i18n.ts.noctuneGames, text: 'Coming soon' });
+			// 同じタブで遷移。ログイン済みなら許可画面を挟まず入る（サーバー側の trusted client 設定）。
+			window.location.href = 'https://game.noc.ski/login?rd=/';
 		},
 	},
 	achievements: {

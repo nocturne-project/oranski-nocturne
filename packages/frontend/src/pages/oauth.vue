@@ -7,7 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 <PageWithAnimBg>
 	<div :class="$style.formContainer">
 		<div :class="$style.form">
+			<div v-if="autoApproving" :class="$style.auto"><MkLoading/></div>
 			<MkAuthConfirm
+				v-else
 				ref="authRoot"
 				:name="name"
 				:icon="logo"
@@ -25,6 +27,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 import * as Misskey from 'misskey-js';
 import { definePage } from '@/page.js';
 import MkAuthConfirm from '@/components/MkAuthConfirm.vue';
+import { $i } from '@/i.js';
+import { ref } from 'vue';
 
 const transactionIdMeta = window.document.querySelector<HTMLMetaElement>('meta[name="misskey:oauth:transaction-id"]');
 if (transactionIdMeta) {
@@ -65,6 +69,14 @@ function doPost(token: string, decision: 'accept' | 'deny') {
 	form.submit();
 }
 
+// 運営の自前サービス（サーバーが trusted を付けた client）で、ログイン済みなら許可画面を飛ばして承認する。
+// 未ログインのときは従来どおり MkAuthConfirm でログインさせる。
+const trusted = window.document.querySelector<HTMLMetaElement>('meta[name="misskey:oauth:trusted"]')?.content === '1';
+const autoApproving = ref(trusted && $i != null);
+if (trusted && $i != null) {
+	doPost($i.token, 'accept');
+}
+
 function onAccept(token: string) {
 	doPost(token, 'accept');
 }
@@ -86,6 +98,10 @@ definePage(() => ({
 	box-sizing: border-box;
 	display: grid;
 	place-content: center;
+}
+
+.auto {
+	padding: 48px 0;
 }
 
 .form {

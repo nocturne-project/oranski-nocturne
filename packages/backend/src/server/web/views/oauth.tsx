@@ -11,6 +11,7 @@ export function OAuthPage(props: CommonProps<{
 	clientName: string;
 	clientLogo?: string;
 	scope: string[];
+	trusted?: boolean;
 }>) {
 
 	//- Should be removed by the page when it loads, so that it won't needlessly
@@ -23,6 +24,7 @@ export function OAuthPage(props: CommonProps<{
 				<meta name="misskey:oauth:client-name" content={props.clientName} />
 				{props.clientLogo ? <meta name="misskey:oauth:client-logo" content={props.clientLogo} /> : null}
 				<meta name="misskey:oauth:scope" content={props.scope.join(' ')} />
+				{props.trusted ? <meta name="misskey:oauth:trusted" content="1" /> : null}
 			</>
 		);
 	}

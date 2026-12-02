@@ -45,6 +45,14 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 // Follows https://indieauth.spec.indieweb.org/#client-identifier
 // This is also mostly similar to https://developers.google.com/identity/protocols/oauth2/web-server#uri-validation
 // although Google has stricter rule.
+// 運営の自前サービス（ノクターンゲームズ等のログイン中継）は、ログイン済みの人に許可画面を出さず自動で承認する。
+// 対象の client_id はリポジトリに書かず、デプロイ側の環境変数で与える（blocked-auth-apps.ts と同じ方式）。
+// MISSKEY_TRUSTED_AUTH_CLIENT_IDS: client_id の URL（完全一致、カンマ区切り）
+function isTrustedAuthClient(clientId: string): boolean {
+	const list = (process.env.MISSKEY_TRUSTED_AUTH_CLIENT_IDS ?? '').split(',').map(v => v.trim()).filter(v => v !== '');
+	return list.includes(clientId);
+}
+
 function validateClientId(raw: string): URL {
 	// "Clients are identified by a [URL]."
 	const url = ((): URL => {
@@ -574,6 +582,7 @@ export class OAuth2ProviderService implements OnApplicationShutdown {
 					clientName: clientInfo.name,
 					clientLogo: clientInfo.logo ?? undefined,
 					scope: authorizationRequest.scopes,
+					trusted: isTrustedAuthClient(clientInfo.id),
 				}));
 			} catch (error) {
 				const OAuthProviderError = normalizeOAuthProviderError(error);
