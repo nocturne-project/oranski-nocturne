@@ -4,13 +4,9 @@
  */
 
 import { Inject, Injectable } from '@nestjs/common';
-import { In, LessThan } from 'typeorm';
+import { In, LessThan, IsNull, Not } from 'typeorm';
 import { DI } from '@/di-symbols.js';
-import type {
-	AntennasRepository,
-	RoleAssignmentsRepository,
-	UserIpsRepository,
-} from '@/models/_.js';
+import type { AntennasRepository, RoleAssignmentsRepository, UserIpsRepository, UserSignupIpsRepository, UserPendingsRepository } from '@/models/_.js';
 import type Logger from '@/logger.js';
 import { bindThis } from '@/decorators.js';
 import { IdService } from '@/core/IdService.js';
@@ -32,6 +28,12 @@ export class CleanProcessorService {
 		@Inject(DI.userIpsRepository)
 		private userIpsRepository: UserIpsRepository,
 
+		@Inject(DI.userSignupIpsRepository)
+		private userSignupIpsRepository: UserSignupIpsRepository,
+
+		@Inject(DI.userPendingsRepository)
+		private userPendingsRepository: UserPendingsRepository,
+
 		@Inject(DI.antennasRepository)
 		private antennasRepository: AntennasRepository,
 
@@ -49,8 +51,22 @@ export class CleanProcessorService {
 	public async process(): Promise<void> {
 		this.logger.info('Cleaning...');
 
+		const ipExpiresBefore = new Date(Date.now() - (1000 * 60 * 60 * 24 * 90));
+
 		this.userIpsRepository.delete({
-			createdAt: LessThan(new Date(Date.now() - (1000 * 60 * 60 * 24 * 90))),
+			createdAt: LessThan(ipExpiresBefore),
+		});
+
+		this.userSignupIpsRepository.delete({
+			createdAt: LessThan(ipExpiresBefore),
+		});
+
+		// メール認証を終えなかった登録申請の IP も同じ期間で消す
+		this.userPendingsRepository.update({
+			id: LessThan(this.idService.gen(ipExpiresBefore.getTime())),
+			signupIp: Not(IsNull()),
+		}, {
+			signupIp: null,
 		});
 
 		// 使われてないアンテナを停止

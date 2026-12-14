@@ -119,6 +119,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<MkFolder>
 						<template #icon><i class="ti ti-password"></i></template>
 						<template #label>IP</template>
+						<div v-if="info.signupIp" class="_monospace" style="margin-bottom: 1em;">signup: {{ info.signupIp }}</div>
 						<MkInfo v-if="!iAmAdmin" warn>{{ i18n.ts.requireAdminForView }}</MkInfo>
 						<MkInfo v-else>The date is the IP address was first acknowledged.</MkInfo>
 						<template v-if="iAmAdmin && ips">

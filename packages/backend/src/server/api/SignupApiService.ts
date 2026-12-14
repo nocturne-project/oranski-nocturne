@@ -7,7 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { IsNull, LessThanOrEqual } from 'typeorm';
 import { DI } from '@/di-symbols.js';
-import type { RegistrationTicketsRepository, UsedUsernamesRepository, UserPendingsRepository, UserProfilesRepository, UsersRepository, MiRegistrationTicket, MiMeta } from '@/models/_.js';
+import type { RegistrationTicketsRepository, UsedUsernamesRepository, UserPendingsRepository, UserProfilesRepository, UsersRepository, MiRegistrationTicket, MiMeta, UserSignupIpsRepository, MiUser } from '@/models/_.js';
 import type { Config } from '@/config.js';
 import { CaptchaService } from '@/core/CaptchaService.js';
 import { IdService } from '@/core/IdService.js';
@@ -48,6 +48,9 @@ export class SignupApiService {
 
 		@Inject(DI.registrationTicketsRepository)
 		private registrationTicketsRepository: RegistrationTicketsRepository,
+
+		@Inject(DI.userSignupIpsRepository)
+		private userSignupIpsRepository: UserSignupIpsRepository,
 
 		private userEntityService: UserEntityService,
 		private idService: IdService,
@@ -287,6 +290,7 @@ export class SignupApiService {
 					email: emailAddress!,
 					username: username,
 					password: hash,
+					signupIp: this.meta.enableIpLogging ? request.ip : null,
 				});
 
 				const link = `${this.config.url}/signup-complete/${code}`;
@@ -318,6 +322,8 @@ export class SignupApiService {
 				const { account, secret } = await this.signupService.signup({
 					username, password, host,
 				});
+
+				await this.recordSignupIp(account.id, request.ip, new Date());
 
 				if (ticket) {
 					await this.registrationTicketsRepository.update(ticket.id, {
@@ -354,6 +360,20 @@ export class SignupApiService {
 				if (ticket) await this.releaseRegistrationTicket(ticket);
 				throw new FastifyReplyError(400, errorMessage);
 			}
+		}
+	}
+
+	/**
+	 * /api/signup 時点の IP を記録する。失敗しても登録は続ける
+	 */
+	@bindThis
+	private async recordSignupIp(userId: MiUser['id'], ip: string, createdAt: Date): Promise<void> {
+		if (!this.meta.enableIpLogging) return;
+		try {
+			await this.userSignupIpsRepository.insert({ userId, ip, createdAt });
+		} catch {
+			// エラーの内容には IP が含まれるので出さない
+			console.error(`Failed to record signup IP (userId: ${userId})`);
 		}
 	}
 
@@ -444,6 +464,11 @@ export class SignupApiService {
 				username: pendingUser.username,
 				passwordHash: pendingUser.password,
 			});
+
+			// メール認証の経路では、認証リンクを開いた IP ではなく /api/signup の IP を残す
+			if (pendingUser.signupIp != null) {
+				await this.recordSignupIp(account.id, pendingUser.signupIp, this.idService.parse(pendingUser.id).date);
+			}
 
 			this.userPendingsRepository.delete({
 				id: pendingUser.id,

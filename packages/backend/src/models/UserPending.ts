@@ -31,4 +31,10 @@ export class MiUserPending {
 		length: 128,
 	})
 	public password: string;
+
+	// /api/signup 時点の IP(IP の記録が有効なときだけ)
+	@Column('varchar', {
+		length: 128, nullable: true,
+	})
+	public signupIp: string | null;
 }

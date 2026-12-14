@@ -12613,6 +12613,7 @@ export interface operations {
                         lastActiveDate: string | null;
                         moderationNote: string;
                         suspendedReason: string | null;
+                        signupIp: string | null;
                         signins: components['schemas']['Signin'][];
                         policies: components['schemas']['RolePolicies'];
                         roles: components['schemas']['Role'][];
