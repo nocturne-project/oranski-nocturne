@@ -6,6 +6,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { SignupApiService } from '@/server/api/SignupApiService.js';
 import { CleanProcessorService } from '@/queue/processors/CleanProcessorService.js';
+import ShowUser from '@/server/api/endpoints/admin/show-user.js';
 
 // DB を使わず、依存だけを差し替えて登録時 IP の扱いを確かめる
 function make<T>(cls: { prototype: T }, fields: Record<string, unknown>): T {
@@ -99,5 +100,29 @@ describe('登録時 IP の記録', () => {
 		const limit = userSignupIpsRepository.delete.mock.calls[0][0].createdAt.value as Date;
 		expect(Math.round((Date.now() - limit.getTime()) / 86400000)).toBe(90);
 		expect(userPendingsRepository.update).toHaveBeenCalledWith(expect.anything(), { signupIp: null });
+	});
+
+	test('admin/show-user の signupIp は管理者にだけ返す(それ以外は DB も引かない)', async () => {
+		const findOneBy = vi.fn(async () => ({ ip: '198.51.100.1' }));
+		const endpoint = new ShowUser(
+			{ findOneBy: async () => ({ id: 'u1', lastActiveDate: null }), findOneByOrFail: async ({ id }: { id: string }) => ({ id }) } as any,
+			{ findOneBy: async () => ({ userId: 'u1' }) } as any,
+			{ findBy: async () => [] } as any,
+			{ findOneBy } as any,
+			{
+				isModerator: async () => false,
+				isAdministrator: async (u: { id: string }) => u.id === 'admin',
+				getUserPolicies: async () => ({ canPublicNote: true }),
+				getUserAssigns: async () => [],
+				getUserRoles: async () => [],
+			} as any,
+			{ packMany: async () => [] } as any,
+			{} as any,
+		);
+		const show = (meId: string) => endpoint.exec({ userId: 'aaaaaaaaaa' }, { id: meId } as any, null) as Promise<any>;
+
+		expect((await show('moderator')).signupIp).toBeNull();
+		expect(findOneBy).not.toHaveBeenCalled();
+		expect((await show('admin')).signupIp).toBe('198.51.100.1');
 	});
 });

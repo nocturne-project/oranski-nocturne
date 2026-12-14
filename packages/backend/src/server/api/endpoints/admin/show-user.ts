@@ -232,12 +232,14 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const isSilenced = !(await this.roleService.getUserPolicies(user.id)).canPublicNote;
 
 			const _me = await this.usersRepository.findOneByOrFail({ id: me.id });
-			if (!await this.roleService.isAdministrator(_me) && await this.roleService.isAdministrator(user)) {
+			const isMeAdmin = await this.roleService.isAdministrator(_me);
+			if (!isMeAdmin && await this.roleService.isAdministrator(user)) {
 				throw new Error('cannot show info of admin');
 			}
 
 			const signins = await this.signinsRepository.findBy({ userId: user.id });
-			const signupIp = await this.userSignupIpsRepository.findOneBy({ userId: user.id });
+			// IP は admin/get-user-ips と同じく管理者だけに返す(このエンドポイント自体はモデレーターも使える)
+			const signupIp = isMeAdmin ? await this.userSignupIpsRepository.findOneBy({ userId: user.id }) : null;
 
 			const roleAssigns = await this.roleService.getUserAssigns(user.id);
 			const roles = await this.roleService.getUserRoles(user.id);
