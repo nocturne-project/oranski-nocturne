@@ -477,6 +477,12 @@ export * as 'chat/rooms/invitations/ignore' from './endpoints/chat/rooms/invitat
 export * as 'chat/rooms/invitations/inbox' from './endpoints/chat/rooms/invitations/inbox.js';
 export * as 'chat/rooms/invitations/outbox' from './endpoints/chat/rooms/invitations/outbox.js';
 export * as 'chat/history' from './endpoints/chat/history.js';
+export * as 'chat/friends' from './endpoints/chat/friends.js';
+export * as 'chat/unread-counts' from './endpoints/chat/unread-counts.js';
+export * as 'chat/profile/show' from './endpoints/chat/profile/show.js';
+export * as 'chat/profile/update' from './endpoints/chat/profile/update.js';
+export * as 'chat/messages/send-special' from './endpoints/chat/messages/send-special.js';
+export * as 'chat/messages/act' from './endpoints/chat/messages/act.js';
 export * as 'chat/read-all' from './endpoints/chat/read-all.js';
 export * as 'chat/get-secret-mode-for-user' from './endpoints/chat/get-secret-mode-for-user.js';
 export * as 'chat/set-secret-mode-for-user' from './endpoints/chat/set-secret-mode-for-user.js';

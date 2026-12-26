@@ -140,6 +140,7 @@ import {
 	PaintChatBlock,
 	PaintChatPublish,
 	PaintChatSetting,
+	MiChatProfile,
 } from './_.js';
 import type { Provider } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
@@ -603,6 +604,12 @@ const $chatRoomInvitationsRepository: Provider = {
 const $chatApprovalsRepository: Provider = {
 	provide: DI.chatApprovalsRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChatApproval).extend(miRepository as MiRepository<MiChatApproval>),
+	inject: [DI.db],
+};
+
+const $chatProfilesRepository: Provider = {
+	provide: DI.chatProfilesRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChatProfile).extend(miRepository as MiRepository<MiChatProfile>),
 	inject: [DI.db],
 };
 
@@ -1071,6 +1078,7 @@ const $paintChatSettingsRepository: Provider = {
 		$paintChatBlocksRepository,
 		$paintChatPublishesRepository,
 		$paintChatSettingsRepository,
+		$chatProfilesRepository,
 	],
 	exports: [
 		$usersRepository,
@@ -1205,6 +1213,7 @@ const $paintChatSettingsRepository: Provider = {
 		$paintChatBlocksRepository,
 		$paintChatPublishesRepository,
 		$paintChatSettingsRepository,
+		$chatProfilesRepository,
 	],
 })
 export class RepositoryModule {

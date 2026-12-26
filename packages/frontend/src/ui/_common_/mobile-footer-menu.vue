@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div ref="rootEl" :class="$style.root">
+<div v-if="!isInActiveChat" ref="rootEl" :class="[$style.root, { [$style.withChat]: chatAvailable }]">
 	<button :class="$style.item" class="_button" @click="drawerMenuShowing = true">
 		<div :class="$style.itemInner">
 			<i :class="$style.itemIcon" class="ti ti-menu-2"></i><span v-if="menuIndicated" :class="$style.itemIndicator" class="_blink"><i class="_indicatorCircle"></i></span>
@@ -26,15 +26,22 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</div>
 	</button>
 
+	<button v-if="chatAvailable" :class="$style.item" class="_button" aria-label="チャット" @click="mainRouter.push('/chat')">
+		<div :class="$style.itemInner">
+			<i :class="$style.itemIcon" class="ti ti-messages"></i>
+			<span v-if="$i?.hasUnreadChatMessages" :class="$style.itemIndicator" class="_blink"><i class="_indicatorCircle"></i></span>
+		</div>
+	</button>
+
 	<button :class="$style.item" class="_button" @click="widgetsShowing = true">
 		<div :class="$style.itemInner">
 			<i :class="$style.itemIcon" class="ti ti-apps"></i>
 		</div>
 	</button>
 
-	<button :class="[$style.item, $style.post]" class="_button" @click="shouldShowChatIcon ? openChatCompose() : os.post()">
+	<button :class="[$style.item, $style.post]" class="_button" @click="os.post()">
 		<div :class="$style.itemInner">
-			<i :class="[$style.itemIcon, shouldShowChatIcon ? 'ti ti-send' : 'ti ti-pencil']"></i>
+			<i :class="$style.itemIcon" class="ti ti-pencil"></i>
 		</div>
 	</button>
 </div>
@@ -47,74 +54,13 @@ import * as os from '@/os.js';
 import { mainRouter } from '@/router.js';
 import { navbarItemDef } from '@/navbar.js';
 
-const isInChatPage = computed(() => {
-	const path = mainRouter.currentRoute.value.path;
-	// チャット関連のパス: /chat で始まる全てのページ
-	return path.startsWith('/chat');
-});
-
+// トーク画面では下のバーを出さない(入力欄を下端に置く)
 const isInActiveChat = computed(() => {
 	const path = mainRouter.currentRoute.value.path;
-	// アクティブなチャット画面: /chat/user/:userId または /chat/room/:roomId
 	return path.startsWith('/chat/user/') || path.startsWith('/chat/room/');
 });
 
-const shouldShowChatIcon = computed(() => {
-	return isInActiveChat.value;
-});
-
-function openChatCompose() {
-	// より具体的なセレクターでMisskeyの送信ボタンを探す
-	const sendButton = window.document.querySelector(
-		'button[data-cy-send], ' +
-		'button.send-button, ' +
-		'button[type="submit"], ' +
-		'form button:last-child, ' +
-		'button:has(i.ti-paper-plane), ' +
-		'button:has(i.ti-send)'
-	);
-
-	if (sendButton && !(sendButton as HTMLButtonElement).disabled) {
-		(sendButton as HTMLButtonElement).click();
-		return;
-	}
-
-	// フォールバック: メッセージ入力欄にEnterを送信
-	const messageInput = window.document.querySelector(
-		'textarea[data-cy-message-input], ' +
-		'textarea[placeholder*="メッセージ"], ' +
-		'textarea[placeholder*="message"], ' +
-		'.message-input textarea, ' +
-		'.chat-input textarea'
-	);
-
-	if (messageInput && (messageInput as HTMLTextAreaElement).value.trim()) {
-		// Ctrl+Enterで送信を試行
-		const ctrlEnterEvent = new KeyboardEvent('keydown', {
-			key: 'Enter',
-			code: 'Enter',
-			keyCode: 13,
-			which: 13,
-			ctrlKey: true,
-			bubbles: true,
-			cancelable: true
-		});
-		messageInput.dispatchEvent(ctrlEnterEvent);
-
-		// 通常のEnterも試行
-		window.setTimeout(() => {
-			const enterEvent = new KeyboardEvent('keydown', {
-				key: 'Enter',
-				code: 'Enter',
-				keyCode: 13,
-				which: 13,
-				bubbles: true,
-				cancelable: true
-			});
-			messageInput.dispatchEvent(enterEvent);
-		}, 100);
-	}
-}
+const chatAvailable = computed(() => $i != null && $i.policies.chatAvailability !== 'unavailable');
 
 const drawerMenuShowing = defineModel<boolean>('drawerMenuShowing');
 const widgetsShowing = defineModel<boolean>('widgetsShowing');
@@ -158,6 +104,10 @@ watch(rootEl, () => {
 	border-top: solid 0.5px var(--MI_THEME-divider);
 }
 
+.withChat {
+	grid-template-columns: repeat(6, 1fr);
+}
+
 // キーボード表示中はsafe-area余白を削除
 // ホームインジケーター領域はキーボードの裏に隠れるため不要
 :global(html.keyboard-open) .root {
@@ -166,6 +116,9 @@ watch(rootEl, () => {
 
 .item {
 	padding: 12px 0;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
 
 	&:first-child {
 		padding-left: 12px;

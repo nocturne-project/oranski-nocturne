@@ -15,6 +15,7 @@ import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { ChatEntityService } from '@/core/entities/ChatEntityService.js';
 import { ApRendererService } from '@/core/activitypub/ApRendererService.js';
 import { PushNotificationService } from '@/core/PushNotificationService.js';
+import { isJankenFinished, isPollClosed, publicChatMeta, type ChatMeta } from '@/misc/chat-game.js';
 import { bindThis } from '@/decorators.js';
 import type { ChatApprovalsRepository, ChatMessagesRepository, ChatRoomInvitationsRepository, ChatRoomMembershipsRepository, ChatRoomsRepository, ChatSecretSettingsRepository, MiChatMessage, MiChatRoom, MiChatRoomMembership, MiDriveFile, MiUser, MutingsRepository, UsersRepository } from '@/models/_.js';
 import { UserBlockingService } from '@/core/UserBlockingService.js';
@@ -138,6 +139,7 @@ export class ChatService {
 		text?: string | null;
 		file?: MiDriveFile | null;
 		uri?: string | null;
+		meta?: ChatMeta | null;
 	}): Promise<Packed<'ChatMessageLiteFor1on1'>> {
 		console.log('🚀 [DEBUG] ChatService.createMessageToUser called', {
 			fromUserId: fromUser.id,
@@ -220,6 +222,7 @@ export class ChatService {
 			uri: params.uri ?? null,
 			expiresAt: expiresAt,
 			isSystemMessage: false,
+			meta: (params.meta ?? null) as any,
 		} satisfies Partial<MiChatMessage>;
 
 		console.log('💾 [DEBUG] ChatService: Inserting message into database...', {
@@ -287,6 +290,7 @@ export class ChatService {
 		text?: string | null;
 		file?: MiDriveFile | null;
 		uri?: string | null;
+		meta?: ChatMeta | null;
 	}): Promise<Packed<'ChatMessageLiteForRoom'>> {
 		const memberships = (await this.chatRoomMembershipsRepository.findBy({ roomId: toRoom.id })).map(m => ({
 			userId: m.userId,
@@ -315,6 +319,7 @@ export class ChatService {
 			uri: params.uri ?? null,
 			expiresAt: expiresAt,
 			isSystemMessage: false,
+			meta: (params.meta ?? null) as any,
 		} satisfies Partial<MiChatMessage>;
 
 		const inserted = await this.chatMessagesRepository.insertOne(message);
@@ -1142,6 +1147,55 @@ export class ChatService {
 		const memberships = await query.take(limit).getMany();
 
 		return memberships;
+	}
+
+	/** じゃんけんの手・アンケートの票を入れる */
+	@bindThis
+	public async actOnMessage(messageId: MiChatMessage['id'], userId: MiUser['id'], choice: number): Promise<Record<string, any> | null> {
+		const message = await this.chatMessagesRepository.findOneBy({ id: messageId });
+		if (message == null || message.meta == null) throw new ChatMessageAccessError('no such message');
+
+		if (message.toRoomId) {
+			const room = await this.chatRoomsRepository.findOneByOrFail({ id: message.toRoomId });
+			if (!(await this.isRoomMember(room, userId))) throw new ChatMessageAccessError('no such message');
+		} else if (message.fromUserId !== userId && message.toUserId !== userId) {
+			throw new ChatMessageAccessError('no such message');
+		}
+
+		const meta = message.meta as ChatMeta;
+		if (meta.type === 'janken') {
+			if (choice > 2 || isJankenFinished(meta) || !meta.participants.includes(userId) || meta.choices[userId] != null) {
+				throw new ChatMessageAccessError('cannot act');
+			}
+		} else if (meta.type === 'poll') {
+			if (choice >= meta.options.length || isPollClosed(meta)) throw new ChatMessageAccessError('cannot act');
+		} else {
+			throw new ChatMessageAccessError('cannot act');
+		}
+
+		// 同時に押されても互いの選択を消さないよう、1 文の SQL で自分の分だけ書く。じゃんけんは出し直せない
+		const query = this.chatMessagesRepository.createQueryBuilder().update()
+			.set({ meta: () => 'jsonb_set("meta", ARRAY[\'choices\', :uid]::text[], to_jsonb(CAST(:choice AS integer)), true)' })
+			.where('id = :id', { id: message.id })
+			.setParameters({ uid: userId, choice });
+		if (meta.type === 'janken') query.andWhere('("meta" -> \'choices\' -> CAST(:uid AS text)) IS NULL');
+		await query.execute();
+
+		return await this.publishMetaUpdate(message.id, userId);
+	}
+
+	@bindThis
+	public async publishMetaUpdate(messageId: MiChatMessage['id'], meId?: MiUser['id']): Promise<Record<string, any> | null> {
+		const message = await this.chatMessagesRepository.findOneBy({ id: messageId });
+		if (message == null) return null;
+
+		const body = { messageId: message.id, meta: publicChatMeta(message.meta) };
+		if (message.toRoomId) {
+			this.globalEventService.publishChatRoomStream(message.toRoomId, 'update', body);
+		} else {
+			this.globalEventService.publishChatUserStream(message.fromUserId, message.toUserId!, 'update', body);
+		}
+		return publicChatMeta(message.meta, meId);
 	}
 
 	@bindThis

@@ -4,76 +4,60 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<!-- システムメッセージの場合 -->
-<div v-if="(message as any).isSystemMessage" :class="$style.systemMessage">
-	<div :class="$style.systemMessageText">
-		<i class="ti ti-info-circle"></i>
-		{{ message.text }}
-	</div>
+<div v-if="(message as any).isSystemMessage" :class="[$style.system, { [$style.systemSecret]: (message as any).meta?.isSecretMessageMode }]">
+	<span :class="$style.systemText">{{ (message as any).meta?.isSecretMessageMode ? '内緒の会話を開始 · 24時間で消えます' : message.text }}</span>
 </div>
-<!-- 通常メッセージの場合 -->
-<div v-else :class="[$style.root, { [$style.isMe]: isMe, [$style.isSecret]: isSecretMessage }]">
-	<MkAvatar :class="[$style.avatar, prefer.s.useStickyIcons ? $style.useSticky : null]" :user="message.fromUser!" :link="!isMe" :preview="false"/>
-	<div :class="[$style.body, message.file != null ? $style.fullWidth : null]" @contextmenu.stop="onContextmenu">
-		<div :class="$style.header">
-			<MkUserName v-if="!isMe && prefer.s['chat.showSenderName'] && message.fromUser != null" :user="message.fromUser"/>
-			<div v-if="isSecretMessage" :class="$style.secretIcon">
-				<i class="ti ti-eye-off"></i>
+<div v-else :class="[$style.root, { [$style.isMe]: isMe, [$style.isSecret]: isSecretMessage, [$style.grouped]: grouped }]">
+	<div v-if="!isMe" :class="$style.avatarCol">
+		<MkAvatar v-if="!grouped && message.fromUser != null" :class="$style.avatar" :user="message.fromUser" :link="true" :preview="false"/>
+	</div>
+	<div :class="$style.col">
+		<MkUserName v-if="!isMe && !grouped && showName && message.fromUser != null" :class="$style.name" :user="message.fromUser"/>
+		<div :class="$style.line">
+			<XCard v-if="card" :message="message" @contextmenu.stop="onContextmenu"/>
+			<div v-else-if="isStamp" :class="$style.stamp" @click="onBubbleClick" @contextmenu.stop="onContextmenu">
+				<MkCustomEmoji :name="meta!.emoji" :normal="true" :useOriginalSize="true" :class="$style.stampImage"/>
 			</div>
-		</div>
-		<MkFukidashi :class="[$style.fukidashi, { [$style.secretFukidashi]: isSecretMessage }]" :tail="isMe ? 'right' : 'left'" :fullWidth="message.file != null" :accented="isMe">
-			<Mfm
-				v-if="message.text"
-				ref="text"
-				class="_selectable"
-				:text="message.text"
-				:i="$i"
-				:nyaize="'respect'"
-				:enableEmojiMenu="true"
-				:enableEmojiMenuReaction="true"
-			/>
-			<MkMediaList v-if="message.file" :mediaList="[message.file]" :user="message.fromUser"/>
-		</MkFukidashi>
-		<MkUrlPreview v-for="url in urls" :key="url" :url="url" style="margin: 8px 0;"/>
-		<div :class="$style.footer">
-			<button class="_textButton" style="color: currentColor;" @click="showMenu"><i class="ti ti-dots-circle-horizontal"></i></button>
-			<MkTime :class="$style.time" :time="message.createdAt"/>
-			<!-- 既読表示 -->
-			<div v-if="isMe && message.reads && message.reads.length > 0" :class="$style.readStatus" @click="showReadUsers">
-				<i class="ti ti-checks" :class="$style.readIcon"></i>
-				<span>{{ i18n.ts.nUsersRead.replace('{n}', message.reads.length.toString()) }}</span>
-			</div>
-			<MkA v-if="isSearchResult && 'toRoom' in message && message.toRoom != null" :to="`/chat/room/${message.toRoomId}`">{{ message.toRoom.name }}</MkA>
-			<MkA v-if="isSearchResult && 'toUser' in message && message.toUser != null && isMe" :to="`/chat/user/${message.toUserId}`">@{{ message.toUser.username }}</MkA>
-		</div>
-		<TransitionGroup
-			:enterActiveClass="prefer.s.animation ? $style.transition_reaction_enterActive : ''"
-			:leaveActiveClass="prefer.s.animation ? $style.transition_reaction_leaveActive : ''"
-			:enterFromClass="prefer.s.animation ? $style.transition_reaction_enterFrom : ''"
-			:leaveToClass="prefer.s.animation ? $style.transition_reaction_leaveTo : ''"
-			:moveClass="prefer.s.animation ? $style.transition_reaction_move : ''"
-			tag="div" :class="$style.reactions"
-		>
-			<div v-for="record in message.reactions" :key="record.reaction + record.user.id" :class="[$style.reaction, record.user.id === $i.id ? $style.reactionMy : null]" @click="onReactionClick(record)">
-				<MkAvatar :user="record.user" :link="false" :class="$style.reactionAvatar"/>
-				<MkReactionIcon
-					:withTooltip="true"
-					:reaction="record.reaction.replace(/^:(\w+):$/, ':$1@.:')"
-					:noStyle="true"
-					:class="$style.reactionIcon"
+			<div v-else :class="[$style.bubble, { [$style.tail]: !grouped, [$style.media]: message.file != null }]" @click="onBubbleClick" @contextmenu.stop="onContextmenu">
+				<Mfm
+					v-if="message.text"
+					class="_selectable"
+					:text="message.text"
+					:i="$i"
+					:nyaize="'respect'"
+					:enableEmojiMenu="true"
+					:enableEmojiMenuReaction="true"
 				/>
+				<MkMediaList v-if="message.file" :mediaList="[message.file]" :user="message.fromUser"/>
 			</div>
-		</TransitionGroup>
+			<div :class="$style.info">
+				<span v-if="isMe && readCount > 0" :class="$style.read" @click="showReadUsers">{{ inRoom ? `既読 ${readCount}` : '既読' }}</span>
+				<span :title="chatDateTime(message.createdAt)">{{ isSearchResult ? chatDateTime(message.createdAt) : chatTime(message.createdAt) }}</span>
+			</div>
+		</div>
+		<MkUrlPreview v-for="u in urls" :key="u" :url="u" :class="$style.preview"/>
+		<div v-if="reactionGroups.length > 0" :class="$style.reactions">
+			<button v-for="r in reactionGroups" :key="r.reaction" class="_button" :class="[$style.reaction, { [$style.reactionMy]: r.mine }]" @click="toggleReaction(r)">
+				<MkReactionIcon :withTooltip="true" :reaction="r.reaction.replace(/^:(\w+):$/, ':$1@.:')" :noStyle="true" :class="$style.reactionIcon"/>
+				<span>{{ r.count }}</span>
+			</button>
+		</div>
+		<div v-if="isSearchResult" :class="$style.links">
+			<MkA v-if="'toRoom' in message && message.toRoom != null" :to="`/chat/room/${message.toRoomId}`">{{ message.toRoom.name }}</MkA>
+			<MkA v-if="'toUser' in message && message.toUser != null && isMe" :to="`/chat/user/${message.toUserId}`">@{{ message.toUser.username }}</MkA>
+		</div>
 	</div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, defineAsyncComponent, provide } from 'vue';
+import { computed, provide } from 'vue';
 import * as mfm from 'mfm-js';
 import * as Misskey from 'misskey-js';
 import { url } from '@@/js/config.js';
 import { isLink } from '@@/js/is-link.js';
+import XCard from './XCard.vue';
+import { chatDateTime, chatTime } from './chat-util.js';
 import type { MenuItem } from '@/types/menu.js';
 import type { NormalizedChatMessage } from './room.vue';
 import { extractUrlFromMfm } from '@/utility/extract-url-from-mfm.js';
@@ -81,14 +65,12 @@ import MkUrlPreview from '@/components/MkUrlPreview.vue';
 import { ensureSignin } from '@/i.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
-import MkFukidashi from '@/components/MkFukidashi.vue';
 import * as os from '@/os.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import MkMediaList from '@/components/MkMediaList.vue';
 import { reactionPicker } from '@/utility/reaction-picker.js';
 import * as sound from '@/utility/sound.js';
 import MkReactionIcon from '@/components/MkReactionIcon.vue';
-import { prefer } from '@/preferences.js';
 import { DI } from '@/di.js';
 import { getHTMLElementOrNull } from '@/utility/get-dom-node-or-null.js';
 
@@ -97,153 +79,101 @@ const $i = ensureSignin();
 const props = defineProps<{
 	message: NormalizedChatMessage | Misskey.entities.ChatMessage;
 	isSearchResult?: boolean;
+	grouped?: boolean;
+	inRoom?: boolean;
+	showName?: boolean;
 }>();
 
 const isMe = computed(() => props.message.fromUserId === $i.id);
-const urls = computed(() => props.message.text ? extractUrlFromMfm(mfm.parse(props.message.text)) : []);
-const isSecretMessage = computed(() => (props.message as any).expiresAt != null);
+const meta = computed(() => (props.message as any).meta as Record<string, any> | null | undefined);
+const isStamp = computed(() => meta.value?.type === 'stamp');
+const card = computed(() => ['dice', 'janken', 'roulette', 'poll'].includes(meta.value?.type));
+const urls = computed(() => !card.value && !isStamp.value && props.message.text ? extractUrlFromMfm(mfm.parse(props.message.text)) : []);
+const isSecretMessage = computed(() => (props.message as any).expiresAt != null || meta.value?.secret === true);
+const readCount = computed(() => ((props.message as any).reads ?? []).filter((id: string) => id !== $i.id).length);
 
-// デバッグ用ログ
-console.log('🔍 [DEBUG] XMessage.vue - Message debug:', {
-	messageId: props.message.id,
-	isMe: isMe.value,
-	reads: props.message.reads,
-	readsLength: props.message.reads?.length || 0,
-	fromUserId: props.message.fromUserId,
-	currentUserId: $i.id,
+const reactionGroups = computed(() => {
+	const groups = new Map<string, { reaction: string; count: number; mine: boolean }>();
+	for (const record of props.message.reactions as { reaction: string; user?: { id: string } | null }[]) {
+		const g = groups.get(record.reaction) ?? { reaction: record.reaction, count: 0, mine: false };
+		g.count++;
+		if (record.user?.id === $i.id) g.mine = true;
+		groups.set(record.reaction, g);
+	}
+	return [...groups.values()];
 });
 
-provide(DI.mfmEmojiReactCallback, (reaction) => {
+function sendReaction(reaction: string) {
 	if ($i.policies.chatAvailability !== 'available') return;
-
 	sound.playMisskeySfx('reaction');
-	misskeyApi('chat/messages/react', {
-		messageId: props.message.id,
-		reaction: reaction,
-	});
-});
-
-function react(ev: PointerEvent) {
-	if ($i.policies.chatAvailability !== 'available') return;
-
-	const targetEl = getHTMLElementOrNull(ev.currentTarget ?? ev.target);
-	if (!targetEl) return;
-
-	reactionPicker.show(targetEl, null, async (reaction) => {
-		sound.playMisskeySfx('reaction');
-		misskeyApi('chat/messages/react', {
-			messageId: props.message.id,
-			reaction: reaction,
-		});
-	});
+	misskeyApi('chat/messages/react', { messageId: props.message.id, reaction });
 }
 
-function onReactionClick(record: Misskey.entities.ChatMessage['reactions'][0]) {
-	if ($i.policies.chatAvailability !== 'available') return;
+provide(DI.mfmEmojiReactCallback, sendReaction);
 
-	if (record.user.id === $i.id) {
-		misskeyApi('chat/messages/unreact', {
-			messageId: props.message.id,
-			reaction: record.reaction,
-		});
+function toggleReaction(r: { reaction: string; mine: boolean }) {
+	if ($i.policies.chatAvailability !== 'available' || isMe.value && !r.mine) return;
+	if (r.mine) {
+		misskeyApi('chat/messages/unreact', { messageId: props.message.id, reaction: r.reaction });
 	} else {
-		if (!props.message.reactions.some(r => r.user.id === $i.id && r.reaction === record.reaction)) {
-			sound.playMisskeySfx('reaction');
-			misskeyApi('chat/messages/react', {
-				messageId: props.message.id,
-				reaction: record.reaction,
-			});
-		}
+		sendReaction(r.reaction);
 	}
+}
+
+// 吹き出しを押すとメニュー(iOS は長押しで contextmenu が来ないため)
+function onBubbleClick(ev: PointerEvent) {
+	const target = ev.target as HTMLElement;
+	if (isLink(target) || target.closest('button, a, img, video, audio')) return;
+	if (window.getSelection()?.toString() !== '') return;
+	showMenu(ev);
 }
 
 function onContextmenu(ev: PointerEvent) {
 	if (ev.target && isLink(ev.target as HTMLElement)) return;
 	if (window.getSelection()?.toString() !== '') return;
-
 	showMenu(ev, true);
 }
 
 async function showReadUsers() {
-	if (!props.message.reads || props.message.reads.length === 0) return;
-
-	try {
-		const readUsers = await misskeyApi('chat/messages/read-users', {
-			messageId: props.message.id,
-		});
-
-		if (readUsers.length === 0) {
-			os.alert({
-				type: 'info',
-				text: 'No users have read this message',
-			});
-			return;
-		}
-
-		// ユーザー一覧をMisskey標準のアラートダイアログで表示
-		const userListText = readUsers.map(user =>
-			`• ${user.name ? user.name : user.username} (@${user.username})`
-		).join('\n');
-
-		os.alert({
-			type: 'info',
-			title: i18n.ts.nUsersRead.replace('{n}', readUsers.length.toString()),
-			text: userListText,
-		});
-	} catch (error) {
-		console.error('Failed to fetch read users:', error);
-		// フォールバック: 既読数のみ表示
-		os.alert({
-			type: 'info',
-			text: i18n.ts.nUsersRead.replace('{n}', props.message.reads.length.toString()),
-		});
-	}
+	const readUsers = await misskeyApi('chat/messages/read-users', { messageId: props.message.id });
+	os.alert({
+		type: 'info',
+		title: i18n.ts.nUsersRead.replace('{n}', readUsers.length.toString()),
+		text: readUsers.map(user => `• ${user.name ?? user.username} (@${user.username})`).join('\n'),
+	});
 }
 
 function showMenu(ev: PointerEvent, contextmenu = false) {
 	const menu: MenuItem[] = [];
+	const anchor = getHTMLElementOrNull(ev.currentTarget ?? ev.target);
 
 	if (!isMe.value && $i.policies.chatAvailability === 'available') {
 		menu.push({
 			text: i18n.ts.reaction,
 			icon: 'ti ti-mood-plus',
-			action: (ev) => {
-				react(ev);
+			action: () => {
+				if (anchor) reactionPicker.show(anchor, null, sendReaction);
 			},
-		});
-
-		menu.push({
-			type: 'divider',
-		});
+		}, { type: 'divider' });
 	}
 
 	menu.push({
 		text: i18n.ts.copyContent,
 		icon: 'ti ti-copy',
-		action: () => {
-			copyToClipboard(props.message.text ?? '');
-		},
-	});
-
-	menu.push({
-		type: 'divider',
+		action: () => { copyToClipboard(props.message.text ?? ''); },
 	});
 
 	if (isMe.value && $i.policies.chatAvailability === 'available') {
-		menu.push({
+		menu.push({ type: 'divider' }, {
 			text: i18n.ts.delete,
 			icon: 'ti ti-trash',
 			danger: true,
-			action: () => {
-				misskeyApi('chat/messages/delete', {
-					messageId: props.message.id,
-				});
-			},
+			action: () => { misskeyApi('chat/messages/delete', { messageId: props.message.id }); },
 		});
 	}
 
 	if (!isMe.value && props.message.fromUser != null) {
-		menu.push({
+		menu.push({ type: 'divider' }, {
 			text: i18n.ts.reportAbuse,
 			icon: 'ti ti-exclamation-circle',
 			action: async () => {
@@ -261,207 +191,198 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	if (contextmenu) {
 		os.contextMenu(menu, ev);
 	} else {
-		os.popupMenu(menu, ev.currentTarget ?? ev.target);
+		os.popupMenu(menu, anchor);
 	}
 }
 </script>
 
 <style lang="scss" module>
-.transition_reaction_move,
-.transition_reaction_enterActive,
-.transition_reaction_leaveActive {
-	transition: opacity 0.2s cubic-bezier(0,.5,.5,1), transform 0.2s cubic-bezier(0,.5,.5,1) !important;
+.system {
+	display: flex;
+	justify-content: center;
+	margin: 6px 0;
 }
-.transition_reaction_enterFrom,
-.transition_reaction_leaveTo {
-	opacity: 0;
-	transform: scale(0.7);
+
+.systemText {
+	font-size: 11px;
+	padding: 4px 12px;
+	border-radius: 12px;
+	background: var(--MI_THEME-panel);
+	opacity: 0.9;
 }
-.transition_reaction_leaveActive {
-	position: absolute;
+
+.systemSecret .systemText {
+	color: var(--MI_THEME-warn);
+	background: color-mix(in srgb, var(--MI_THEME-warn) 14%, var(--MI_THEME-bg));
 }
 
 .root {
-	position: relative;
+	--bubbleBg: var(--MI_THEME-panel);
+	--bubbleFg: var(--MI_THEME-fg);
 	display: flex;
+	gap: 9px;
+	align-items: flex-start;
+	text-align: left;
+}
 
-	&.isMe {
-		flex-direction: row-reverse;
-		text-align: right;
+.isMe {
+	--bubbleBg: var(--MI_THEME-accent);
+	--bubbleFg: var(--MI_THEME-fgOnAccent);
+	justify-content: flex-end;
+}
 
-		.footer {
-			flex-direction: row-reverse;
-		}
-	}
+// 内緒の会話は背景色で見分ける
+.isSecret {
+	--bubbleBg: color-mix(in srgb, var(--MI_THEME-warn) 22%, var(--MI_THEME-bg));
+	--bubbleFg: var(--MI_THEME-fg);
+}
 
-	&.isSecret {
-		.body {
-			position: relative;
-		}
-
-		.body::before {
-			content: '';
-			position: absolute;
-			top: -4px;
-			left: -8px;
-			right: -8px;
-			bottom: -4px;
-			background: linear-gradient(45deg, rgba(255, 165, 0, 0.1) 0%, rgba(255, 200, 50, 0.1) 100%);
-			border-radius: 12px;
-			z-index: -1;
-			border: 1px solid rgba(255, 165, 0, 0.2);
-		}
-	}
+.avatarCol {
+	width: 34px;
+	flex: none;
 }
 
 .avatar {
-	display: block;
-	width: 50px;
-	height: 50px;
-
-	&.useSticky {
-		position: sticky;
-		top: calc(16px + var(--MI-stickyTop, 0px));
-	}
+	width: 34px;
+	height: 34px;
 }
 
-@container (max-width: 450px) {
-	.root {
-		&.isMe {
-			.avatar {
-				display: none;
-			}
-		}
-	}
-
-	.avatar {
-		width: 42px;
-		height: 42px;
-	}
-
-	.fukidashi {
-		font-size: 90%;
-	}
-}
-
-.body {
-	margin: 0 12px;
-
-	&.fullWidth {
-		width: 100%;
-	}
-}
-
-.header {
-	min-height: 4px; // fukidashiの位置調整も兼ねるため
-	font-size: 80%;
+.col {
 	display: flex;
-	align-items: center;
-	gap: 8px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	align-items: flex-start;
+	max-width: calc(100% - 20px);
 }
 
-.secretIcon {
-	color: var(--MI_THEME-warn);
-	font-size: 14px;
+.isMe .col {
+	align-items: flex-end;
+}
+
+.name {
+	font-size: 11.5px;
+	opacity: 0.75;
+}
+
+.line {
 	display: flex;
-	align-items: center;
+	align-items: flex-end;
+	gap: 6px;
+	max-width: 100%;
 }
 
-.fukidashi {
-	text-align: left;
-
-	&.secretFukidashi {
-		border-color: rgba(255, 165, 0, 0.3);
-	}
+.isMe .line {
+	flex-direction: row-reverse;
 }
 
-.content {
-	overflow: clip;
-	overflow-wrap: break-word;
-	word-break: break-word;
-}
-
-.footer {
-	display: flex;
-	flex-direction: row;
-	gap: 0.5em;
-	margin-top: 4px;
-	font-size: 75%;
-}
-
-.time {
-	opacity: 0.5;
-}
-
-.readStatus {
-	display: flex;
-	align-items: center;
-	gap: 2px;
-	font-size: 0.8em;
-	opacity: 0.7;
+.bubble {
+	position: relative;
+	min-width: 0;
+	max-width: 240px;
+	padding: 8px 13px;
+	border-radius: 18px;
+	background: var(--bubbleBg);
+	color: var(--bubbleFg);
+	font-size: 15px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
 	cursor: pointer;
-	color: var(--MI_THEME-accent);
 
-	&:hover {
-		opacity: 1;
+	:global(a) {
+		color: inherit;
+		text-decoration: underline;
 	}
 }
 
-.readIcon {
-	font-size: 1.1em;
+.tail::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -6px;
+	width: 20px;
+	height: 14px;
+	background: var(--bubbleBg);
+	clip-path: path('M20 1C13 2 6 2 0 0C1 6 4 10 9 13Z');
+}
+
+.isMe .tail::before {
+	left: auto;
+	right: -6px;
+	clip-path: path('M0 1C7 2 14 2 20 0C19 6 16 10 11 13Z');
+}
+
+.media {
+	width: 240px;
+}
+
+.stamp {
+	cursor: pointer;
+}
+
+.stampImage {
+	display: block;
+	height: 120px !important;
+	max-width: 200px;
+	object-fit: contain;
+}
+
+.info {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: flex-start;
+	font-size: 10.5px;
+	line-height: 1.35;
+	opacity: 0.7;
+}
+
+.isMe .info {
+	align-items: flex-end;
+}
+
+.read {
+	cursor: pointer;
+}
+
+.preview {
+	width: 260px;
+	max-width: 100%;
+	font-size: 80%;
 }
 
 .reactions {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	margin-top: 8px;
-
-	&:empty {
-		display: none;
-	}
+	gap: 6px;
 }
 
 .reaction {
 	display: flex;
 	align-items: center;
-	border: solid 1px var(--MI_THEME-divider);
-	border-radius: 999px;
-	padding: 8px;
-
-	&.reactionMy {
-		border-color: var(--MI_THEME-accent);
-	}
+	gap: 6px;
+	height: 30px;
+	padding: 0 9px;
+	border-radius: 6px;
+	border: solid 1px transparent;
+	background: var(--MI_THEME-buttonBg);
+	font-size: 13px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
 }
 
-.reactionAvatar {
-	width: 24px;
-	height: 24px;
-	margin-right: 8px;
+.reactionMy {
+	border-color: var(--MI_THEME-accent);
 }
 
 .reactionIcon {
-	width: 24px;
-	height: 24px;
+	height: 18px;
+	max-width: 54px;
+	font-size: 18px;
 }
 
-.systemMessage {
-	display: flex;
-	justify-content: center;
-	margin: 16px 0;
-}
-
-.systemMessageText {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
-	background: var(--MI_THEME-accentedBg);
-	color: var(--MI_THEME-accent);
-	border-radius: 999px;
-	font-size: 0.9em;
-	border: 1px solid var(--MI_THEME-accent);
-	opacity: 0.8;
+.links {
+	font-size: 80%;
 }
 </style>

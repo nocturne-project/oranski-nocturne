@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <div :class="$style.chatContainer">
-<PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="headerTabs" :actions="headerActions" :class="$style.scrollArea">
+<PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :class="$style.scrollArea">
 	<div v-if="tab === 'chat'" class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div class="_gaps">
 			<div v-if="initializing">
@@ -29,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</div>
 
-			<div v-else ref="timelineEl" class="_gaps">
+			<div v-else ref="timelineEl" :class="$style.timeline">
 				<div v-if="canFetchMore">
 					<MkButton :class="$style.more" :wait="moreFetching" primary rounded @click="fetchMore">{{ i18n.ts.loadMore }}</MkButton>
 				</div>
@@ -40,15 +40,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 					:enterFromClass="prefer.s.animation ? $style.transition_x_enterFrom : ''"
 					:leaveToClass="prefer.s.animation ? $style.transition_x_leaveTo : ''"
 					:moveClass="prefer.s.animation ? $style.transition_x_move : ''"
-					tag="div" class="_gaps"
+					tag="div" :class="$style.timeline"
 				>
-					<template v-for="item in timeline.toReversed()" :key="item.id">
-						<XMessage v-if="item.type === 'item'" :message="item.data"/>
-						<div v-else-if="item.type === 'date'" :class="$style.dateDivider">
-							<span><i class="ti ti-chevron-up"></i> {{ item.nextText }}</span>
-							<span style="height: 1em; width: 1px; background: var(--MI_THEME-divider);"></span>
-							<span>{{ item.prevText }} <i class="ti ti-chevron-down"></i></span>
-						</div>
+					<template v-for="row in rows" :key="row.key">
+						<div v-if="row.date" :class="$style.dateDivider">{{ row.date }}</div>
+						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']"/>
 					</template>
 				</TransitionGroup>
 			</div>
@@ -101,7 +97,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</button>
 			</div>
 		</Transition>
-		<XForm v-if="initialized" :user="user" :room="room" :isSecretMessageMode="isSecretMessageMode" :onTyping="handleTyping" :onTypingStop="handleTypingStop" :class="$style.form"/>
+		<XForm v-if="initialized" :user="user" :room="room" :isSecretMessageMode="isSecretMessageMode" :onTyping="handleTyping" :onTypingStop="handleTypingStop" :onToggleSecret="toggleSecretMode" :class="$style.form"/>
 	</div>
 </div>
 </template>
@@ -115,6 +111,7 @@ import XForm from './room.form.vue';
 import XSearch from './room.search.vue';
 import XMembers from './room.members.vue';
 import XInfo from './room.info.vue';
+import { chatDate } from './chat-util.js';
 import type { MenuItem } from '@/types/menu.js';
 import type { PageHeaderItem } from '@/types/page-header.js';
 import * as os from '@/os.js';
@@ -129,7 +126,6 @@ import MkButton from '@/components/MkButton.vue';
 import { useRouter } from '@/router.js';
 import { useMutationObserver } from '@/composables/use-mutation-observer.js';
 import MkInfo from '@/components/MkInfo.vue';
-import { makeDateSeparatedTimelineComputedRef } from '@/utility/timeline-date-separate.js';
 import I18n from '@/components/global/I18n.vue';
 import MkUserName from '@/components/global/MkUserName.vue';
 import MkEllipsis from '@/components/global/MkEllipsis.vue';
@@ -176,7 +172,24 @@ const processedReactionIds = new Set<string>();
 const processedDeleteIds = new Set<string>();
 const processedReadIds = new Set<string>();
 const timelineEl = useTemplateRef('timelineEl');
-const timeline = makeDateSeparatedTimelineComputedRef(messages);
+// 日付の区切りと、同じ人の連続(名前・アイコン・しっぽは最初だけ)
+const rows = computed(() => {
+	const result: { key: string; date?: string; message?: NormalizedChatMessage; grouped?: boolean }[] = [];
+	let prevDate = '';
+	let prevFrom: string | null = null;
+	for (const message of messages.value.toReversed()) {
+		const date = chatDate(message.createdAt);
+		if (date !== prevDate) {
+			result.push({ key: `date:${date}`, date });
+			prevFrom = null;
+		}
+		result.push({ key: message.id, message, grouped: prevFrom === message.fromUserId });
+		prevDate = date;
+		prevFrom = message.isSystemMessage ? null : message.fromUserId;
+	}
+	return result;
+});
+const memberCount = ref<number | null>(null);
 
 const SCROLL_HEAD_THRESHOLD = 200;
 
@@ -338,6 +351,7 @@ function cleanup() {
 		try {
 			// 明示的にイベントリスナーを削除
 			connection.value.off('message', onMessage);
+			(connection.value as any).off('update', onUpdate);
 			connection.value.off('deleted', onDeleted);
 			connection.value.off('react', onReact);
 			connection.value.off('unreact', onUnreact);
@@ -459,6 +473,7 @@ async function initialize() {
 	});
 	connection.value = channel;
 	channel.on('message', onMessage);
+	(channel as any).on('update', onUpdate);
 	channel.on('deleted', onDeleted);
 	channel.on('react', onReact);
 	channel.on('unreact', onUnreact);
@@ -517,6 +532,11 @@ async function initialize() {
 		const m = mResult.value as Misskey.entities.ChatMessagesRoomTimelineResponse;
 
 		room.value = r;
+		memberCount.value = null;
+		misskeyApi('chat/rooms/members', { roomId: r.id, limit: 100 }).then(members => {
+			// owner は members に含まれない
+			memberCount.value = members.length + 1;
+		});
 		messages.value = m.map(x => normalizeMessage(x));
 
 		if (messages.value.length === LIMIT) {
@@ -540,6 +560,7 @@ async function initialize() {
 	});
 	connection.value = channel;
 	channel.on('message', onMessage);
+	(channel as any).on('update', onUpdate);
 	channel.on('deleted', onDeleted);
 	channel.on('react', onReact);
 	channel.on('unreact', onUnreact);
@@ -672,6 +693,14 @@ function onMessage(message: Misskey.entities.ChatMessageLite) {
 	if (message.fromUserId !== $i.id) {
 		//notifyNewMessage();
 	}
+}
+
+function onUpdate(ctx: { messageId: string; meta: Record<string, any> | null }) {
+	const message = messages.value.find(m => m.id === ctx.messageId);
+	if (message == null) return;
+	// 配信には自分の選択が含まれないので、手元のものを残す
+	const myChoice = (message as any).meta?.myChoice;
+	(message as any).meta = ctx.meta && myChoice != null ? { ...ctx.meta, myChoice } : ctx.meta;
 }
 
 function onDeleted(id: string) {
@@ -1035,6 +1064,10 @@ async function leaveRoom() {
 
 function showMenu(ev: PointerEvent) {
 	const menuItems: MenuItem[] = [];
+	if (user.value) {
+		const userId = user.value.id;
+		menuItems.push({ text: 'チャット用プロフィール', icon: 'ti ti-user-circle', action: () => { router.push('/chat/profile/:userId', { params: { userId } }); } });
+	}
 
 	// 内緒の会話トグル
 	if ($i.policies?.chatAvailability === 'available') {
@@ -1053,6 +1086,10 @@ function showMenu(ev: PointerEvent) {
 	}
 
 	if (room.value) {
+		menuItems.push(
+			{ text: i18n.ts._chat.members, icon: 'ti ti-users', action: () => { tab.value = 'members'; } },
+			{ text: i18n.ts.info, icon: 'ti ti-info-circle', action: () => { tab.value = 'info'; } },
+		);
 		if (room.value.ownerId === $i.id) {
 			menuItems.push({
 				text: i18n.ts._chat.inviteUser,
@@ -1113,49 +1150,25 @@ onMounted(() => {
 	});
 });
 
-const headerTabs = computed(() => room.value ? [{
-	key: 'chat',
-	title: i18n.ts._chat.messages,
-	icon: 'ti ti-messages',
-}, {
-	key: 'members',
-	title: i18n.ts._chat.members,
-	icon: 'ti ti-users',
-}, {
-	key: 'search',
-	title: i18n.ts.search,
-	icon: 'ti ti-search',
-}, {
-	key: 'info',
-	title: i18n.ts.info,
-	icon: 'ti ti-info-circle',
-}] : [{
-	key: 'chat',
-	title: i18n.ts._chat.messages,
-	icon: 'ti ti-messages',
-}, {
-	key: 'search',
-	title: i18n.ts.search,
-	icon: 'ti ti-search',
-}]);
-
 const headerActions = computed<PageHeaderItem[]>(() => {
 	const actions: PageHeaderItem[] = [];
 
-	// 内緒の会話トグル - チャット利用可能時のみ表示
+	if (tab.value !== 'chat') {
+		actions.push({ icon: 'ti ti-x', text: i18n.ts.close, handler: () => { tab.value = 'chat'; } });
+		return actions;
+	}
+
+	actions.push({ icon: 'ti ti-search', text: i18n.ts.search, handler: () => { tab.value = 'search'; } });
+
 	if ($i.policies?.chatAvailability === 'available') {
 		actions.push({
 			icon: isSecretMessageMode.value ? 'ti ti-eye-off' : 'ti ti-eye',
-			text: isSecretMessageMode.value ? '内緒の会話を無効にする' : '内緒の会話',
+			text: isSecretMessageMode.value ? '内緒の会話をやめる' : '内緒の会話にする',
 			handler: toggleSecretMode,
 		});
 	}
 
-	// 通常のメニュー
-	actions.push({
-		icon: 'ti ti-dots',
-		handler: showMenu,
-	});
+	actions.push({ icon: 'ti ti-dots', handler: showMenu });
 
 	return actions;
 });
@@ -1170,7 +1183,7 @@ definePage(computed(() => {
 			};
 		} else if (room.value) {
 			return {
-				title: room.value.name,
+				title: memberCount.value == null ? room.value.name : `${room.value.name} (${memberCount.value})`,
 				icon: 'ti ti-users',
 			};
 		} else {
@@ -1221,6 +1234,7 @@ definePage(computed(() => {
 // MkStickyContainerのsticky footer内ではiOS Safariで背景描画されないため
 // universal.vueのXMobileFooterMenuと同じ方式で外側に配置する
 .bottomArea {
+	padding-bottom: env(safe-area-inset-bottom, 0px);
 	flex-shrink: 0;
 	position: relative;
 	background: var(--MI_THEME-navBg);
@@ -1290,32 +1304,18 @@ definePage(computed(() => {
 	opacity: 0;
 }
 
-.dateDivider {
+.timeline {
 	display: flex;
-	font-size: 85%;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5em;
-	opacity: 0.75;
-	border: solid 0.5px var(--MI_THEME-divider);
-	border-radius: 999px;
-	width: fit-content;
-	padding: 0.5em 1em;
-	margin: 0 auto;
+	flex-direction: column;
+	gap: 9px;
 }
 
-.secretModeIndicator {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	padding: 8px 16px;
-	background: rgba(255, 165, 0, 0.1);
-	border: 1px solid rgba(255, 165, 0, 0.3);
-	border-radius: 999px;
-	color: orange;
-	font-size: 0.9em;
-	margin: 0 auto 16px;
-	width: fit-content;
+.dateDivider {
+	align-self: center;
+	margin: 6px 0;
+	padding: 4px 12px;
+	border-radius: 12px;
+	background: var(--MI_THEME-panel);
+	font-size: 11px;
 }
 </style>

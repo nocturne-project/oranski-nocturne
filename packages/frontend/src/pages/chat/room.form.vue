@@ -9,26 +9,38 @@ SPDX-License-Identifier: AGPL-3.0-only
 	@dragover.stop="onDragover"
 	@drop.stop="onDrop"
 >
-	<textarea
-		ref="textareaEl"
-		v-model="text"
-		:class="[$style.textarea, { [$style.secretMode]: props.isSecretMessageMode }]"
-		:placeholder="props.isSecretMessageMode ? (i18n.ts._chat as any).secretMessage : i18n.ts.inputMessageHere"
-		:readonly="textareaReadOnly"
-		@keydown="onKeydown"
-		@paste="onPaste"
-	></textarea>
-	<footer :class="$style.footer">
-		<div v-if="file" :class="$style.file" @click="file = null">{{ file.name }}</div>
-		<div :class="$style.buttons">
-			<button class="_button" :class="$style.button" @click="chooseFile"><i class="ti ti-photo-plus"></i></button>
-			<button class="_button" :class="$style.button" @click="insertEmoji"><i class="ti ti-mood-happy"></i></button>
-			<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
-				<template v-if="!sending"><i class="ti ti-send"></i></template><template v-if="sending"><MkLoading :em="true"/></template>
-			</button>
+	<div v-if="file" :class="$style.file" @click="file = null"><i class="ti ti-paperclip"></i> {{ file.name }} <i class="ti ti-x"></i></div>
+	<div :class="$style.row">
+		<button class="_button" :class="$style.button" :aria-label="panel ? '閉じる' : '追加'" @click="panel = panel ? null : 'plus'"><i :class="panel ? 'ti ti-x' : 'ti ti-plus'"></i></button>
+		<button class="_button" :class="$style.button" aria-label="画像" @click="chooseFile"><i class="ti ti-photo"></i></button>
+		<div :class="[$style.field, { [$style.secretMode]: props.isSecretMessageMode }]">
+			<textarea
+				ref="textareaEl"
+				v-model="text"
+				rows="1"
+				:class="$style.textarea"
+				:placeholder="props.isSecretMessageMode ? '内緒のメッセージ' : i18n.ts.inputMessageHere"
+				:readonly="textareaReadOnly"
+				@keydown="onKeydown"
+				@paste="onPaste"
+				@focus="panel = null"
+			></textarea>
+			<button class="_button" :class="$style.emojiButton" aria-label="絵文字とスタンプ" @click="panel = panel === 'picker' ? null : 'picker'"><i class="ti ti-mood-smile"></i></button>
 		</div>
-	</footer>
-	<input ref="fileEl" style="display: none;" type="file" @change="onChangeFile"/>
+		<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
+			<i v-if="!sending" class="ti ti-send"></i><MkLoading v-else :em="true"/>
+		</button>
+	</div>
+	<div v-if="panel === 'plus'" :class="$style.plus">
+		<button v-for="item in plusItems" :key="item.label" class="_button" :class="$style.plusItem" @click="item.action">
+			<span :class="[$style.plusIcon, { [$style.plusWarn]: item.warn }]"><i :class="item.icon"></i></span>
+			<span>{{ item.label }}</span>
+		</button>
+	</div>
+	<XPicker v-else-if="panel === 'picker'" @emoji="insertEmoji" @stamp="emoji => sendSpecial({ kind: 'stamp', emoji })"/>
+	<XTool v-else-if="panel != null" :kind="panel" @close="panel = null" @send="sendSpecial"/>
+	<input ref="fileEl" style="display: none;" type="file" accept="image/*" capture="environment" @change="onChangeFile"/>
+	<input ref="uploadEl" style="display: none;" type="file" @change="onChangeFile"/>
 </div>
 </template>
 
@@ -38,14 +50,15 @@ import * as Misskey from 'misskey-js';
 import { throttle } from 'throttle-debounce';
 //import insertTextAtCursor from 'insert-text-at-cursor';
 import { formatTimeString } from '@/utility/format-time-string.js';
-import { selectFile } from '@/utility/drive.js';
+import { chooseDriveFile, selectFile } from '@/utility/drive.js';
+import XPicker from './XPicker.vue';
+import XTool from './XTool.vue';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { miLocalStorage } from '@/local-storage.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { prefer } from '@/preferences.js';
 import { Autocomplete } from '@/utility/autocomplete.js';
-import { emojiPicker } from '@/utility/emoji-picker.js';
 import { checkDragDataType, getDragData } from '@/drag-and-drop.js';
 
 const props = defineProps<{
@@ -54,10 +67,13 @@ const props = defineProps<{
 	isSecretMessageMode?: boolean;
 	onTyping?: () => void;
 	onTypingStop?: () => void;
+	onToggleSecret?: () => void;
 }>();
 
 const textareaEl = shallowRef<HTMLTextAreaElement>();
 const fileEl = shallowRef<HTMLInputElement>();
+const uploadEl = shallowRef<HTMLInputElement>();
+const panel = ref<'plus' | 'picker' | 'dice' | 'janken' | 'roulette' | 'poll' | null>(null);
 let cleanupKeyboardDetection: (() => void) | null = null;
 
 const text = ref<string>('');
@@ -243,13 +259,38 @@ function chooseFile(ev: PointerEvent) {
 	});
 }
 
-function onChangeFile() {
-	if (fileEl.value == null || fileEl.value.files == null) return;
+function onChangeFile(ev: Event) {
+	const input = ev.target as HTMLInputElement;
+	if (!input.files?.[0]) return;
 
-	if (fileEl.value.files[0]) {
-		os.launchUploader(Array.from(fileEl.value.files), { multiple: false }).then(driveFiles => {
-			file.value = driveFiles[0];
-		});
+	os.launchUploader(Array.from(input.files), { multiple: false }).then(driveFiles => {
+		file.value = driveFiles[0];
+	});
+	input.value = '';
+}
+
+const plusItems = computed(() => [
+	{ label: 'ファイルをアップロード', icon: 'ti ti-upload', warn: false, action: () => { panel.value = null; uploadEl.value?.click(); } },
+	{ label: 'ドライブから選ぶ', icon: 'ti ti-cloud', warn: false, action: () => { panel.value = null; chooseDriveFile({ multiple: false }).then(files => { file.value = files[0]; }); } },
+	{ label: 'カメラで撮る', icon: 'ti ti-camera', warn: false, action: () => { panel.value = null; fileEl.value?.click(); } },
+	{ label: props.isSecretMessageMode ? '内緒の会話をやめる' : '内緒の会話', icon: 'ti ti-eye-off', warn: true, action: () => { panel.value = null; props.onToggleSecret?.(); } },
+	{ label: 'サイコロ', icon: 'ti ti-dice-5', warn: false, action: () => { panel.value = 'dice'; } },
+	{ label: 'じゃんけん', icon: 'ti ti-hand-stop', warn: false, action: () => { panel.value = 'janken'; } },
+	{ label: 'ルーレット', icon: 'ti ti-wheel', warn: false, action: () => { panel.value = 'roulette'; } },
+	{ label: 'アンケート', icon: 'ti ti-chart-bar', warn: false, action: () => { panel.value = 'poll'; } },
+]);
+
+async function sendSpecial(params: Record<string, unknown>) {
+	if (sending.value) return;
+	sending.value = true;
+	try {
+		await os.apiWithDialog('chat/messages/send-special' as any, {
+			...params,
+			...(props.user ? { toUserId: props.user.id } : { toRoomId: props.room!.id }),
+		} as any);
+		panel.value = null;
+	} finally {
+		sending.value = false;
 	}
 }
 
@@ -323,33 +364,11 @@ function focus() {
 	}
 }
 
-async function insertEmoji(ev: MouseEvent) {
-	textareaReadOnly.value = true;
-	const target = ev.currentTarget ?? ev.target;
-	if (target == null) return;
-
-	// emojiPickerはダイアログが閉じずにtextareaとやりとりするので、
-	// focustrapをかけているとinsertTextAtCursorが効かない
-	// そのため、投稿フォームのテキストに直接注入する
-	// See: https://github.com/misskey-dev/misskey/pull/14282
-	//      https://github.com/misskey-dev/misskey/issues/14274
-
-	let pos = textareaEl.value?.selectionStart ?? 0;
-	let posEnd = textareaEl.value?.selectionEnd ?? text.value.length;
-	emojiPicker.show(
-		target as HTMLElement,
-		emoji => {
-			const textBefore = text.value.substring(0, pos);
-			const textAfter = text.value.substring(posEnd);
-			text.value = textBefore + emoji + textAfter;
-			pos += emoji.length;
-			posEnd += emoji.length;
-		},
-		() => {
-			textareaReadOnly.value = false;
-			nextTick(() => focus());
-		},
-	);
+function insertEmoji(emoji: string) {
+	const pos = textareaEl.value?.selectionStart ?? text.value.length;
+	const posEnd = textareaEl.value?.selectionEnd ?? text.value.length;
+	text.value = text.value.substring(0, pos) + emoji + text.value.substring(posEnd);
+	nextTick(() => textareaEl.value?.setSelectionRange(pos + emoji.length, pos + emoji.length));
 }
 
 onMounted(() => {
@@ -405,75 +424,113 @@ onBeforeUnmount(() => {
 
 <style lang="scss" module>
 // スクロールコンテナ外に配置されるため、sticky不要
-// モバイルナビバーと同じnavBgで確実に不透明背景を表示する
 .root {
 	position: relative;
 	background: var(--MI_THEME-navBg);
-}
-
-.textarea {
-	cursor: auto;
-	display: block;
-	width: 100%;
-	min-width: 100%;
-	max-width: 100%;
-	min-height: 80px;
-	margin: 0;
-	padding: 16px 16px 0 16px;
-	resize: none;
-	font-size: 1em;
-	font-family: inherit;
-	outline: none;
-	border: none;
-	border-radius: 0;
-	box-shadow: none;
-	box-sizing: border-box;
-	// backdrop-filterを使わない不透明背景（iOS Safari対応）
-	background: var(--MI_THEME-navBg);
 	color: var(--MI_THEME-navFg);
-	field-sizing: content;
-
-	&.secretMode {
-		// borderはサブピクセルで左辺が1px欠けることがあるため、box-shadowで代替
-		box-shadow: inset 0 0 0 2px rgba(255, 165, 0, 0.3);
-		background: linear-gradient(135deg, rgba(255, 165, 0, 0.05) 0%, rgba(255, 200, 50, 0.05) 100%);
-	}
+	border-top: solid 0.5px var(--MI_THEME-divider);
 }
 
-// スクロールコンテナ外配置のためsticky不要
-.footer {
-	background: var(--MI_THEME-navBg);
-}
-
-.file {
-	padding: 8px;
-	cursor: pointer;
-}
-
-.secretIndicator {
+.row {
 	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 8px;
-	color: var(--MI_THEME-warn);
-	font-size: 0.9em;
-	font-weight: 500;
-}
-
-.buttons {
-	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	padding: 8px 4px;
 }
 
 .button {
-	height: 50px;
-	aspect-ratio: 1;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	font-size: 18px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
 
-	&:hover {
-		color: var(--MI_THEME-accent);
+.send {
+	color: var(--MI_THEME-accent);
+
+	&:disabled {
+		opacity: 0.4;
 	}
 }
-.send {
-	margin-left: auto;
-	color: var(--MI_THEME-accent);
+
+.field {
+	display: flex;
+	flex: 1;
+	align-items: flex-end;
+	min-width: 0;
+	min-height: 44px;
+	box-sizing: border-box;
+	border: solid 1px var(--MI_THEME-divider);
+	border-radius: 22px;
+	background: var(--MI_THEME-buttonBg);
+}
+
+.secretMode {
+	border-color: var(--MI_THEME-warn);
+}
+
+.textarea {
+	flex: 1;
+	min-width: 0;
+	max-height: 140px;
+	margin: 0;
+	padding: 10px 0 10px 14px;
+	border: none;
+	outline: none;
+	resize: none;
+	background: transparent;
+	color: var(--MI_THEME-fg);
+	font-family: inherit;
+	font-size: 16px;
+	line-height: 22px;
+	field-sizing: content;
+}
+
+.emojiButton {
+	flex: none;
+	width: 44px;
+	height: 42px;
+	font-size: 18px;
+}
+
+.file {
+	padding: 8px 14px 0;
+	cursor: pointer;
+}
+
+.plus {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px 4px;
+	padding: 8px 6px 16px;
+}
+
+.plusItem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.plusIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	border-radius: 100%;
+	background: var(--MI_THEME-buttonBg);
+	font-size: 22px;
+}
+
+.plusWarn {
+	color: var(--MI_THEME-warn);
 }
 </style>

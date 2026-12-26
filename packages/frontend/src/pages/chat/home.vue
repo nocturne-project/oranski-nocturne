@@ -5,12 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
-	<MkPolkadots v-if="tab === 'home'" accented :height="200" style="margin-bottom: -200px;"/>
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
-		<XHome v-if="tab === 'home'"/>
-		<XInvitations v-else-if="tab === 'invitations'"/>
-		<XJoiningRooms v-else-if="tab === 'joiningRooms'"/>
-		<XOwnedRooms v-else-if="tab === 'ownedRooms'"/>
+		<XHome v-if="tab === 'talks'"/>
+		<XFriends v-else/>
 	</div>
 </PageWithHeader>
 </template>
@@ -18,40 +15,59 @@ SPDX-License-Identifier: AGPL-3.0-only
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import XHome from './home.home.vue';
-import XInvitations from './home.invitations.vue';
-import XJoiningRooms from './home.joiningRooms.vue';
-import XOwnedRooms from './home.ownedRooms.vue';
+import XFriends from './home.friends.vue';
 import { i18n } from '@/i18n.js';
 import { definePage } from '@/page.js';
-import MkPolkadots from '@/components/MkPolkadots.vue';
+import { ensureSignin } from '@/i.js';
+import { misskeyApi } from '@/utility/misskey-api.js';
+import { useRouter } from '@/router.js';
+import * as os from '@/os.js';
 
-const tab = ref('home');
+const $i = ensureSignin();
+const router = useRouter();
+const tab = ref('talks');
 
-const headerActions = computed(() => []);
+function start(ev: PointerEvent) {
+	os.popupMenu([{
+		text: i18n.ts._chat.individualChat,
+		icon: 'ti ti-user',
+		action: () => {
+			os.selectUser({ localOnly: true }).then(user => {
+				router.push('/chat/user/:userId', { params: { userId: user.id } });
+			});
+		},
+	}, {
+		text: i18n.ts._chat.createRoom,
+		icon: 'ti ti-users-group',
+		action: async () => {
+			const { canceled, result } = await os.inputText({ title: i18n.ts.name, minLength: 1 });
+			if (canceled) return;
+			const room = await misskeyApi('chat/rooms/create', { name: result });
+			router.push('/chat/room/:roomId', { params: { roomId: room.id } });
+		},
+	}], ev.currentTarget ?? ev.target);
+}
+
+const headerActions = computed(() => [{
+	icon: 'ti ti-user-circle',
+	text: 'チャット用プロフィール',
+	handler: () => { router.push('/chat/profile-edit'); },
+}, ...($i.policies.chatAvailability === 'available' ? [{
+	icon: 'ti ti-message-plus',
+	text: i18n.ts.startChat,
+	handler: start,
+}] : [])]);
 
 const headerTabs = computed(() => [{
-	key: 'home',
-	title: i18n.ts._chat.home,
-	icon: 'ti ti-home',
+	key: 'talks',
+	title: 'トーク',
 }, {
-	key: 'invitations',
-	title: i18n.ts._chat.invitations,
-	icon: 'ti ti-ticket',
-}, {
-	key: 'joiningRooms',
-	title: i18n.ts._chat.joiningRooms,
-	icon: 'ti ti-users-group',
-}, {
-	key: 'ownedRooms',
-	title: i18n.ts._chat.yourRooms,
-	icon: 'ti ti-settings',
+	key: 'friends',
+	title: 'フレンド',
 }]);
 
 definePage(() => ({
-	title: i18n.ts.directMessage,
+	title: 'チャット',
 	icon: 'ti ti-messages',
 }));
 </script>
-
-<style lang="scss" module>
-</style>

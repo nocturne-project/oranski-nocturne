@@ -169,6 +169,10 @@ export interface AdminEventTypes {
 }
 
 export interface ChatEventTypes {
+	update: {
+		messageId: MiChatMessage['id'];
+		meta: Record<string, any> | null;
+	};
 	message: Packed<'ChatMessageLite'>;
 	deleted: Packed<'ChatMessageLite'>['id'];
 	react: {

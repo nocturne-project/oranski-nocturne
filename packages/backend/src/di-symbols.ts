@@ -94,6 +94,7 @@ export const DI = {
 	chatSecretSettingsRepository: Symbol('chatSecretSettingsRepository'),
 	bubbleGameRecordsRepository: Symbol('bubbleGameRecordsRepository'),
 	reversiGamesRepository: Symbol('reversiGamesRepository'),
+	chatProfilesRepository: Symbol('chatProfilesRepository'),
 	noteDraftsRepository: Symbol('noteDraftsRepository'),
 	noctownPlayersRepository: Symbol('noctownPlayersRepository'),
 	noctownItemsRepository: Symbol('noctownItemsRepository'),
