@@ -414,8 +414,12 @@ onMounted(() => {
 		const close = () => {
 			if (!root.classList.contains('keyboard-open')) return;
 			root.classList.remove('keyboard-open');
-			root.style.removeProperty('--keyboard-height');
+			root.style.removeProperty('--visible-height');
 			window.scrollTo(0, 0); // キーボードに押し上げられた分を戻す
+		};
+		const isTyping = () => {
+			const el = window.document.activeElement;
+			return el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="color"])'));
 		};
 		const sync = () => {
 			// iOS: innerHeightはlayout viewport(キーボードで変わらない)
@@ -423,11 +427,11 @@ onMounted(() => {
 			// 出ているかは高さの縮みだけで見る。iOS は見える範囲を下へずらす(offsetTop が増える)ことがあり、
 			// 引いて判定すると外れて、下のバーと余白が補助バーの上に出る。補助バーだけ(約 50px)も出ている扱い
 			const height = vv.height * vv.scale;
-			// 画面を詰める量は、ずれた分を除いた隠れている高さ
-			const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+			// 画面は、見えている範囲の下端までにする。innerHeight からの引き算にしない
+			// (innerHeight も一緒に縮むキーボードだと、引く量が 0 になって入力欄が隠れる)
+			const visibleBottom = vv.offsetTop + vv.height;
 			// iOS は閉じたときに resize が来ない・vv が古いままのことがある。入力中でなければキーボードは出ていない
-			const el = window.document.activeElement;
-			const typing = el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="color"])'));
+			const typing = isTyping();
 			if (!typing) {
 				fullHeight = height;
 				shrunk = false;
@@ -439,7 +443,7 @@ onMounted(() => {
 			root.classList.toggle('keyboard-dismissed', dismissed);
 			if (open || (typing && touch && !dismissed)) {
 				root.classList.add('keyboard-open');
-				root.style.setProperty('--keyboard-height', `${kbHeight}px`);
+				root.style.setProperty('--visible-height', `${visibleBottom}px`);
 			} else {
 				close();
 			}
@@ -451,6 +455,11 @@ onMounted(() => {
 			timers.forEach(id => window.clearTimeout(id));
 			timers = [100, 400, 1000].map(ms => window.setTimeout(sync, ms));
 		};
+		// キーボードや補助バーの高さは遅れて変わり、通知が来ないことがある。入力中は測り続ける
+		// (入力していないときは何もしない。閉じる側は上の確かめ直しに任せる)
+		const watcher = window.setInterval(() => {
+			if (isTyping()) sync();
+		}, 250);
 		const onVvChange = () => {
 			sync();
 			recheck();
@@ -470,6 +479,7 @@ onMounted(() => {
 				for (const type of types) target.removeEventListener(type, fn);
 			}
 			timers.forEach(id => window.clearTimeout(id));
+			window.clearInterval(watcher);
 			close();
 			root.classList.remove('keyboard-dismissed');
 		};
