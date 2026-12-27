@@ -83,6 +83,7 @@ const fileEl = shallowRef<HTMLInputElement>();
 const uploadEl = shallowRef<HTMLInputElement>();
 const panel = ref<'plus' | 'picker' | 'dice' | 'janken' | 'roulette' | 'poll' | null>(null);
 let cleanupKeyboardDetection: (() => void) | null = null;
+let recheckKeyboard: (() => void) | null = null;
 
 const text = ref<string>('');
 // 変換中は v-model が更新されないので、欄の高さには入力中の値を使う
@@ -307,6 +308,7 @@ async function sendSpecial(params: Record<string, unknown>) {
 		panel.value = null;
 	} finally {
 		sending.value = false;
+		recheckKeyboard?.();
 	}
 }
 
@@ -403,25 +405,54 @@ onMounted(() => {
 	// visualViewportでキーボード高さを検出し、CSS変数とクラスでレイアウトを調整する
 	const vv = window.visualViewport;
 	if (vv) {
-		const onVvResize = () => {
+		const root = window.document.documentElement;
+		const close = () => {
+			if (!root.classList.contains('keyboard-open')) return;
+			root.classList.remove('keyboard-open');
+			root.style.removeProperty('--keyboard-height');
+			window.scrollTo(0, 0); // キーボードに押し上げられた分を戻す
+		};
+		const sync = () => {
 			// iOS: innerHeightはlayout viewport(キーボードで変わらない)
 			// vv.heightはvisual viewport(キーボードで縮む)
 			const kbHeight = window.innerHeight - vv.height - vv.offsetTop;
-			if (kbHeight > 100) {
-				window.document.documentElement.classList.add('keyboard-open');
-				window.document.documentElement.style.setProperty('--keyboard-height', `${kbHeight}px`);
+			// iOS は閉じたときに resize が来ない・vv が古いままのことがある。入力中でなければキーボードは出ていない
+			const el = window.document.activeElement;
+			const typing = el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input'));
+			if (typing && kbHeight > 100) {
+				root.classList.add('keyboard-open');
+				root.style.setProperty('--keyboard-height', `${kbHeight}px`);
 			} else {
-				window.document.documentElement.classList.remove('keyboard-open');
-				window.document.documentElement.style.removeProperty('--keyboard-height');
+				close();
 			}
 		};
-		vv.addEventListener('resize', onVvResize);
-		vv.addEventListener('scroll', onVvResize);
+		// 切り替わりの途中は値が古いので、間を置いて確かめ直す。
+		// すぐには戻さない(押している最中の部品が動いて、押せなくなる)
+		let timers: number[] = [];
+		const recheck = () => {
+			timers.forEach(id => window.clearTimeout(id));
+			timers = [100, 400, 1000].map(ms => window.setTimeout(sync, ms));
+		};
+		const onVvChange = () => {
+			sync();
+			recheck();
+		};
+		const targets: [EventTarget, string[], () => void][] = [
+			[vv, ['resize', 'scroll'], onVvChange],
+			[window.document, ['focusin', 'focusout', 'visibilitychange'], recheck],
+			[window, ['pageshow', 'focus', 'resize', 'orientationchange', 'popstate'], recheck],
+		];
+		for (const [target, types, fn] of targets) {
+			for (const type of types) target.addEventListener(type, fn);
+		}
+		recheckKeyboard = recheck;
+		recheck();
 		cleanupKeyboardDetection = () => {
-			vv.removeEventListener('resize', onVvResize);
-			vv.removeEventListener('scroll', onVvResize);
-			window.document.documentElement.classList.remove('keyboard-open');
-			window.document.documentElement.style.removeProperty('--keyboard-height');
+			for (const [target, types, fn] of targets) {
+				for (const type of types) target.removeEventListener(type, fn);
+			}
+			timers.forEach(id => window.clearTimeout(id));
+			close();
 		};
 	}
 });
