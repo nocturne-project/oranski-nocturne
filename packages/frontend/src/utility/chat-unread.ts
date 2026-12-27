@@ -4,7 +4,7 @@
  */
 
 import { misskeyApi } from '@/utility/misskey-api.js';
-import { updateCurrentAccountPartial } from '@/accounts.js';
+import { updateCurrentAccount } from '@/accounts.js';
 
 let timer: number | null = null;
 
@@ -16,6 +16,6 @@ export function refreshChatUnread(): void {
 		timer = null;
 		// 画面の移動で通信が切れても、次に開いたときに合わせ直せるので黙って捨てる
 		const me = await misskeyApi('i').catch(() => null);
-		if (me) updateCurrentAccountPartial({ hasUnreadChatMessages: me.hasUnreadChatMessages });
+		if (me) updateCurrentAccount({ hasUnreadChatMessages: me.hasUnreadChatMessages });
 	}, 1000);
 }
