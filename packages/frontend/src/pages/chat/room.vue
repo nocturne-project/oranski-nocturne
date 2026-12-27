@@ -112,6 +112,7 @@ import XSearch from './room.search.vue';
 import XMembers from './room.members.vue';
 import XInfo from './room.info.vue';
 import { chatDate } from './chat-util.js';
+import { refreshChatUnread } from '@/utility/chat-unread.js';
 import type { MenuItem } from '@/types/menu.js';
 import type { PageHeaderItem } from '@/types/page-header.js';
 import * as os from '@/os.js';
@@ -586,6 +587,7 @@ async function initialize() {
 
 	// 画面表示時に表示されている全てのメッセージを既読にする
 	markAllVisibleMessagesAsRead();
+	refreshChatUnread();
 
 	initialized.value = true;
 	initializing.value = false;
@@ -675,7 +677,7 @@ function onMessage(message: Misskey.entities.ChatMessageLite) {
 		misskeyApi('chat/messages/read', {
 			messageId: message.id,
 		}).then(() => {
-			console.log('🔍 [DEBUG] Successfully marked message as read:', message.id);
+			refreshChatUnread();
 		}).catch(err => {
 			console.error('🔍 [DEBUG] Failed to mark message as read:', err);
 		});
@@ -998,6 +1000,7 @@ function onVisibilitychange() {
 	if (window.document.hidden) return;
 	// ページが表示状態になった時に未読メッセージを既読にする
 	markUnreadMessagesAsRead();
+	refreshChatUnread();
 }
 
 // props変更を監視してチャットルーム切り替えに対応
@@ -1035,6 +1038,7 @@ onActivated(() => {
 
 onBeforeUnmount(() => {
 	cleanup();
+	refreshChatUnread();
 });
 
 async function inviteUser() {

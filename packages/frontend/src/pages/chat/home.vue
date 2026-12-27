@@ -19,7 +19,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { computed, onActivated, onMounted, ref, useTemplateRef } from 'vue';
+import { refreshChatUnread } from '@/utility/chat-unread.js';
 import XHome from './home.home.vue';
 import XFriends from './home.friends.vue';
 import MkButton from '@/components/MkButton.vue';
@@ -43,6 +44,10 @@ const pushUsable = !!instance.swPublickey && 'PushManager' in window && 'service
 const pushMissing = ref(false);
 const allowButton = useTemplateRef('allowButton');
 const needsPush = computed(() => pushMissing.value && !allowButton.value?.pushRegistrationInServer);
+
+// トークから戻ったときにも、未読の印を合わせ直す
+onMounted(refreshChatUnread);
+onActivated(refreshChatUnread);
 
 onMounted(async () => {
 	if (!pushUsable || window.Notification.permission === 'denied') return;
