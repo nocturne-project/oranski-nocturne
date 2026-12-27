@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
-		<div v-if="needsPush" :class="$style.notify">
+		<div v-if="pushMissing" :class="$style.notify">
 			<MkPushNotificationAllowButton ref="allowButton" primary rounded inline showOnlyToRegister/>
 		</div>
 		<div v-else-if="!pushUsable && canAskNotification" :class="$style.notify">
@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, onActivated, onMounted, ref, useTemplateRef } from 'vue';
+import { onActivated, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { refreshChatUnread } from '@/utility/chat-unread.js';
 import XHome from './home.home.vue';
 import XFriends from './home.friends.vue';
@@ -43,7 +43,11 @@ const canAskNotification = ref(canRequestNotificationPermission());
 const pushUsable = !!instance.swPublickey && 'PushManager' in window && 'serviceWorker' in window.navigator;
 const pushMissing = ref(false);
 const allowButton = useTemplateRef('allowButton');
-const needsPush = computed(() => pushMissing.value && !allowButton.value?.pushRegistrationInServer);
+// 登録できたら、ボタンの場所は閉じたままにする。ボタン側の値をそのまま条件にすると、
+// 消した途端に値が読めなくなってまた出る、を繰り返して画面がゆれる
+watch(() => allowButton.value?.pushRegistrationInServer, registration => {
+	if (registration) pushMissing.value = false;
+});
 
 // トークから戻ったときにも、未読の印を合わせ直す
 onMounted(refreshChatUnread);

@@ -14,17 +14,22 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<button class="_button" :class="$style.button" :aria-label="panel ? '閉じる' : '追加'" @click="panel = panel ? null : 'plus'"><i :class="panel ? 'ti ti-x' : 'ti ti-plus'"></i></button>
 		<button class="_button" :class="$style.button" aria-label="画像" @click="chooseFile"><i class="ti ti-photo"></i></button>
 		<div :class="[$style.field, { [$style.secretMode]: props.isSecretMessageMode }]">
-			<textarea
-				ref="textareaEl"
-				v-model="text"
-				rows="1"
-				:class="$style.textarea"
-				:placeholder="props.isSecretMessageMode ? '内緒のメッセージ' : i18n.ts.inputMessageHere"
-				:readonly="textareaReadOnly"
-				@keydown="onKeydown"
-				@paste="onPaste"
-				@focus="panel = null"
-			></textarea>
+			<div :class="$style.input">
+				<!-- 欄の高さを決める見えない写し。文字は見た目の大きさ(15px)で組む -->
+				<div :class="$style.sizer" aria-hidden="true">{{ (typed || placeholder) + '\u200b' }}</div>
+				<textarea
+					ref="textareaEl"
+					v-model="text"
+					rows="1"
+					:class="$style.textarea"
+					:placeholder="placeholder"
+					:readonly="textareaReadOnly"
+					@input="onInput"
+					@keydown="onKeydown"
+					@paste="onPaste"
+					@focus="panel = null"
+				></textarea>
+			</div>
 			<button class="_button" :class="$style.emojiButton" aria-label="絵文字とスタンプ" @click="panel = panel === 'picker' ? null : 'picker'"><i class="ti ti-mood-smile"></i></button>
 		</div>
 		<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
@@ -77,6 +82,14 @@ const panel = ref<'plus' | 'picker' | 'dice' | 'janken' | 'roulette' | 'poll' | 
 let cleanupKeyboardDetection: (() => void) | null = null;
 
 const text = ref<string>('');
+// 変換中は v-model が更新されないので、欄の高さには入力中の値を使う
+const typed = ref('');
+watch(text, v => { typed.value = v; });
+const placeholder = computed(() => props.isSecretMessageMode ? '内緒のメッセージ' : i18n.ts.inputMessageHere);
+
+function onInput() {
+	typed.value = textareaEl.value?.value ?? '';
+}
 const file = ref<Misskey.entities.DriveFile | null>(null);
 const sending = ref(false);
 const textareaReadOnly = ref(false);
@@ -474,12 +487,38 @@ onBeforeUnmount(() => {
 	border-color: var(--MI_THEME-warn);
 }
 
-.textarea {
+// 文字の見た目は吹き出しと同じ 15px。欄の font-size は 16px のまま(16px 未満は iOS がフォーカスで拡大する)にして、
+// 大きく組んでから scale で縮める
+.input {
+	--scale: 0.9375; // 15 / 16
+	position: relative;
 	flex: 1;
 	min-width: 0;
+}
+
+.sizer {
+	visibility: hidden;
+	box-sizing: border-box;
 	max-height: 140px;
-	margin: 0;
+	overflow: hidden;
 	padding: 10px 0 10px 14px;
+	font-size: 15px;
+	line-height: 22px;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+.textarea {
+	position: absolute;
+	top: 0;
+	left: 0;
+	box-sizing: border-box;
+	width: calc(100% / var(--scale));
+	height: calc(100% / var(--scale));
+	transform: scale(var(--scale));
+	transform-origin: 0 0;
+	margin: 0;
+	padding: calc(10px / var(--scale)) 0 calc(10px / var(--scale)) calc(14px / var(--scale));
 	border: none;
 	outline: none;
 	resize: none;
@@ -487,8 +526,8 @@ onBeforeUnmount(() => {
 	color: var(--MI_THEME-fg);
 	font-family: inherit;
 	font-size: 16px;
-	line-height: 22px;
-	field-sizing: content;
+	line-height: calc(22px / var(--scale));
+	overflow-wrap: break-word;
 }
 
 .emojiButton {

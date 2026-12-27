@@ -4,8 +4,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
+<!-- 状態を調べ終えるまでは、同じ大きさの押せないボタンを出す(「未対応」の文を先に出すと、高さと文が切り替わって画面がゆれる) -->
+<MkButton v-if="!checked" disabled :primary="primary" :rounded="rounded" :inline="inline" :full="full">
+	{{ i18n.ts.subscribePushNotification }}
+</MkButton>
 <MkButton
-	v-if="supported && !pushRegistrationInServer"
+	v-else-if="supported && !pushRegistrationInServer"
 	type="button"
 	primary
 	:gradate="gradate"
@@ -70,6 +74,8 @@ defineProps<{
 const registration = ref<ServiceWorkerRegistration | undefined>();
 // If this browser supports push notification
 const supported = ref(false);
+// 対応しているか・登録済みかを調べ終えたか
+const checked = ref(false);
 // If this browser has already subscribed to push notification
 const pushSubscription = ref<PushSubscription | null>(null);
 const pushRegistrationInServer = ref<{ state?: string; key?: string; userId: string; endpoint: string; sendReadMessage: boolean; } | undefined>();
@@ -166,7 +172,7 @@ function urlBase64ToUint8Array(base64String: string): BufferSource {
 }
 
 if (navigator.serviceWorker == null) {
-	// TODO: よしなに？
+	checked.value = true;
 } else {
 	navigator.serviceWorker.ready.then(async swr => {
 		registration.value = swr;
@@ -186,6 +192,8 @@ if (navigator.serviceWorker == null) {
 				}
 			}
 		}
+	}).finally(() => {
+		checked.value = true;
 	});
 }
 
