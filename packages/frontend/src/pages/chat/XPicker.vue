@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<button v-for="t in (['emoji', 'stamp'] as const)" :key="t" class="_button" :class="[$style.tab, { [$style.active]: mode === t }]" @click="mode = t">{{ t === 'emoji' ? '絵文字' : 'スタンプ' }}</button>
 	</div>
 	<input v-model="query" :class="$style.search" type="search" :placeholder="mode === 'emoji' ? '絵文字を検索' : 'スタンプを検索'">
-	<div :class="$style.scroll">
+	<div :key="mode" :class="$style.scroll">
 		<section v-for="s in sections" :key="s.key" :data-section="s.key">
 			<button v-if="s.foldable" class="_button" :class="$style.header" @click="toggle(s.key)">{{ s.title }} <i :class="opened.has(s.key) ? 'ti ti-chevron-down' : 'ti ti-chevron-right'"></i></button>
 			<div v-else :class="$style.header">{{ s.title }}</div>
@@ -20,6 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<span v-if="mode === 'stamp'" :class="$style.caption">{{ e.slice(1, -1) }}</span>
 				</button>
 			</div>
+			<div v-if="!s.emojis.length" :class="$style.note">このパレットにはカスタム絵文字がありません(スタンプで送れるのはカスタム絵文字だけです)</div>
 		</section>
 	</div>
 </div>
@@ -47,7 +48,8 @@ const recentStamps = ref<string[]>(JSON.parse(miLocalStorage.getItem('chatRecent
 
 const exists = (e: string) => !e.startsWith(':') || customEmojisMap.has(e.slice(1, -1));
 
-// 順番: 最近使った → 自分のパレット → カスタム絵文字のカテゴリ → 標準(絵文字のみ)
+// 順番(絵文字): 最近使った → 自分のパレット → カスタム絵文字のカテゴリ → 標準
+// 順番(スタンプ): 自分のパレット → 最近使った → カスタム絵文字のカテゴリ。パレットは最初に見せる
 const sections = computed(() => {
 	const stamp = mode.value === 'stamp';
 	const q = query.value.trim().toLowerCase();
@@ -57,11 +59,14 @@ const sections = computed(() => {
 	}
 	const result: { key: string; title: string; emojis: string[]; foldable: boolean }[] = [];
 	const recent = (stamp ? recentStamps.value : store.r.recentlyUsedEmojis.value).filter(exists);
-	if (recent.length) result.push({ key: 'recent', title: stamp ? '最近使ったスタンプ' : '最近使った絵文字', emojis: recent.slice(0, 16), foldable: false });
+	const recentSection = recent.length ? [{ key: 'recent', title: stamp ? '最近使ったスタンプ' : '最近使った絵文字', emojis: recent.slice(0, 16), foldable: false }] : [];
+	if (!stamp) result.push(...recentSection);
 	prefer.r.emojiPalettes.value.forEach((p, i) => {
 		const emojis = p.emojis.filter(e => exists(e) && (!stamp || e.startsWith(':')));
-		if (emojis.length) result.push({ key: `palette${i}`, title: `パレット ${i + 1}${p.name ? ` · ${p.name}` : ''}`, emojis, foldable: false });
+		// スタンプは送れるものが無くてもパレットの区画を出す(既定のパレットは Unicode だけ)
+		if (emojis.length || stamp) result.push({ key: `palette${i}`, title: `パレット ${i + 1}${p.name ? ` · ${p.name}` : ''}`, emojis, foldable: false });
 	});
+	if (stamp) result.push(...recentSection);
 	for (const category of customEmojiCategories.value) {
 		const emojis = customEmojis.value.filter(e => e.category === category).map(e => `:${e.name}:`);
 		if (emojis.length) result.push({ key: `custom:${category}`, title: category || 'その他', emojis, foldable: true });
@@ -72,7 +77,8 @@ const sections = computed(() => {
 		}
 	}
 	// スタンプで最近使った・パレットが無いときは、最初のカテゴリを開いておく(空に見えないように)
-	if (stamp && result.length && result.every(s => s.foldable)) result[0].foldable = false;
+	const first = result.find(s => s.foldable);
+	if (stamp && first && !result.some(s => !s.foldable && s.emojis.length)) first.foldable = false;
 	return result;
 });
 
@@ -154,6 +160,12 @@ function choose(e: string) {
 	text-align: left;
 	font-size: 11.5px;
 	opacity: 0.7;
+}
+
+.note {
+	padding: 2px 6px 8px;
+	font-size: 11px;
+	opacity: 0.6;
 }
 
 .grid {
