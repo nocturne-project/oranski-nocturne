@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<button v-for="t in (['emoji', 'stamp'] as const)" :key="t" class="_button" :class="[$style.tab, { [$style.active]: mode === t }]" @click="mode = t">{{ t === 'emoji' ? '絵文字' : 'スタンプ' }}</button>
 	</div>
 	<input v-model="query" :class="$style.search" type="search" :placeholder="mode === 'emoji' ? '絵文字を検索' : 'スタンプを検索'">
-	<div ref="scrollEl" :class="$style.scroll">
+	<div :class="$style.scroll">
 		<section v-for="s in sections" :key="s.key" :data-section="s.key">
 			<button v-if="s.foldable" class="_button" :class="$style.header" @click="toggle(s.key)">{{ s.title }} <i :class="opened.has(s.key) ? 'ti ti-chevron-down' : 'ti ti-chevron-right'"></i></button>
 			<div v-else :class="$style.header">{{ s.title }}</div>
@@ -22,19 +22,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</div>
 		</section>
 	</div>
-	<div :class="$style.bar">
-		<button v-for="s in sections" :key="s.key" class="_button" :class="$style.barItem" :title="s.title" @click="jump(s.key)">
-			<i v-if="s.key === 'recent'" class="ti ti-clock"></i>
-			<i v-else-if="s.key.startsWith('palette')" class="ti ti-pin"></i>
-			<i v-else-if="s.key.startsWith('std')" class="ti ti-mood-smile"></i>
-			<MkCustomEmoji v-else-if="s.emojis[0]" :name="s.emojis[0].slice(1, -1)" :normal="true" :class="$style.barEmoji"/>
-		</button>
-	</div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { emojiCharByCategory, unicodeEmojiCategories } from '@@/js/emojilist.js';
 import { customEmojiCategories, customEmojis, customEmojisMap } from '@/custom-emojis.js';
 import { prefer } from '@/preferences.js';
@@ -51,7 +43,6 @@ const mode = ref<'emoji' | 'stamp'>(miLocalStorage.getItem('chatPickerTab') === 
 watch(mode, v => miLocalStorage.setItem('chatPickerTab', v));
 const query = ref('');
 const opened = ref(new Set<string>());
-const scrollEl = useTemplateRef('scrollEl');
 const recentStamps = ref<string[]>(JSON.parse(miLocalStorage.getItem('chatRecentStamps') ?? '[]'));
 
 const exists = (e: string) => !e.startsWith(':') || customEmojisMap.has(e.slice(1, -1));
@@ -89,12 +80,6 @@ function toggle(key: string) {
 	const next = new Set(opened.value);
 	if (!next.delete(key)) next.add(key);
 	opened.value = next;
-}
-
-async function jump(key: string) {
-	opened.value = new Set([...opened.value, key]);
-	await nextTick();
-	scrollEl.value?.querySelector(`[data-section="${window.CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 
 function choose(e: string) {
@@ -209,24 +194,5 @@ function choose(e: string) {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	font-size: 10px;
-}
-
-.bar {
-	display: flex;
-	flex: none;
-	flex-wrap: wrap;
-	max-height: 80px;
-	overflow: hidden auto;
-	border-top: solid 0.5px var(--MI_THEME-divider);
-}
-
-.barItem {
-	flex: none;
-	width: 44px;
-	height: 40px;
-}
-
-.barEmoji {
-	height: 22px !important;
 }
 </style>
