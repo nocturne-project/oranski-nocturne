@@ -1066,7 +1066,7 @@ function showMenu(ev: PointerEvent) {
 	const menuItems: MenuItem[] = [];
 	if (user.value) {
 		const userId = user.value.id;
-		menuItems.push({ text: 'チャット用プロフィール', icon: 'ti ti-user-circle', action: () => { router.push('/chat/profile/:userId', { params: { userId } }); } });
+		menuItems.push({ text: 'チャットプロフィール', icon: 'ti ti-user-circle', action: () => { router.push('/chat/profile/:userId', { params: { userId } }); } });
 	}
 
 	// 内緒の会話トグル

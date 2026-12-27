@@ -89,7 +89,7 @@ async function save() {
 const headerActions = computed(() => []);
 
 definePage(() => ({
-	title: 'チャット用プロフィール',
+	title: 'チャットプロフィール',
 	icon: 'ti ti-user-circle',
 }));
 </script>

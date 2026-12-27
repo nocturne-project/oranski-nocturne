@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
 			<b :class="$style.name">{{ profile.name ?? user.name ?? user.username }}</b>
 			<div :class="$style.sub">@{{ user.username }}{{ profile.visible && userId !== $i.id ? ' ・ 相互フォロー' : '' }}</div>
-			<div :class="$style.sub"><i class="ti ti-lock"></i> {{ profile.visible ? 'このプロフィールは相互フォローにだけ表示' : 'チャット用プロフィールは相互フォローになると表示されます' }}</div>
+			<div :class="$style.sub"><i class="ti ti-lock"></i> {{ profile.visible ? 'このプロフィールは相互フォローにだけ表示' : 'チャットプロフィールは相互フォローになると表示されます' }}</div>
 			<div v-if="profile.bio" :class="$style.bio">{{ profile.bio }}</div>
 			<div :class="$style.actions">
 				<MkA v-if="userId !== $i.id" :class="$style.action" :to="`/chat/user/${userId}`"><span :class="$style.actionIcon"><i class="ti ti-message-circle"></i></span>トーク</MkA>
@@ -49,7 +49,7 @@ watch(() => props.userId, async (userId) => {
 }, { immediate: true });
 
 definePage(() => ({
-	title: 'チャット用プロフィール',
+	title: 'チャットプロフィール',
 	icon: 'ti ti-user-circle',
 }));
 </script>

@@ -53,7 +53,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				!await this.userBlockingService.checkBlocked(ps.userId, me.id) &&
 				!await this.userBlockingService.checkBlocked(me.id, ps.userId)
 			);
-			// 相互フォローでない人には、チャット用プロフィールの中身を一切返さない
+			// 相互フォローでない人には、チャットプロフィールの中身を一切返さない
 			if (!visible) return { visible: false };
 
 			const profile = await this.chatProfilesRepository.findOneBy({ userId: ps.userId });

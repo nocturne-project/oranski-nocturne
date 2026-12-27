@@ -22,11 +22,21 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div :class="$style.label">{{ who }}がルーレットを回しました</div>
 		<div :class="$style.wheelWrap">
 			<div :class="$style.pointer"></div>
-			<div :class="$style.wheel" :style="wheelStyle"></div>
+			<svg :class="$style.wheel" :style="wheelStyle" viewBox="-100 -100 200 200" role="img" :aria-label="spun ? `当たりは ${meta.items[meta.winner]}` : 'ルーレット'">
+				<g v-for="(item, i) in meta.items" :key="i" :data-slice="i" :opacity="spun && Number(i) !== meta.winner ? 0.35 : 1">
+					<path :d="rouletteSlicePath(meta.items.length, Number(i), 98)" :fill="COLORS[Number(i) % COLORS.length]" :class="{ [$style.winSlice]: spun && Number(i) === meta.winner }"/>
+					<text :transform="`rotate(${(Number(i) + 0.5) * 360 / meta.items.length - 90})`" x="92" y="0" text-anchor="end" dominant-baseline="central" :font-size="meta.items.length > 12 ? 10 : 13" :class="$style.sliceText">{{ rouletteLabel(item) }}</text>
+				</g>
+			</svg>
 		</div>
-		<div v-if="spun" :class="$style.big">{{ meta.items[meta.winner] }}</div>
+		<div v-if="spun" :class="$style.big">当たり: {{ meta.items[meta.winner] }}</div>
 		<div v-else :class="$style.label">回っています…</div>
-		<div :class="$style.label">{{ meta.items.join(' / ') }}</div>
+		<ul :class="$style.legend">
+			<li v-for="(item, i) in meta.items" :key="i" :class="{ [$style.winRow]: spun && Number(i) === meta.winner }">
+				<span :class="$style.swatch" :style="{ background: COLORS[Number(i) % COLORS.length] }"></span>
+				<span :class="$style.legendText">{{ item }}</span>
+			</li>
+		</ul>
 	</template>
 
 	<template v-else-if="meta.type === 'janken'">
@@ -63,6 +73,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
+import { rouletteLabel, rouletteRotation, rouletteSlicePath } from '@@/js/chat-roulette.js';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import * as Misskey from 'misskey-js';
 import { chatDateTime } from './chat-util.js';
@@ -122,12 +133,8 @@ onBeforeUnmount(() => timers.forEach(t => window.clearTimeout(t)));
 
 const wheelStyle = computed(() => {
 	if (meta.value.type !== 'roulette') return {};
-	const n = meta.value.items.length;
-	const seg = 360 / n;
-	const stops = meta.value.items.map((_: string, i: number) => `${COLORS[i % COLORS.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(', ');
 	return {
-		background: `conic-gradient(${stops})`,
-		transform: `rotate(${rotated.value ? 360 * 5 - (meta.value.winner + 0.5) * seg : 0}deg)`,
+		transform: `rotate(${rotated.value ? rouletteRotation(meta.value.items.length, meta.value.winner) : 0}deg)`,
 		transition: fresh ? 'transform 3s cubic-bezier(0.15, 0.8, 0.2, 1)' : 'none',
 	};
 });
@@ -204,9 +211,54 @@ const wheelStyle = computed(() => {
 }
 
 .wheel {
-	width: 130px;
-	height: 130px;
-	border-radius: 100%;
+	display: block;
+	width: 200px;
+	height: 200px;
+}
+
+.sliceText {
+	fill: #222;
+	font-weight: bold;
+}
+
+.winSlice {
+	stroke: var(--MI_THEME-fg);
+	stroke-width: 4;
+}
+
+.legend {
+	align-self: stretch;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+	text-align: left;
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 2px 6px;
+		border: solid 1px transparent;
+		border-radius: 8px;
+	}
+}
+
+.winRow {
+	border-color: var(--MI_THEME-accent) !important;
+	font-weight: bold;
+}
+
+.swatch {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+
+.legendText {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .pointer {

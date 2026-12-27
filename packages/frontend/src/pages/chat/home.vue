@@ -79,7 +79,7 @@ function start(ev: PointerEvent) {
 
 const headerActions = computed(() => [{
 	icon: 'ti ti-user-circle',
-	text: 'チャット用プロフィール',
+	text: 'チャットプロフィール',
 	handler: () => { router.push('/chat/profile-edit'); },
 }, ...($i.policies.chatAvailability === 'available' ? [{
 	icon: 'ti ti-message-plus',
