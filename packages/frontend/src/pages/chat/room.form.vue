@@ -94,6 +94,7 @@ const placeholder = computed(() => props.isSecretMessageMode ? '内緒のメッ�
 function onInput() {
 	typed.value = textareaEl.value?.value ?? '';
 }
+
 const file = ref<Misskey.entities.DriveFile | null>(null);
 const sending = ref(false);
 const textareaReadOnly = ref(false);
