@@ -110,7 +110,7 @@ watch(rootEl, () => {
 // 文字の入力中(キーボードか補助バーが出ている)は、ホームインジケーター分の余白は要らない。
 // ほかの画面では、iOS が画面をずらすと補助バーのすぐ上にこのバーが見える
 @media (pointer: coarse) {
-	:global(html:has(textarea:focus, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='color']):focus)) .root {
+	:global(html:not(.keyboard-dismissed):has(textarea:focus, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='button'], [type='submit'], [type='color']):focus)) .root {
 		padding-bottom: 0;
 	}
 }

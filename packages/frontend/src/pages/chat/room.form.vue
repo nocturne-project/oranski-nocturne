@@ -407,6 +407,10 @@ onMounted(() => {
 	const vv = window.visualViewport;
 	if (vv) {
 		const root = window.document.documentElement;
+		// 他社製のキーボードや PWA では寸法の判定が効かないことがある。タッチの端末は、入力欄のフォーカス中を基本に隠す
+		const touch = window.matchMedia('(pointer: coarse)').matches;
+		let fullHeight = 0; // 入力していないときの見えている高さ(画面全体が縮むキーボードの判定に使う)
+		let shrunk = false; // このフォーカス中に、縮んだのを一度でも見たか
 		const close = () => {
 			if (!root.classList.contains('keyboard-open')) return;
 			root.classList.remove('keyboard-open');
@@ -418,13 +422,22 @@ onMounted(() => {
 			// vv.heightはvisual viewport(キーボードで縮む)
 			// 出ているかは高さの縮みだけで見る。iOS は見える範囲を下へずらす(offsetTop が増える)ことがあり、
 			// 引いて判定すると外れて、下のバーと余白が補助バーの上に出る。補助バーだけ(約 50px)も出ている扱い
-			const shrink = window.innerHeight - vv.height * vv.scale;
+			const height = vv.height * vv.scale;
 			// 画面を詰める量は、ずれた分を除いた隠れている高さ
 			const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
 			// iOS は閉じたときに resize が来ない・vv が古いままのことがある。入力中でなければキーボードは出ていない
 			const el = window.document.activeElement;
-			const typing = el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input'));
-			if (typing && shrink > 40) {
+			const typing = el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="color"])'));
+			if (!typing) {
+				fullHeight = height;
+				shrunk = false;
+			}
+			const open = typing && Math.max(window.innerHeight, fullHeight) - height > 40;
+			if (open) shrunk = true;
+			// 縮んだあとに戻ったら、フォーカスを残してキーボードだけ閉じたとみなす
+			const dismissed = typing && shrunk && !open;
+			root.classList.toggle('keyboard-dismissed', dismissed);
+			if (open || (typing && touch && !dismissed)) {
 				root.classList.add('keyboard-open');
 				root.style.setProperty('--keyboard-height', `${kbHeight}px`);
 			} else {
@@ -458,6 +471,7 @@ onMounted(() => {
 			}
 			timers.forEach(id => window.clearTimeout(id));
 			close();
+			root.classList.remove('keyboard-dismissed');
 		};
 	}
 });
