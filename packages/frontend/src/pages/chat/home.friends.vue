@@ -9,15 +9,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<XStatusRow/>
 	<div :class="$style.count">相互フォロー {{ total }}人</div>
 	<div>
-		<div v-for="f in friends" :key="f.user.id" :class="$style.item">
-			<MkA :to="`/chat/profile/${f.user.id}`" aria-label="プロフィール">
-				<MkAvatar :class="$style.avatar" :user="f.user" :link="false" :preview="false"/>
-			</MkA>
-			<MkA :class="$style.body" :to="`/chat/user/${f.user.id}`">
+		<MkA v-for="f in friends" :key="f.user.id" :class="$style.item" :to="`/chat/profile/${f.user.id}`">
+			<MkAvatar :class="$style.avatar" :user="f.user" :link="false" :preview="false"/>
+			<div :class="$style.body">
 				<div :class="$style.name">{{ f.user.name ?? f.user.username }}</div>
 				<div :class="$style.acct">@{{ f.user.username }}</div>
-			</MkA>
-		</div>
+			</div>
+		</MkA>
 	</div>
 	<MkResult v-if="!fetching && friends.length === 0" type="empty" text="相互フォローの人がいません"/>
 </div>
@@ -70,6 +68,11 @@ onMounted(load);
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-touch-callout: none;
+	text-decoration: none;
+
+	&:hover {
+		text-decoration: none;
+	}
 }
 
 .avatar {
@@ -81,11 +84,6 @@ onMounted(load);
 	flex: 1;
 	min-width: 0;
 	min-height: 44px;
-	text-decoration: none;
-
-	&:hover {
-		text-decoration: none;
-	}
 }
 
 .name {
