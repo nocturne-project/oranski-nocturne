@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { onActivated, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, onActivated, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { refreshChatUnread } from '@/utility/chat-unread.js';
 import XHome from './home.home.vue';
 import XFriends from './home.friends.vue';
