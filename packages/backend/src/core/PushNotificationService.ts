@@ -27,8 +27,17 @@ type PushNotificationsTypes = {
 };
 
 // Reduce length because push message servers have character limits
-function truncateBody<T extends keyof PushNotificationsTypes>(type: T, body: PushNotificationsTypes[T]): PushNotificationsTypes[T] {
+export function truncateBody<T extends keyof PushNotificationsTypes>(type: T, body: PushNotificationsTypes[T]): PushNotificationsTypes[T] {
 	if (typeof body !== 'object') return body;
+
+	// 内緒の会話は、中身をプッシュ通知のサーバーに渡さない
+	if (type === 'newChatMessage') {
+		const message = body as Packed<'ChatMessage'>;
+		if ((message.meta as { secret?: boolean } | null | undefined)?.secret) {
+			return { ...message, text: null, fileId: null, file: null, meta: { secret: true } } as PushNotificationsTypes[T];
+		}
+		return body;
+	}
 
 	return {
 		...body,
@@ -118,7 +127,7 @@ export class PushNotificationService implements OnApplicationShutdown {
 
 			push.sendNotification(pushSubscription, JSON.stringify({
 				type,
-				body: (type === 'notification' || type === 'unreadAntennaNote') ? truncateBody(type, body) : body,
+				body: (type === 'notification' || type === 'unreadAntennaNote' || type === 'newChatMessage') ? truncateBody(type, body) : body,
 				userId,
 				dateTime: Date.now(),
 			}), {

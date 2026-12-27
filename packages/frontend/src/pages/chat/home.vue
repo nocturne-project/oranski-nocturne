@@ -6,6 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
+		<div v-if="canAskNotification" :class="$style.notify">
+			<MkButton rounded inline @click="allowNotification"><i class="ti ti-bell"></i> チャットの通知を許可</MkButton>
+		</div>
 		<XHome v-if="tab === 'talks'"/>
 		<XFriends v-else/>
 	</div>
@@ -16,6 +19,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { computed, ref } from 'vue';
 import XHome from './home.home.vue';
 import XFriends from './home.friends.vue';
+import MkButton from '@/components/MkButton.vue';
+import { canRequestNotificationPermission } from '@/utility/chat-desktop-notification.js';
 import { i18n } from '@/i18n.js';
 import { definePage } from '@/page.js';
 import { ensureSignin } from '@/i.js';
@@ -26,6 +31,12 @@ import * as os from '@/os.js';
 const $i = ensureSignin();
 const router = useRouter();
 const tab = ref('talks');
+const canAskNotification = ref(canRequestNotificationPermission());
+
+async function allowNotification() {
+	await window.Notification.requestPermission();
+	canAskNotification.value = canRequestNotificationPermission();
+}
 
 function start(ev: PointerEvent) {
 	os.popupMenu([{
@@ -71,3 +82,13 @@ definePage(() => ({
 	icon: 'ti ti-messages',
 }));
 </script>
+
+<style lang="scss" module>
+.notify {
+	text-align: center;
+	margin-bottom: 12px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+</style>

@@ -6,6 +6,7 @@
 /*
  * Notification manager for SW
  */
+import { chatNotificationContent } from '@@/js/chat-notification.js';
 import type { BadgeNames, PushNotificationDataMap } from '@/types.js';
 import { char2fileName } from '@/scripts/twemoji-base.js';
 import { cli } from '@/scripts/operations.js';
@@ -268,24 +269,17 @@ async function composeNotification(data: PushNotificationDataMap[keyof PushNotif
 				data,
 				renotify: true,
 			}];
-		case 'newChatMessage':
-			if (data.body.toRoom != null) {
-				return [`${data.body.toRoom.name}: ${getUserName(data.body.fromUser)}: ${data.body.text}`, {
-					icon: data.body.fromUser.avatarUrl ?? undefined,
-					badge: iconUrl('messages'),
-					tag: `chat:room:${data.body.toRoomId}`,
-					data,
-					renotify: true,
-				}];
-			} else {
-				return [`${getUserName(data.body.fromUser)}: ${data.body.text}`, {
-					icon: data.body.fromUser.avatarUrl ?? undefined,
-					badge: iconUrl('messages'),
-					tag: `chat:user:${data.body.fromUserId}`,
-					data,
-					renotify: true,
-				}];
-			}
+		case 'newChatMessage': {
+			const { title, body, icon, tag } = chatNotificationContent(data.body);
+			return [title, {
+				body,
+				icon,
+				badge: iconUrl('messages'),
+				tag,
+				data,
+				renotify: true,
+			}];
+		}
 		default:
 			return null;
 	}
