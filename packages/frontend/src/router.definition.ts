@@ -59,6 +59,9 @@ export const ROUTE_DEF = [{
 }, {
 	path: '/chat/profile/:userId',
 	component: chatPage(() => import('@/pages/chat/profile.vue')),
+	query: {
+		previewAs: 'previewAs',
+	},
 	loginRequired: true,
 }, {
 	path: '/chat/profile-edit',

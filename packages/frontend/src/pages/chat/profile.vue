@@ -8,14 +8,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<div class="_spacer" style="--MI_SPACER-w: 600px;">
 		<MkLoading v-if="user == null || profile == null"/>
 		<div v-else :class="$style.root">
+			<MkInfo v-if="previewing">{{ previewAs === 'mutual' ? '相互フォローの人からの見え方です' : '相互フォローではない人からの見え方です' }}</MkInfo>
 			<div v-if="profile.visible" :class="$style.cover" :style="profile.coverUrl ? { backgroundImage: `url(${JSON.stringify(profile.coverUrl)})` } : {}"></div>
 			<div v-if="profile.status" :class="$style.status">{{ profile.status }}</div>
 			<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
 			<b :class="$style.name">{{ user.name ?? user.username }}</b>
-			<div :class="$style.sub">@{{ user.username }}{{ profile.visible && userId !== $i.id ? ' ・ 相互フォロー' : '' }}</div>
+			<div :class="$style.sub">@{{ user.username }}{{ profile.visible && (previewing || userId !== $i.id) ? ' ・ 相互フォロー' : '' }}</div>
 			<div :class="$style.sub"><i class="ti ti-lock"></i> {{ profile.visible ? 'このプロフィールは相互フォローにだけ表示' : 'チャットプロフィールは相互フォローになると表示されます' }}</div>
 			<div v-if="profile.bio" :class="$style.bio">{{ profile.bio }}</div>
-			<div :class="$style.actions">
+			<div v-if="!previewing" :class="$style.actions">
 				<MkA v-if="userId !== $i.id" :class="$style.action" :to="`/chat/user/${userId}`"><span :class="$style.actionIcon"><i class="ti ti-message-circle"></i></span>トーク</MkA>
 				<MkA v-else :class="$style.action" to="/chat/profile-edit"><span :class="$style.actionIcon"><i class="ti ti-pencil"></i></span>編集</MkA>
 				<MkA :class="$style.action" :to="`/@${user.username}`"><span :class="$style.actionIcon"><i class="ti ti-user"></i></span>プロフィール</MkA>
@@ -26,25 +27,30 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import * as Misskey from 'misskey-js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { ensureSignin } from '@/i.js';
 import { definePage } from '@/page.js';
+import MkInfo from '@/components/MkInfo.vue';
 
 const $i = ensureSignin();
 
 const props = defineProps<{
 	userId: string;
+	previewAs?: string;
 }>();
+
+const previewing = computed(() => props.userId === $i.id && (props.previewAs === 'mutual' || props.previewAs === 'stranger'));
 
 const user = ref<Misskey.entities.UserDetailed | null>(null);
 const profile = ref<any>(null);
 
-watch(() => props.userId, async (userId) => {
+watch(() => [props.userId, props.previewAs] as const, async ([userId]) => {
+	profile.value = null;
 	[user.value, profile.value] = await Promise.all([
 		misskeyApi('users/show', { userId }),
-		misskeyApi('chat/profile/show' as any, { userId } as any),
+		misskeyApi('chat/profile/show' as any, { userId, ...(previewing.value ? { previewAs: props.previewAs } : {}) } as any),
 	]);
 }, { immediate: true });
 

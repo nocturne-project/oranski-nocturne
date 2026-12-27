@@ -27,6 +27,8 @@ export const paramDef = {
 	type: 'object',
 	properties: {
 		userId: { type: 'string', format: 'misskey:id' },
+		// 自分のプロフィールが他人にどう見えるかの確認用(自分を指定したときだけ効く)
+		previewAs: { type: 'string', enum: ['mutual', 'stranger'] },
 	},
 	required: ['userId'],
 } as const;
@@ -47,8 +49,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		super(meta, paramDef, async (ps, me) => {
 			await this.chatService.checkChatAvailability(me.id, 'read');
 
-			const isMe = ps.userId === me.id;
-			const visible = isMe || (
+			const preview = ps.userId === me.id ? ps.previewAs : undefined;
+			const isMe = ps.userId === me.id && preview == null;
+			const visible = preview != null ? preview === 'mutual' : isMe || (
 				await this.userFollowingService.isMutual(me.id, ps.userId) &&
 				!await this.userBlockingService.checkBlocked(ps.userId, me.id) &&
 				!await this.userBlockingService.checkBlocked(me.id, ps.userId)

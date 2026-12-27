@@ -22,6 +22,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</MkTextarea>
 			<MkInfo>一言とプロフィールを見られる人: 相互フォローのみ</MkInfo>
 			<MkButton primary rounded @click="save">保存</MkButton>
+			<div class="_buttons">
+				<MkButton rounded link :to="`/chat/profile/${$i.id}?previewAs=mutual`"><i class="ti ti-eye"></i> 相互フォローからの見え方</MkButton>
+				<MkButton rounded link :to="`/chat/profile/${$i.id}?previewAs=stranger`"><i class="ti ti-eye"></i> それ以外の人からの見え方</MkButton>
+			</div>
+			<div :class="$style.note">見え方の確認には、保存した内容が出ます</div>
 		</div>
 	</div>
 </PageWithHeader>
@@ -87,6 +92,11 @@ definePage(() => ({
 </script>
 
 <style lang="scss" module>
+.note {
+	font-size: 12px;
+	opacity: 0.65;
+}
+
 .cover {
 	height: 160px;
 	border-radius: var(--MI-radius);
