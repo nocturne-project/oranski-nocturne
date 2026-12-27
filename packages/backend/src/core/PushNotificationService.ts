@@ -33,7 +33,7 @@ export function truncateBody<T extends keyof PushNotificationsTypes>(type: T, bo
 	// チャットは通知に使う項目だけにする(プッシュの送信には約 4KB の上限がある)。
 	// 内緒の会話は、中身をプッシュ通知のサーバーに渡さない。
 	if (type === 'newChatMessage') {
-		const m = body as Packed<'ChatMessage'>;
+		const m = body as unknown as Packed<'ChatMessage'>;
 		const secret = (m.meta as { secret?: boolean } | null | undefined)?.secret === true;
 		return {
 			id: m.id,
