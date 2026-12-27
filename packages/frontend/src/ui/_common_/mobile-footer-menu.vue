@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div v-if="!isInActiveChat" ref="rootEl" :class="[$style.root, { [$style.withChat]: chatAvailable }]">
+<div ref="rootEl" data-mobile-footer :class="[$style.root, { [$style.withChat]: chatAvailable }]">
 	<button :class="$style.item" class="_button" @click="drawerMenuShowing = true">
 		<div :class="$style.itemInner">
 			<i :class="$style.itemIcon" class="ti ti-menu-2"></i><span v-if="menuIndicated" :class="$style.itemIndicator" class="_blink"><i class="_indicatorCircle"></i></span>
@@ -54,12 +54,6 @@ import * as os from '@/os.js';
 import { mainRouter } from '@/router.js';
 import { navbarItemDef } from '@/navbar.js';
 
-// トーク画面では下のバーを出さない(入力欄を下端に置く)
-const isInActiveChat = computed(() => {
-	const path = mainRouter.currentRoute.value.path;
-	return path.startsWith('/chat/user/') || path.startsWith('/chat/room/');
-});
-
 const chatAvailable = computed(() => $i != null && $i.policies.chatAvailability !== 'unavailable');
 
 const drawerMenuShowing = defineModel<boolean>('drawerMenuShowing');
@@ -108,10 +102,9 @@ watch(rootEl, () => {
 	grid-template-columns: repeat(6, 1fr);
 }
 
-// キーボード表示中はsafe-area余白を削除
-// ホームインジケーター領域はキーボードの裏に隠れるため不要
+// キーボード表示中(トークの入力中)は出さない。ほかの画面でキーボードに隠れるのと同じ見え方にする
 :global(html.keyboard-open) .root {
-	padding-bottom: 0;
+	display: none;
 }
 
 .item {

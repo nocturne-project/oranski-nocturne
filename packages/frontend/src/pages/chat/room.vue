@@ -1257,6 +1257,11 @@ definePage(computed(() => {
 	border-top: solid 0.5px var(--MI_THEME-divider);
 }
 
+// 下のバーがあるときは、ホームインジケーター分の余白はバー側が持つ
+:global(body:has([data-mobile-footer])) .bottomArea {
+	padding-bottom: 0;
+}
+
 // キーボードが出ている間は、ホームインジケーター分の下余白は要らない
 :global(html.keyboard-open) .bottomArea {
 	padding-bottom: 0;
