@@ -73,7 +73,7 @@ const sections = computed(() => {
 	});
 	for (const category of customEmojiCategories.value) {
 		const emojis = customEmojis.value.filter(e => e.category === category).map(e => `:${e.name}:`);
-		if (emojis.length) result.push({ key: `custom:${category}`, title: `カスタム絵文字 ／ ${category || 'その他'}`, emojis, foldable: true });
+		if (emojis.length) result.push({ key: `custom:${category}`, title: category || 'その他', emojis, foldable: true });
 	}
 	if (!stamp) {
 		for (const category of unicodeEmojiCategories) {
