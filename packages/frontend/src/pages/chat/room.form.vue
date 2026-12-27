@@ -400,8 +400,10 @@ onMounted(() => {
 			}
 		};
 		vv.addEventListener('resize', onVvResize);
+		vv.addEventListener('scroll', onVvResize);
 		cleanupKeyboardDetection = () => {
 			vv.removeEventListener('resize', onVvResize);
+			vv.removeEventListener('scroll', onVvResize);
 			window.document.documentElement.classList.remove('keyboard-open');
 			window.document.documentElement.style.removeProperty('--keyboard-height');
 		};

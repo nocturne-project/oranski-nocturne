@@ -1225,6 +1225,9 @@ definePage(computed(() => {
 // PageWithHeaderの_pageScrollableReversed (height: 100%)を
 // flex childとして動作させるためのオーバーライド
 .scrollArea {
+	// 中の min-height(100cqh)を、入力欄を除いたこの領域の高さにする。
+	// 外側の高さになると、投稿が少ないトークで投稿が画面の上にはみ出す
+	container-type: size;
 	flex: 1 1 0;
 	min-height: 0;
 	height: 0;
@@ -1239,6 +1242,17 @@ definePage(computed(() => {
 	position: relative;
 	background: var(--MI_THEME-navBg);
 	border-top: solid 0.5px var(--MI_THEME-divider);
+}
+
+// キーボードが出ている間は、ホームインジケーター分の下余白は要らない
+:global(html.keyboard-open) .bottomArea {
+	padding-bottom: 0;
+}
+
+@media (pointer: coarse) {
+	.bottomArea:has(textarea:focus) {
+		padding-bottom: 0;
+	}
 }
 
 .more {

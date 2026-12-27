@@ -156,7 +156,7 @@ function choose(e: string) {
 .scroll {
 	flex: 1;
 	min-height: 0;
-	overflow-y: auto;
+	overflow: hidden auto;
 	overscroll-behavior: contain;
 }
 
@@ -212,7 +212,9 @@ function choose(e: string) {
 .bar {
 	display: flex;
 	flex: none;
-	overflow-x: auto;
+	flex-wrap: wrap;
+	max-height: 80px;
+	overflow: hidden auto;
 	border-top: solid 0.5px var(--MI_THEME-divider);
 }
 
