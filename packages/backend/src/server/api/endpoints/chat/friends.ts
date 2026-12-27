@@ -85,7 +85,6 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				friends: packed.map(user => ({
 					user,
 					status: status(profiles.find(p => p.userId === user.id)),
-					chatName: profiles.find(p => p.userId === user.id)?.name ?? null,
 				})),
 			};
 		});

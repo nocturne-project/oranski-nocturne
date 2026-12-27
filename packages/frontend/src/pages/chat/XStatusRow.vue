@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<MkA v-for="f in withStatus" :key="f.user.id" :class="$style.item" :to="`/chat/profile/${f.user.id}`">
 		<span :class="$style.bubble">{{ f.status }}</span>
 		<MkAvatar :class="$style.avatar" :user="f.user" :link="false" :preview="false"/>
-		<span :class="$style.name">{{ f.chatName ?? f.user.name ?? f.user.username }}</span>
+		<span :class="$style.name">{{ f.user.name ?? f.user.username }}</span>
 	</MkA>
 </div>
 </template>
@@ -28,7 +28,7 @@ import * as os from '@/os.js';
 const $i = ensureSignin();
 
 const myStatus = ref<string | null>(null);
-const friends = ref<{ user: Misskey.entities.UserLite; status: string | null; chatName: string | null }[]>([]);
+const friends = ref<{ user: Misskey.entities.UserLite; status: string | null }[]>([]);
 const withStatus = computed(() => friends.value.filter(f => f.status));
 
 async function load() {

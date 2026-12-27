@@ -62,7 +62,6 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			return {
 				visible: true,
-				name: profile?.name ?? null,
 				bio: profile?.bio ?? '',
 				coverFileId: isMe ? (profile?.coverFileId ?? null) : null,
 				coverUrl: cover ? this.driveFileEntityService.getPublicUrl(cover) : null,

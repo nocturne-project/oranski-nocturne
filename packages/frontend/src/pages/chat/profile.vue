@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div v-if="profile.visible" :class="$style.cover" :style="profile.coverUrl ? { backgroundImage: `url(${JSON.stringify(profile.coverUrl)})` } : {}"></div>
 			<div v-if="profile.status" :class="$style.status">{{ profile.status }}</div>
 			<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
-			<b :class="$style.name">{{ profile.name ?? user.name ?? user.username }}</b>
+			<b :class="$style.name">{{ user.name ?? user.username }}</b>
 			<div :class="$style.sub">@{{ user.username }}{{ profile.visible && userId !== $i.id ? ' ・ 相互フォロー' : '' }}</div>
 			<div :class="$style.sub"><i class="ti ti-lock"></i> {{ profile.visible ? 'このプロフィールは相互フォローにだけ表示' : 'チャットプロフィールは相互フォローになると表示されます' }}</div>
 			<div v-if="profile.bio" :class="$style.bio">{{ profile.bio }}</div>

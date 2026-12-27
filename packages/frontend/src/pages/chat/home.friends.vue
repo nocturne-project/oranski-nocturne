@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkAvatar :class="$style.avatar" :user="f.user" :link="false" :preview="false"/>
 			</MkA>
 			<MkA :class="$style.body" :to="`/chat/user/${f.user.id}`">
-				<div :class="$style.name">{{ f.chatName ?? f.user.name ?? f.user.username }}</div>
+				<div :class="$style.name">{{ f.user.name ?? f.user.username }}</div>
 				<div :class="$style.acct">@{{ f.user.username }}</div>
 			</MkA>
 		</div>
@@ -33,7 +33,7 @@ import { misskeyApi } from '@/utility/misskey-api.js';
 const query = ref('');
 const total = ref(0);
 const fetching = ref(true);
-const friends = ref<{ user: Misskey.entities.UserLite; chatName: string | null }[]>([]);
+const friends = ref<{ user: Misskey.entities.UserLite }[]>([]);
 
 async function load() {
 	const res = await misskeyApi('chat/friends' as any, { query: query.value || undefined, limit: 200 } as any) as any;

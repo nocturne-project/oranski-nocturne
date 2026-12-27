@@ -32,7 +32,6 @@ export const meta = {
 export const paramDef = {
 	type: 'object',
 	properties: {
-		name: { type: 'string', nullable: true, maxLength: 64 },
 		bio: { type: 'string', maxLength: 512 },
 		coverFileId: { type: 'string', format: 'misskey:id', nullable: true },
 		status: { type: 'string', maxLength: 30 },
@@ -54,7 +53,6 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			await this.chatService.checkChatAvailability(me.id, 'write');
 
 			const values: Record<string, unknown> = {};
-			if (ps.name !== undefined) values.name = ps.name?.trim() || null;
 			if (ps.bio !== undefined) values.bio = ps.bio;
 			if (ps.coverFileId !== undefined) {
 				if (ps.coverFileId != null) {

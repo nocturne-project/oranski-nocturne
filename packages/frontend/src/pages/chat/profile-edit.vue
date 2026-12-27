@@ -13,10 +13,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkButton rounded @click="chooseCover"><i class="ti ti-photo"></i> カバーを変更</MkButton>
 				<MkButton v-if="coverFileId" rounded @click="removeCover">カバーを外す</MkButton>
 			</div>
-			<MkInput v-model="name" :max="64">
-				<template #label>チャットでの名前</template>
-				<template #caption>空欄ならプロフィールの名前を使います</template>
-			</MkInput>
 			<MkInput v-model="status" :max="30">
 				<template #label>一言（アイコンの吹き出し）</template>
 				<template #caption>24時間で消えます</template>
@@ -46,7 +42,6 @@ import * as os from '@/os.js';
 const $i = ensureSignin();
 
 const loading = ref(true);
-const name = ref('');
 const bio = ref('');
 const status = ref('');
 let savedStatus = '';
@@ -55,7 +50,6 @@ const coverUrl = ref<string | null>(null);
 
 onMounted(async () => {
 	const p = await misskeyApi('chat/profile/show' as any, { userId: $i.id } as any) as any;
-	name.value = p.name ?? '';
 	bio.value = p.bio ?? '';
 	status.value = savedStatus = p.status ?? '';
 	coverFileId.value = p.coverFileId;
@@ -76,7 +70,6 @@ function removeCover() {
 
 async function save() {
 	await os.apiWithDialog('chat/profile/update' as any, {
-		name: name.value,
 		bio: bio.value,
 		coverFileId: coverFileId.value,
 		// 一言は変えたときだけ送る(保存のたびに 24 時間が延びないように)
