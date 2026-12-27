@@ -14,7 +14,8 @@ export function refreshChatUnread(): void {
 	// 既読の API が反映されるのを待ってから聞く
 	timer = window.setTimeout(async () => {
 		timer = null;
-		const me = await misskeyApi('i');
-		updateCurrentAccountPartial({ hasUnreadChatMessages: me.hasUnreadChatMessages });
+		// 画面の移動で通信が切れても、次に開いたときに合わせ直せるので黙って捨てる
+		const me = await misskeyApi('i').catch(() => null);
+		if (me) updateCurrentAccountPartial({ hasUnreadChatMessages: me.hasUnreadChatMessages });
 	}, 1000);
 }
