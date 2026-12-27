@@ -12,7 +12,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div class="_buttons">
 				<MkButton rounded @click="chooseCover"><i class="ti ti-photo"></i> カバーを変更</MkButton>
 				<MkButton v-if="coverFileId" rounded @click="removeCover">カバーを外す</MkButton>
-				<MkButton rounded link to="/settings/profile">アイコンを変更</MkButton>
 			</div>
 			<MkInput v-model="name" :max="64">
 				<template #label>チャットでの名前</template>
