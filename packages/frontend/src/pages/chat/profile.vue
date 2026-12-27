@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
 			<b :class="$style.name">{{ user.name ?? user.username }}</b>
 			<div :class="$style.sub">@{{ user.username }}{{ profile.visible && (previewing || userId !== $i.id) ? ' ・ 相互フォロー' : '' }}</div>
-			<div :class="$style.sub"><i class="ti ti-lock"></i> {{ profile.visible ? 'このプロフィールは相互フォローにだけ表示' : 'チャットプロフィールは相互フォローになると表示されます' }}</div>
+			<div v-if="!profile.visible" :class="$style.sub"><i class="ti ti-lock"></i> チャットプロフィールは相互フォローになると表示されます</div>
 			<div v-if="profile.bio" :class="$style.bio">{{ profile.bio }}</div>
 			<div v-if="!previewing" :class="$style.actions">
 				<MkA v-if="userId !== $i.id" :class="$style.action" :to="`/chat/user/${userId}`"><span :class="$style.actionIcon"><i class="ti ti-message-circle"></i></span>トーク</MkA>
