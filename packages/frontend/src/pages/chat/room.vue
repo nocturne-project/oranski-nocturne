@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <div :class="$style.chatContainer">
-<PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :class="$style.scrollArea">
+<PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :back="goBack" :class="$style.scrollArea">
 	<div v-if="tab === 'chat'" class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div class="_gaps">
 			<div v-if="initializing">
@@ -1153,6 +1153,15 @@ onMounted(() => {
 		window.removeEventListener('hashchange', handleHashChange);
 	});
 });
+
+// アプリ内の移動で来たときは前の画面へ。通知などで直接開いて履歴がないときはチャット一覧へ
+function goBack() {
+	if (window.history.state?.id != null) {
+		window.history.back();
+	} else {
+		router.replaceByPath('/chat');
+	}
+}
 
 const headerActions = computed<PageHeaderItem[]>(() => {
 	const actions: PageHeaderItem[] = [];

@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <div v-if="show" ref="el" :class="[$style.root]">
 	<div :class="[$style.upper, { [$style.slim]: narrow, [$style.thin]: thin_ }]">
-		<div v-if="!thin_ && (narrow || deviceKind === 'smartphone') && props.displayMyAvatar && $i" class="_button" @click="openAccountMenu">
+		<button v-if="back && !hideTitle" class="_button" :class="$style.back" :aria-label="i18n.ts.goBack" @click.stop="back" @touchstart="preventDrag"><i class="ti ti-chevron-left"></i></button>
+		<div v-else-if="!thin_ && (narrow || deviceKind === 'smartphone') && props.displayMyAvatar && $i" class="_button" @click="openAccountMenu">
 			<MkAvatar :class="$style.avatar" :user="$i"/>
 		</div>
 		<div v-else-if="!thin_ && narrow && !hideTitle" :class="$style.buttons"></div>
@@ -54,6 +55,8 @@ export type PageHeaderProps = {
 	hideTitle?: boolean;
 	canOmitTitle?: boolean;
 	displayMyAvatar?: boolean;
+	/** 左端に戻るボタンを出し、押したら呼ぶ */
+	back?: (() => void) | null;
 };
 </script>
 
@@ -65,6 +68,7 @@ import { getAccountMenu } from '@/accounts.js';
 import { deviceKind } from '@/utility/device-kind.js';
 import { $i } from '@/i.js';
 import { DI } from '@/di.js';
+import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
 
 const props = withDefaults(defineProps<PageHeaderProps>(), {
@@ -215,6 +219,25 @@ onUnmounted(() => {
 	height: $size;
 	vertical-align: bottom;
 	margin: 0 8px;
+}
+
+// 見出しの高さが 44px より低くても、押す領域は 44px にする
+.back {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: -2px 0;
+	font-size: 18px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+
+	& + .titleContainer {
+		margin-left: 4px;
+	}
 }
 
 .button {
