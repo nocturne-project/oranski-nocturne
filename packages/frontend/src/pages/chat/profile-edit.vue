@@ -26,14 +26,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkButton type="routerLink" rounded :to="`/chat/profile/${$i.id}?previewAs=mutual`"><i class="ti ti-eye"></i> 相互フォローからの見え方</MkButton>
 				<MkButton type="routerLink" rounded :to="`/chat/profile/${$i.id}?previewAs=stranger`"><i class="ti ti-eye"></i> それ以外の人からの見え方</MkButton>
 			</div>
-			<div :class="$style.note">見え方の確認には、保存した内容が出ます</div>
+			<div :class="$style.note">見え方の確認には、保存前の内容も出ます(確認だけでは保存しません)</div>
 		</div>
 	</div>
 </PageWithHeader>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import MkButton from '@/components/MkButton.vue';
 import MkInput from '@/components/MkInput.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
@@ -43,6 +43,7 @@ import { selectFile } from '@/utility/drive.js';
 import { ensureSignin } from '@/i.js';
 import { definePage } from '@/page.js';
 import * as os from '@/os.js';
+import { chatProfileDraft } from './profile-draft.js';
 
 const $i = ensureSignin();
 
@@ -50,16 +51,28 @@ const loading = ref(true);
 const bio = ref('');
 const status = ref('');
 let savedStatus = '';
+let savedBio = '';
+let savedCoverFileId: string | null = null;
 const coverFileId = ref<string | null>(null);
 const coverUrl = ref<string | null>(null);
 
 onMounted(async () => {
+	chatProfileDraft.value = {};
 	const p = await misskeyApi('chat/profile/show' as any, { userId: $i.id } as any) as any;
-	bio.value = p.bio ?? '';
+	bio.value = savedBio = p.bio ?? '';
 	status.value = savedStatus = p.status ?? '';
-	coverFileId.value = p.coverFileId;
+	coverFileId.value = savedCoverFileId = p.coverFileId;
 	coverUrl.value = p.coverUrl;
 	loading.value = false;
+});
+
+watch([bio, status, coverFileId, coverUrl], () => {
+	if (loading.value) return;
+	chatProfileDraft.value = {
+		...(bio.value !== savedBio ? { bio: bio.value } : {}),
+		...(status.value !== savedStatus ? { status: status.value } : {}),
+		...(coverFileId.value !== savedCoverFileId ? { coverFileId: coverFileId.value, coverUrl: coverUrl.value } : {}),
+	};
 });
 
 async function chooseCover(ev: PointerEvent) {
@@ -81,6 +94,9 @@ async function save() {
 		...(status.value !== savedStatus ? { status: status.value } : {}),
 	} as any);
 	savedStatus = status.value;
+	savedBio = bio.value;
+	savedCoverFileId = coverFileId.value;
+	chatProfileDraft.value = {};
 }
 
 const headerActions = computed(() => []);

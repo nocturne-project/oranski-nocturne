@@ -27,12 +27,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onActivated, ref, watch } from 'vue';
 import * as Misskey from 'misskey-js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { ensureSignin } from '@/i.js';
 import { definePage } from '@/page.js';
 import MkInfo from '@/components/MkInfo.vue';
+import { chatProfileDraft } from './profile-draft.js';
 
 const $i = ensureSignin();
 
@@ -44,15 +45,33 @@ const props = defineProps<{
 const previewing = computed(() => props.userId === $i.id && (props.previewAs === 'mutual' || props.previewAs === 'stranger'));
 
 const user = ref<Misskey.entities.UserDetailed | null>(null);
-const profile = ref<any>(null);
+const loaded = ref<any>(null);
+// 見え方の確認では、編集画面の未保存の値を重ねる。見えない相手には何も重ねない
+const profile = computed(() => previewing.value && loaded.value?.visible ? { ...loaded.value, ...chatProfileDraft.value } : loaded.value);
 
-watch(() => [props.userId, props.previewAs] as const, async ([userId]) => {
-	profile.value = null;
-	[user.value, profile.value] = await Promise.all([
-		misskeyApi('users/show', { userId }),
-		misskeyApi('chat/profile/show' as any, { userId, ...(previewing.value ? { previewAs: props.previewAs } : {}) } as any),
+let latest = 0;
+
+async function load() {
+	const n = ++latest;
+	const res = await Promise.all([
+		misskeyApi('users/show', { userId: props.userId }),
+		misskeyApi('chat/profile/show' as any, { userId: props.userId, ...(previewing.value ? { previewAs: props.previewAs } : {}) } as any),
 	]);
+	if (n !== latest) return;
+	[user.value, loaded.value] = res;
+}
+
+watch(() => [props.userId, props.previewAs] as const, () => {
+	loaded.value = null;
+	load();
 }, { immediate: true });
+
+// 画面はキャッシュされるので、戻ってきたら取り直す(保存した直後の見え方が古いままになる)
+let activatedOnce = false;
+onActivated(() => {
+	if (activatedOnce) load();
+	activatedOnce = true;
+});
 
 definePage(() => ({
 	title: 'チャットプロフィール',
