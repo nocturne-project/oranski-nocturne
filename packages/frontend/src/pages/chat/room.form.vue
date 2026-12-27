@@ -416,11 +416,15 @@ onMounted(() => {
 		const sync = () => {
 			// iOS: innerHeightはlayout viewport(キーボードで変わらない)
 			// vv.heightはvisual viewport(キーボードで縮む)
-			const kbHeight = window.innerHeight - vv.height - vv.offsetTop;
+			// 出ているかは高さの縮みだけで見る。iOS は見える範囲を下へずらす(offsetTop が増える)ことがあり、
+			// 引いて判定すると外れて、下のバーと余白が補助バーの上に出る。補助バーだけ(約 50px)も出ている扱い
+			const shrink = window.innerHeight - vv.height * vv.scale;
+			// 画面を詰める量は、ずれた分を除いた隠れている高さ
+			const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
 			// iOS は閉じたときに resize が来ない・vv が古いままのことがある。入力中でなければキーボードは出ていない
 			const el = window.document.activeElement;
 			const typing = el instanceof HTMLElement && (el.isContentEditable || el.matches('textarea, input'));
-			if (typing && kbHeight > 100) {
+			if (typing && shrink > 40) {
 				root.classList.add('keyboard-open');
 				root.style.setProperty('--keyboard-height', `${kbHeight}px`);
 			} else {
