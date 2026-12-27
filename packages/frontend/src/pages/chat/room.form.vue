@@ -300,7 +300,7 @@ async function sendSpecial(params: Record<string, unknown>) {
 	if (sending.value) return;
 	sending.value = true;
 	try {
-		await os.apiWithDialog('chat/messages/send-special' as any, {
+		await os.apiWithErrorDialog('chat/messages/send-special' as any, {
 			...params,
 			...(props.user ? { toUserId: props.user.id } : { toRoomId: props.room!.id }),
 		} as any);

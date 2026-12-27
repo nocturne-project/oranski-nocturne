@@ -101,10 +101,18 @@ const sum = computed(() => meta.value.values.reduce((a: number, b: number) => a 
 const chosen = ref<number | null>(null);
 const myChoice = computed<number | null>(() => meta.value.myChoice ?? chosen.value);
 
+let acting = false;
+
 async function act(choice: number) {
-	const result = await os.apiWithDialog('chat/messages/act' as any, { messageId: props.message.id, choice } as any) as any;
-	chosen.value = choice;
-	if (result) (props.message as any).meta = result;
+	if (acting) return;
+	acting = true;
+	try {
+		const result = await os.apiWithErrorDialog('chat/messages/act' as any, { messageId: props.message.id, choice } as any) as any;
+		chosen.value = choice;
+		if (result) (props.message as any).meta = result;
+	} finally {
+		acting = false;
+	}
 }
 
 const names = ref<Record<string, string>>({});
