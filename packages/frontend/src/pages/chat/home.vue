@@ -6,7 +6,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <PageWithHeader v-model:tab="tab" :actions="headerActions" :tabs="headerTabs" :swipable="true">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
-		<div v-if="canAskNotification" :class="$style.notify">
+		<div v-if="needsPush" :class="$style.notify">
+			<MkPushNotificationAllowButton ref="allowButton" primary rounded inline showOnlyToRegister/>
+		</div>
+		<div v-else-if="!pushUsable && canAskNotification" :class="$style.notify">
 			<MkButton rounded inline @click="allowNotification"><i class="ti ti-bell"></i> チャットの通知を許可</MkButton>
 		</div>
 		<XHome v-if="tab === 'talks'"/>
@@ -16,10 +19,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import XHome from './home.home.vue';
 import XFriends from './home.friends.vue';
 import MkButton from '@/components/MkButton.vue';
+import MkPushNotificationAllowButton from '@/components/MkPushNotificationAllowButton.vue';
+import { instance } from '@/instance.js';
 import { canRequestNotificationPermission } from '@/utility/chat-desktop-notification.js';
 import { i18n } from '@/i18n.js';
 import { definePage } from '@/page.js';
@@ -32,6 +37,19 @@ const $i = ensureSignin();
 const router = useRouter();
 const tab = ref('talks');
 const canAskNotification = ref(canRequestNotificationPermission());
+
+// アプリを閉じていても届くプッシュ通知。使える端末でまだ登録していなければ、登録のボタンを出す
+const pushUsable = !!instance.swPublickey && 'PushManager' in window && 'serviceWorker' in window.navigator;
+const pushMissing = ref(false);
+const allowButton = useTemplateRef('allowButton');
+const needsPush = computed(() => pushMissing.value && !allowButton.value?.pushRegistrationInServer);
+
+onMounted(async () => {
+	if (!pushUsable || window.Notification.permission === 'denied') return;
+	const registration = await window.navigator.serviceWorker.ready;
+	const subscription = await registration.pushManager.getSubscription();
+	pushMissing.value = subscription == null || await misskeyApi('sw/show-registration', { endpoint: subscription.endpoint }) == null;
+});
 
 async function allowNotification() {
 	await window.Notification.requestPermission();

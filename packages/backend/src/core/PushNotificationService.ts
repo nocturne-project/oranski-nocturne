@@ -30,13 +30,22 @@ type PushNotificationsTypes = {
 export function truncateBody<T extends keyof PushNotificationsTypes>(type: T, body: PushNotificationsTypes[T]): PushNotificationsTypes[T] {
 	if (typeof body !== 'object') return body;
 
-	// 内緒の会話は、中身をプッシュ通知のサーバーに渡さない
+	// チャットは通知に使う項目だけにする(プッシュの送信には約 4KB の上限がある)。
+	// 内緒の会話は、中身をプッシュ通知のサーバーに渡さない。
 	if (type === 'newChatMessage') {
-		const message = body as Packed<'ChatMessage'>;
-		if ((message.meta as { secret?: boolean } | null | undefined)?.secret) {
-			return { ...message, text: null, fileId: null, file: null, meta: { secret: true } } as PushNotificationsTypes[T];
-		}
-		return body;
+		const m = body as Packed<'ChatMessage'>;
+		const secret = (m.meta as { secret?: boolean } | null | undefined)?.secret === true;
+		return {
+			id: m.id,
+			fromUserId: m.fromUserId,
+			toUserId: m.toUserId,
+			toRoomId: m.toRoomId,
+			fromUser: { id: m.fromUser.id, name: m.fromUser.name, username: m.fromUser.username, avatarUrl: m.fromUser.avatarUrl },
+			toRoom: m.toRoom ? { name: m.toRoom.name } : undefined,
+			text: secret || m.text == null ? null : Array.from(m.text).slice(0, 200).join(''),
+			file: !secret && m.file ? {} : null,
+			meta: secret ? { secret: true } : {},
+		} as unknown as PushNotificationsTypes[T];
 	}
 
 	return {
