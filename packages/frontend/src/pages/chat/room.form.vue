@@ -32,9 +32,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</div>
 			<button class="_button" :class="$style.emojiButton" aria-label="絵文字とスタンプ" @click="panel = panel === 'picker' ? null : 'picker'"><i class="ti ti-mood-smile"></i></button>
 		</div>
-		<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
-			<i v-if="!sending" class="ti ti-send"></i><MkLoading v-else :em="true"/>
-		</button>
+		<!-- mousedown を止めて入力欄のフォーカス(キーボード)を保つ。押せない間のボタンはイベントが起きないので外側で受ける -->
+		<span :class="$style.sendArea" @mousedown.prevent>
+			<button class="_button" :class="[$style.button, $style.send]" :disabled="!canSend || sending" :title="i18n.ts.send" @click="send">
+				<i v-if="!sending" class="ti ti-send"></i><MkLoading v-else :em="true"/>
+			</button>
+		</span>
 	</div>
 	<div v-if="panel === 'plus'" :class="$style.plus">
 		<button v-for="item in plusItems" :key="item.label" class="_button" :class="$style.plusItem" @click="item.action">
@@ -308,7 +311,7 @@ async function sendSpecial(params: Record<string, unknown>) {
 }
 
 function send() {
-	if (!canSend.value) return;
+	if (!canSend.value || sending.value) return;
 
 	forceNotifyTypingStop();
 
@@ -463,11 +466,17 @@ onBeforeUnmount(() => {
 	-webkit-touch-callout: none;
 }
 
+.sendArea {
+	display: flex;
+	flex: none;
+}
+
 .send {
 	color: var(--MI_THEME-accent);
 
 	&:disabled {
 		opacity: 0.4;
+		pointer-events: none;
 	}
 }
 
