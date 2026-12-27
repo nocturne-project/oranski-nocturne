@@ -29,6 +29,7 @@ export type Keys = (
 	'customCss' |
 	'chatMessageDrafts' |
 	'chatRecentStamps' |
+	'chatPickerTab' |
 	'scratchpad' |
 	'debug' |
 	'preferences' |

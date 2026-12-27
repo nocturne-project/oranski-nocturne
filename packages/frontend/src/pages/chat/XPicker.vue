@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, useTemplateRef } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { emojiCharByCategory, unicodeEmojiCategories } from '@@/js/emojilist.js';
 import { customEmojiCategories, customEmojis, customEmojisMap } from '@/custom-emojis.js';
 import { prefer } from '@/preferences.js';
@@ -46,7 +46,9 @@ const emit = defineEmits<{
 	(ev: 'stamp', v: string): void;
 }>();
 
-const mode = ref<'emoji' | 'stamp'>('emoji');
+// 前に選んだタブ(絵文字/スタンプ)で開く
+const mode = ref<'emoji' | 'stamp'>(miLocalStorage.getItem('chatPickerTab') === 'stamp' ? 'stamp' : 'emoji');
+watch(mode, v => miLocalStorage.setItem('chatPickerTab', v));
 const query = ref('');
 const opened = ref(new Set<string>());
 const scrollEl = useTemplateRef('scrollEl');
