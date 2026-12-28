@@ -83,7 +83,6 @@ import { ReversiService } from './ReversiService.js';
 import { NoqestionService } from './NoqestionService.js';
 import { PageService } from './PageService.js';
 
-
 import { ChartLoggerService } from './chart/ChartLoggerService.js';
 import FederationChart from './chart/charts/federation.js';
 import NotesChart from './chart/charts/notes.js';
@@ -238,7 +237,6 @@ const $RegistryApiService: Provider = { provide: 'RegistryApiService', useExisti
 const $ReversiService: Provider = { provide: 'ReversiService', useExisting: ReversiService };
 const $NoqestionService: Provider = { provide: 'NoqestionService', useExisting: NoqestionService };
 const $PageService: Provider = { provide: 'PageService', useExisting: PageService };
-
 
 const $ChartLoggerService: Provider = { provide: 'ChartLoggerService', useExisting: ChartLoggerService };
 const $FederationChart: Provider = { provide: 'FederationChart', useExisting: FederationChart };
@@ -396,7 +394,6 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		PageService,
 		NoqestionService,
 
-
 		ChartLoggerService,
 		FederationChart,
 		NotesChart,
@@ -550,7 +547,6 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$ReversiService,
 		$PageService,
 		$NoqestionService,
-
 
 		$ChartLoggerService,
 		$FederationChart,
@@ -706,7 +702,6 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		PageService,
 		NoqestionService,
 
-
 		FederationChart,
 		NotesChart,
 		UsersChart,
@@ -858,7 +853,6 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$ReversiService,
 		$PageService,
 		$NoqestionService,
-
 
 		$FederationChart,
 		$NotesChart,
