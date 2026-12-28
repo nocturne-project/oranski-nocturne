@@ -73,6 +73,7 @@ import { UtilityService } from './UtilityService.js';
 import { FileInfoService } from './FileInfoService.js';
 import { SearchService } from './SearchService.js';
 import { ClipService } from './ClipService.js';
+import { PlaylistService } from './PlaylistService.js';
 import { FeaturedService } from './FeaturedService.js';
 import { FanoutTimelineService } from './FanoutTimelineService.js';
 import { ChannelFollowingService } from './ChannelFollowingService.js';
@@ -226,6 +227,7 @@ const $FileInfoService: Provider = { provide: 'FileInfoService', useExisting: Fi
 const $FlashService: Provider = { provide: 'FlashService', useExisting: FlashService };
 const $SearchService: Provider = { provide: 'SearchService', useExisting: SearchService };
 const $ClipService: Provider = { provide: 'ClipService', useExisting: ClipService };
+const $PlaylistService: Provider = { provide: 'PlaylistService', useExisting: PlaylistService };
 const $FeaturedService: Provider = { provide: 'FeaturedService', useExisting: FeaturedService };
 const $FanoutTimelineService: Provider = { provide: 'FanoutTimelineService', useExisting: FanoutTimelineService };
 const $FanoutTimelineEndpointService: Provider = { provide: 'FanoutTimelineEndpointService', useExisting: FanoutTimelineEndpointService };
@@ -382,6 +384,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		FlashService,
 		SearchService,
 		ClipService,
+		PlaylistService,
 		FeaturedService,
 		FanoutTimelineService,
 		FanoutTimelineEndpointService,
@@ -536,6 +539,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$FlashService,
 		$SearchService,
 		$ClipService,
+		$PlaylistService,
 		$FeaturedService,
 		$FanoutTimelineService,
 		$FanoutTimelineEndpointService,
@@ -690,6 +694,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		FlashService,
 		SearchService,
 		ClipService,
+		PlaylistService,
 		FeaturedService,
 		FanoutTimelineService,
 		FanoutTimelineEndpointService,
@@ -842,6 +847,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$FileInfoService,
 		$SearchService,
 		$ClipService,
+		$PlaylistService,
 		$FeaturedService,
 		$FanoutTimelineService,
 		$FanoutTimelineEndpointService,

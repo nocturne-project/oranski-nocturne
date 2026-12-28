@@ -250,6 +250,7 @@ import { isEnabledUrlPreview } from '@/utility/url-preview.js';
 import { Paginator } from '@/utility/paginator.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import number from '@/filters/number.js';
+import { mediaNoteKey } from '@/utility/media-note.js';
 import { DI } from '@/di.js';
 import type { Keymap } from '@/utility/hotkey.js';
 
@@ -328,6 +329,7 @@ const {
 
 // provide
 provide(DI.mfmEmojiReactCallback, reactViaMfmEmoji);
+provide(mediaNoteKey, computed(() => appearNote));
 
 // MkNoteDetailed固有
 const tab = ref(props.initialTab);

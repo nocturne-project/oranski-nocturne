@@ -122,6 +122,12 @@ export const navbarItemDef = reactive<{
 		show: computed(() => $i != null),
 		to: '/my/clips',
 	},
+	playlists: {
+		title: i18n.ts._playlist.title,
+		icon: 'ti ti-playlist',
+		show: computed(() => $i != null),
+		to: '/my/playlists',
+	},
 	channels: {
 		title: i18n.ts.channel,
 		icon: 'ti ti-device-tv',

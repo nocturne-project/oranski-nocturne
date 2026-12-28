@@ -10,10 +10,11 @@ import { prefer } from '@/preferences.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import * as os from '@/os.js';
 import { playFileInMiniPlayer, canPlayInMiniPlayer } from '@/utility/mini-player-file.js';
+import { addNoteFileToPlaylist, playableFiles } from '@/utility/playlist.js';
 import type { MenuItem } from '@/types/menu.js';
 
 /** 添付ファイルなど、公開ファイル用のメニュー */
-export function getFileMenu(file: Misskey.entities.DriveFile, onHideStateUpdated?: (newState: boolean) => void, options: { revealed?: boolean } = {}): MenuItem[] {
+export function getFileMenu(file: Misskey.entities.DriveFile, onHideStateUpdated?: (newState: boolean) => void, options: { revealed?: boolean; note?: Misskey.entities.Note | null } = {}): MenuItem[] {
 	const menuItems: MenuItem[] = [];
 
 	if (canPlayInMiniPlayer(file)) {
@@ -22,6 +23,17 @@ export function getFileMenu(file: Misskey.entities.DriveFile, onHideStateUpdated
 			icon: 'ti ti-picture-in-picture-top',
 			action: () => {
 				playFileInMiniPlayer(file, options.revealed);
+			},
+		});
+	}
+
+	const note = options.note;
+	if ($i != null && note != null && playableFiles(note).some(f => f.id === file.id)) {
+		menuItems.push({
+			text: i18n.ts._playlist.add,
+			icon: 'ti ti-playlist-add',
+			action: () => {
+				addNoteFileToPlaylist(note.id, file);
 			},
 		});
 	}

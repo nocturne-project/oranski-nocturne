@@ -189,6 +189,7 @@ export const PREF_DEF = definePreferences({
 		default: [
 			'notifications',
 			'clips',
+			'playlists',
 			'drive',
 			'followRequests',
 			'chat',

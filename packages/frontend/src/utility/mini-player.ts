@@ -20,6 +20,12 @@ export type MiniPlayerTrack = {
 	noteId?: string;
 	/** 閲覧注意の映像を見せてよいか(再生を始めた画面ですでに開いていた) */
 	revealed?: boolean;
+	/** プレイリストから再生しているときの項目 */
+	playlistItemId?: string;
+	/** 再生元のプレイリスト(プレイヤーに名前を出す) */
+	playlist?: { id: string; name: string };
+	/** 再生のたびに、まだ見られるかを確かめる(false なら飛ばす) */
+	verify?: () => Promise<boolean>;
 };
 
 export type MiniPlayerLoop = 'off' | 'all' | 'one';
@@ -105,6 +111,25 @@ function load(index: number, startAt = 0): void {
 	media.src = startAt > 0 ? `${track.file.url}#t=${startAt}` : track.file.url;
 	mediaSessionUpdate(track);
 	play();
+	// 再生の開始を待たせると iOS で鳴らないので、鳴らしながら確かめる
+	track.verify?.().then(ok => {
+		if (!ok) drop(track);
+	});
+}
+
+// 見られなくなった曲を外して次へ進む
+function drop(track: MiniPlayerTrack): void {
+	const at = miniPlayer.queue.findIndex(x => x.playlistItemId === track.playlistItemId);
+	if (at < 0) return;
+	const wasCurrent = at === miniPlayer.index;
+	miniPlayer.queue.splice(at, 1);
+	if (miniPlayer.queue.length === 0) {
+		closeMiniPlayer();
+		return;
+	}
+	if (at < miniPlayer.index) miniPlayer.index--;
+	order = miniPlayer.shuffle ? shuffled(miniPlayer.queue.length, Math.min(at, miniPlayer.queue.length - 1)) : [];
+	if (wasCurrent) load(at % miniPlayer.queue.length);
 }
 
 export function playInMiniPlayer(tracks: MiniPlayerTrack[], index = 0, options: { startAt?: number; shuffle?: boolean } = {}): void {

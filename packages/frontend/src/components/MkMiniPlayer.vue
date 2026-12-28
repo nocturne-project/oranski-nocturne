@@ -18,7 +18,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<div v-if="!miniPlayer.compact" :class="$style.header">
 		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
 		<div :class="$style.source">
-			<span :class="$style.handle"></span>
+			<MkA v-if="track?.playlist" :class="$style.playlist" :to="`/playlists/${track.playlist.id}`" data-mini-playlist>
+				<span :class="$style.playlistName"><i class="ti ti-playlist"></i><span :class="$style.ellipsis">{{ track.playlist.name }}</span></span>
+				<span :class="$style.position">{{ i18n.ts._playlist.title }}・{{ miniPlayer.index + 1 }} / {{ miniPlayer.queue.length }}</span>
+			</MkA>
+			<span v-else :class="$style.handle"></span>
 		</div>
 		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
 	</div>
@@ -300,6 +304,31 @@ onBeforeUnmount(() => {
 	min-width: 0;
 	display: flex;
 	justify-content: center;
+}
+
+.playlist {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: 44px;
+	line-height: 1.35;
+}
+
+.playlistName {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	font-size: 13px;
+	font-weight: bold;
+}
+
+.position {
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
 }
 
 .handle {

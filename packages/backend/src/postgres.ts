@@ -89,6 +89,8 @@ import { MiReversiGame } from '@/models/ReversiGame.js';
 import { MiChatApproval } from '@/models/ChatApproval.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
 import { MiChatProfile } from '@/models/ChatProfile.js';
+import { MiPlaylist } from '@/models/Playlist.js';
+import { MiPlaylistItem } from '@/models/PlaylistItem.js';
 import { MiSystemAccount } from '@/models/SystemAccount.js';
 import { MiDrawingRoomSettings } from '@/models/DrawingRoomSettings.js';
 import { MiDrawingUserSettings } from '@/models/DrawingUserSettings.js';
@@ -375,6 +377,8 @@ export const entities = [
 	PaintChatPublish,
 	PaintChatSetting,
 	MiChatProfile,
+	MiPlaylist,
+	MiPlaylistItem,
 	...charts,
 ];
 

@@ -12314,6 +12314,45 @@ export interface Locale extends ILocale {
          */
         "summaryProxyDescription2": string;
     };
+    "_playlist": {
+        "title": string;
+        "create": string;
+        "name": string;
+        "empty": string;
+        "add": string;
+        "addTo": string;
+        "howToAdd": string;
+        "playAll": string;
+        "rename": string;
+        "moveUp": string;
+        "moveDown": string;
+        "removeItem": string;
+        "unavailable": string;
+        "whoCanSee": string;
+        "copyLink": string;
+        "notPublicNotice": string;
+        "shareFootnote": string;
+        "denied": string;
+        "deniedDescription": string;
+        "alreadyAdded": string;
+        "tooMany": string;
+        "cannotAdd": string;
+        "rateLimit": string;
+        "count": ParameterizedString<"n">;
+        "deleteConfirm": ParameterizedString<"name">;
+        "_visibility": {
+            "private": string;
+            "followers": string;
+            "mutual": string;
+            "public": string;
+        };
+        "_who": {
+            "private": string;
+            "followers": string;
+            "mutual": string;
+            "public": string;
+        };
+    };
     "_miniPlayer": {
         /**
          * ミニプレイヤーで再生

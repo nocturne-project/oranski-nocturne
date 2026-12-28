@@ -578,6 +578,13 @@ export const ROUTE_DEF = [{
 	component: page(() => import('@/pages/my-lists/index.vue')),
 	loginRequired: true,
 }, {
+	path: '/my/playlists',
+	component: page(() => import('@/pages/playlists/index.vue')),
+	loginRequired: true,
+}, {
+	path: '/playlists/:playlistId',
+	component: page(() => import('@/pages/playlists/show.vue')),
+}, {
 	path: '/my/clips',
 	component: page(() => import('@/pages/my-clips/index.vue')),
 	loginRequired: true,

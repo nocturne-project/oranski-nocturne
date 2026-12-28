@@ -80,13 +80,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, inject } from 'vue';
 import * as Misskey from 'misskey-js';
 import bytes from '@/filters/bytes.js';
 import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
 import * as os from '@/os.js';
 import { getFileMenu } from '@/utility/get-file-menu.js';
+import { mediaNoteKey } from '@/utility/media-note.js';
 import { playFileInMiniPlayer } from '@/utility/mini-player-file.js';
 import { shouldHideFileByDefault, canRevealFile } from '@/utility/sensitive-file.js';
 
@@ -99,6 +100,7 @@ const emit = defineEmits<{
 }>();
 
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
+const mediaNote = inject(mediaNoteKey, null);
 const hide = ref(shouldHideFileByDefault(props.audio));
 
 async function reveal() {
@@ -110,11 +112,11 @@ async function reveal() {
 }
 
 function showMenu(ev: PointerEvent) {
-	os.popupMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }, { revealed: !hide.value }), (ev.currentTarget ?? ev.target ?? undefined) as HTMLElement | undefined);
+	os.popupMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }, { revealed: !hide.value, note: mediaNote?.value }), (ev.currentTarget ?? ev.target ?? undefined) as HTMLElement | undefined);
 }
 
 function onContextmenu(ev: PointerEvent) {
-	os.contextMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }, { revealed: !hide.value }), ev);
+	os.contextMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }, { revealed: !hide.value, note: mediaNote?.value }), ev);
 }
 </script>
 
