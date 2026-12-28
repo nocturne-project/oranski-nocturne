@@ -30,12 +30,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 				/>
 				<MkMediaList v-if="message.file" :mediaList="[message.file]" :user="message.fromUser"/>
 			</div>
+			<!-- ホバーの無い端末でも必ず開けるように、メニューの入口は常に出す -->
+			<button class="_button" :class="$style.menuButton" :title="i18n.ts.menu" :aria-label="i18n.ts.menu" data-chat-message-menu @click="showMenu($event)" @contextmenu.stop.prevent="showMenu($event)"><i class="ti ti-dots"></i></button>
 			<div :class="$style.info">
 				<span v-if="isMe && readCount > 0" :class="$style.read" @click="showReadUsers">{{ inRoom ? `既読 ${readCount}` : '既読' }}</span>
 				<span :title="chatDateTime(message.createdAt)">{{ isSearchResult ? chatDateTime(message.createdAt) : chatTime(message.createdAt) }}</span>
 			</div>
-			<!-- ホバーの無い端末でも必ず開けるように、メニューの入口は常に出す -->
-			<button class="_button" :class="$style.menuButton" :title="i18n.ts.menu" :aria-label="i18n.ts.menu" data-chat-message-menu @click="showMenu($event)" @contextmenu.stop.prevent="showMenu($event)"><i class="ti ti-dots"></i></button>
 		</div>
 		<MkUrlPreview v-for="u in urls" :key="u" :url="u" :class="$style.preview"/>
 		<div v-if="reactionGroups.length > 0" :class="$style.reactions">
@@ -272,7 +272,7 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 .line {
 	display: flex;
 	align-items: flex-end;
-	gap: 6px;
+	gap: 4px;
 	max-width: 100%;
 
 	> :first-child {
@@ -342,26 +342,35 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	align-items: flex-start;
 	font-size: 10.5px;
 	line-height: 1.35;
-	opacity: 0.7;
+
+	// opacity を親に付けると重なりの層ができ、.read が「…」の押す領域の下に隠れる
+	> span {
+		opacity: 0.7;
+	}
 }
 
 .isMe .info {
 	align-items: flex-end;
 }
 
+// 「…」の押す領域は時刻の列に重なるので、既読は上に置いて押せるままにする
 .read {
+	position: relative;
+	z-index: 2;
 	cursor: pointer;
 }
 
-// 見た目は小さく、押す領域は 44x44(左右の余白の分だけ広げる)。背の高い吹き出しでは時刻と同じ下端に置く
+// 吹き出しのすぐ横、時刻の行と同じ高さに置く。見た目は小さいまま、押す領域 44x44 は吹き出しと反対側(時刻の上)へ広げる
 .menuButton {
 	position: relative;
+	z-index: 1;
+	display: flex;
 	flex: none;
-	align-self: flex-end;
-	width: 32px;
-	height: 44px;
-	margin: -4px 0;
-	font-size: 15px;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 14px;
+	font-size: 14px;
 	opacity: 0.55;
 	-webkit-user-select: none;
 	user-select: none;
@@ -370,16 +379,21 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	&::after {
 		content: '';
 		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: -6px;
-		right: -6px;
+		bottom: -4px;
+		left: 0;
+		width: 44px;
+		height: 44px;
 	}
 
 	&:hover,
 	&:focus-visible {
 		opacity: 1;
 	}
+}
+
+.isMe .menuButton::after {
+	left: auto;
+	right: 0;
 }
 
 .preview {
