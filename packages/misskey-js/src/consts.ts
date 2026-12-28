@@ -237,6 +237,8 @@ export const rolePolicies = [
 	'noteDraftLimit',
 	'scheduledNoteLimit',
 	'watermarkAvailable',
+	'renoteIntervalPublic',
+	'renoteIntervalHome',
 ] as const;
 
 export const queueTypes = [

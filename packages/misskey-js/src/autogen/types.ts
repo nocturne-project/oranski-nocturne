@@ -5709,6 +5709,8 @@ export type components = {
             noteDraftLimit: number;
             scheduledNoteLimit: number;
             watermarkAvailable: boolean;
+            renoteIntervalPublic: number;
+            renoteIntervalHome: number;
         };
         ReversiGameLite: {
             /** Format: id */

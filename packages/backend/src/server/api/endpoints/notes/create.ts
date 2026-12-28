@@ -11,6 +11,7 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import { NoteEntityService } from '@/core/entities/NoteEntityService.js';
 import { NoteCreateService } from '@/core/NoteCreateService.js';
 import { IdentifiableError } from '@/misc/identifiable-error.js';
+import { RenoteIntervalError } from '@/misc/renote-interval-error.js';
 import { ApiError } from '../../error.js';
 
 export const meta = {
@@ -122,6 +123,13 @@ export const meta = {
 			message: 'Cannot post because it exceeds the allowed number of mentions.',
 			code: 'CONTAINS_TOO_MANY_MENTIONS',
 			id: '4de0363a-3046-481b-9b0f-feff3e211025',
+		},
+
+		renoteIntervalLimitExceeded: {
+			message: 'You are renoting too frequently.',
+			code: 'RENOTE_INTERVAL_LIMIT_EXCEEDED',
+			id: '4f0a0a0e-9c43-4b2b-8f55-6d7b2f9d1c31',
+			httpStatusCode: 429,
 		},
 	},
 } as const;
@@ -248,6 +256,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				};
 			} catch (err) {
 				// TODO: 他のErrorもここでキャッチしてエラーメッセージを当てるようにしたい
+				if (err instanceof RenoteIntervalError) {
+					throw new ApiError(meta.errors.renoteIntervalLimitExceeded, { retryAfterSeconds: err.retryAfterSeconds });
+				}
 				if (err instanceof IdentifiableError) {
 					if (err.id === '689ee33f-f97c-479a-ac49-1b9f8140af99') {
 						throw new ApiError(meta.errors.containsProhibitedWords);

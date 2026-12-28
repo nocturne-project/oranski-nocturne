@@ -4301,6 +4301,10 @@ export interface Locale extends ILocale {
      */
     "cannotPerformTemporaryDescription": string;
     /**
+     * リノートは続けてできません。あと{n}秒待ってください。
+     */
+    "renoteIntervalWait": ParameterizedString<"n">;
+    /**
      * パラメータエラー
      */
     "invalidParamError": string;
@@ -8428,6 +8432,18 @@ export interface Locale extends ILocale {
              * ウォーターマーク機能の使用可否
              */
             "watermarkAvailable": string;
+            /**
+             * パブリックのリノートの最短間隔（秒）
+             */
+            "renoteIntervalPublic": string;
+            /**
+             * ホームのリノートの最短間隔（秒）
+             */
+            "renoteIntervalHome": string;
+            /**
+             * 引用を除くリノートが対象です。0にすると制限しません。
+             */
+            "renoteIntervalDescription": string;
         };
         "_condition": {
             /**

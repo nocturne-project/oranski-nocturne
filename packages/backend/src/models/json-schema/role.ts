@@ -329,6 +329,14 @@ export const packedRolePoliciesSchema = {
 			type: 'boolean',
 			optional: false, nullable: false,
 		},
+		renoteIntervalPublic: {
+			type: 'integer',
+			optional: false, nullable: false,
+		},
+		renoteIntervalHome: {
+			type: 'integer',
+			optional: false, nullable: false,
+		},
 	},
 } as const;
 

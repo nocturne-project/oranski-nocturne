@@ -57,6 +57,8 @@ import { IdentifiableError } from '@/misc/identifiable-error.js';
 import { CollapsedQueue } from '@/misc/collapsed-queue.js';
 import { CacheService } from '@/core/CacheService.js';
 import { isQuote, isRenote } from '@/misc/is-renote.js';
+import { RenoteIntervalError } from '@/misc/renote-interval-error.js';
+import { randomUUID } from 'node:crypto';
 import { extractUrlsForKeyWordCheck } from '@/misc/extract-urls-for-keyword-check.js';
 
 type NotificationType = 'reply' | 'renote' | 'quote' | 'mention';
@@ -208,6 +210,9 @@ export class NoteCreateService implements OnApplicationShutdown {
 
 		@Inject(DI.db)
 		private db: DataSource,
+
+		@Inject(DI.redis)
+		private redisClient: Redis.Redis,
 
 		@Inject(DI.redisForTimelines)
 		private redisForTimelines: Redis.Redis,
@@ -640,7 +645,16 @@ export class NoteCreateService implements OnApplicationShutdown {
 			throw new IdentifiableError('9f466dab-c856-48cd-9e65-ff90ff750580', 'Note contains too many mentions');
 		}
 
-		const note = await this.insertNote(user, data, tags, emojis, mentionedUsers);
+		// 公開範囲がサーバー側で変換されたあと・他の検査がすべて通ったあとで枠を取る
+		const releaseRenoteSlot = await this.acquireRenoteSlot(user, data);
+
+		let note: Awaited<ReturnType<NoteCreateService['insertNote']>>;
+		try {
+			note = await this.insertNote(user, data, tags, emojis, mentionedUsers);
+		} catch (err) {
+			await releaseRenoteSlot?.();
+			throw err;
+		}
 
 		setImmediate('post created', { signal: this.#shutdownController.signal }).then(
 			() => this.postNoteCreated(note, user, data, silent, tags!, mentionedUsers!),
@@ -648,6 +662,33 @@ export class NoteCreateService implements OnApplicationShutdown {
 		);
 
 		return note;
+	}
+
+	/**
+	 * ロールの「リノートの間隔」。対象はローカル利用者の、本文・CW・返信・投票・ファイルが無いリノートで、公開範囲が public か home のもの。
+	 * SET NX で取るので同時に送っても 1 件だけ通る。削除しても枠は残る。投稿の作成に失敗したら返り値で戻す。
+	 */
+	@bindThis
+	private async acquireRenoteSlot(user: { id: MiUser['id']; host: MiUser['host']; }, data: Option): Promise<(() => Promise<void>) | null> {
+		if (user.host !== null || data.renote == null) return null;
+		if (data.text || data.cw || data.reply || data.poll || (data.files != null && data.files.length > 0)) return null;
+		if (data.visibility !== 'public' && data.visibility !== 'home') return null;
+
+		const policies = await this.roleService.getUserPolicies(user.id);
+		const seconds = data.visibility === 'public' ? policies.renoteIntervalPublic : policies.renoteIntervalHome;
+		if (!(seconds > 0)) return null;
+
+		const key = `renoteInterval:${data.visibility}:${user.id}`;
+		const token = randomUUID();
+		if (await this.redisClient.set(key, token, 'PX', Math.ceil(seconds * 1000), 'NX') == null) {
+			const ttl = await this.redisClient.pttl(key);
+			throw new RenoteIntervalError(Math.max(1, Math.ceil(ttl / 1000)));
+		}
+
+		return async () => {
+			// 自分が取った枠だけを消す
+			await this.redisClient.eval('if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) end return 0', 1, key, token);
+		};
 	}
 
 	@bindThis

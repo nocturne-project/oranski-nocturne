@@ -73,6 +73,9 @@ export type RolePolicies = {
 	noteDraftLimit: number;
 	scheduledNoteLimit: number;
 	watermarkAvailable: boolean;
+	/** ローカル利用者の純粋なリノートの最短間隔(秒)。0 で制限なし */
+	renoteIntervalPublic: number;
+	renoteIntervalHome: number;
 };
 
 export const DEFAULT_POLICIES: RolePolicies = {
@@ -122,6 +125,8 @@ export const DEFAULT_POLICIES: RolePolicies = {
 	noteDraftLimit: 10,
 	scheduledNoteLimit: 1,
 	watermarkAvailable: true,
+	renoteIntervalPublic: 60,
+	renoteIntervalHome: 10,
 };
 
 @Injectable()
@@ -453,6 +458,9 @@ export class RoleService implements OnApplicationShutdown, OnModuleInit {
 			noteDraftLimit: calc('noteDraftLimit', vs => Math.max(...vs)),
 			scheduledNoteLimit: calc('scheduledNoteLimit', vs => Math.max(...vs)),
 			watermarkAvailable: calc('watermarkAvailable', vs => vs.some(v => v === true)),
+			// 間隔は短いほど緩い(0 は制限なし)ので、複数ロールでは最小を採る
+			renoteIntervalPublic: calc('renoteIntervalPublic', vs => Math.min(...vs)),
+			renoteIntervalHome: calc('renoteIntervalHome', vs => Math.min(...vs)),
 		};
 	}
 

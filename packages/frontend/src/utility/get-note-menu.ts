@@ -677,13 +677,13 @@ export function getRenoteMenu(props: {
 				}
 
 				if (!props.mock) {
-					misskeyApi('notes/create', {
+					os.apiWithErrorDialog('notes/create', {
 						renoteId: appearNote.id,
 						channelId: appearNote.channelId,
 					}).then((res) => {
 						os.toast(i18n.ts.renoted);
 						globalEvents.emit('notePosted', res.createdNote);
-					});
+					}, () => { /* 表示は apiWithErrorDialog がする */ });
 				}
 			},
 		}, {
@@ -725,14 +725,14 @@ export function getRenoteMenu(props: {
 				}
 
 				if (!props.mock) {
-					misskeyApi('notes/create', {
+					os.apiWithErrorDialog('notes/create', {
 						localOnly,
 						visibility,
 						renoteId: appearNote.id,
 					}).then((res) => {
 						os.toast(i18n.ts.renoted);
 						globalEvents.emit('notePosted', res.createdNote);
-					});
+					}, () => { /* 表示は apiWithErrorDialog がする */ });
 				}
 			},
 		}, ...(props.mock ? [] : [{
@@ -768,13 +768,13 @@ export function getRenoteMenu(props: {
 						}
 
 						if (!props.mock) {
-							misskeyApi('notes/create', {
+							os.apiWithErrorDialog('notes/create', {
 								renoteId: appearNote.id,
 								channelId: channel.id,
 							}).then((res) => {
 								os.toast(i18n.tsx.renotedToX({ name: channel.name }));
 								globalEvents.emit('notePosted', res.createdNote);
-							});
+							}, () => { /* 表示は apiWithErrorDialog がする */ });
 						}
 					},
 				}));

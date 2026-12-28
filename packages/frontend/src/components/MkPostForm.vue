@@ -1142,7 +1142,7 @@ async function post(ev?: PointerEvent) {
 		posting.value = false;
 		os.alert({
 			type: 'error',
-			text: err.message + '\n' + (err as any).id,
+			text: (err as any).code === 'RENOTE_INTERVAL_LIMIT_EXCEEDED' ? os.renoteIntervalErrorText(err) : err.message + '\n' + (err as any).id,
 		});
 	});
 }

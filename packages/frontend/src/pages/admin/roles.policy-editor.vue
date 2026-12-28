@@ -397,6 +397,26 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</MkSwitch>
 			</template>
 		</XFolder>
+
+		<XFolder v-if="matchQuery([i18n.ts._role._options.renoteIntervalPublic, 'renoteIntervalPublic'])" v-model:policyMeta="policyMetaModel.renoteIntervalPublic" :isBaseRole="isBaseRole" :readonly="readonly">
+			<template #label>{{ i18n.ts._role._options.renoteIntervalPublic }}</template>
+			<template #valueText>{{ valuesModel.renoteIntervalPublic }}</template>
+			<template #default="{ disabled }">
+				<MkInput v-model="valuesModel.renoteIntervalPublic" type="number" :disabled="disabled" :min="0">
+					<template #caption>{{ i18n.ts._role._options.renoteIntervalDescription }}</template>
+				</MkInput>
+			</template>
+		</XFolder>
+
+		<XFolder v-if="matchQuery([i18n.ts._role._options.renoteIntervalHome, 'renoteIntervalHome'])" v-model:policyMeta="policyMetaModel.renoteIntervalHome" :isBaseRole="isBaseRole" :readonly="readonly">
+			<template #label>{{ i18n.ts._role._options.renoteIntervalHome }}</template>
+			<template #valueText>{{ valuesModel.renoteIntervalHome }}</template>
+			<template #default="{ disabled }">
+				<MkInput v-model="valuesModel.renoteIntervalHome" type="number" :disabled="disabled" :min="0">
+					<template #caption>{{ i18n.ts._role._options.renoteIntervalDescription }}</template>
+				</MkInput>
+			</template>
+		</XFolder>
 	</div>
 </template>
 

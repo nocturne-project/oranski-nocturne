@@ -57,6 +57,11 @@ export function apiWithErrorDialog<E extends keyof Misskey.Endpoints>(endpoint: 
 	return promise;
 }
 
+/** リノートの間隔制限(残り秒数つき) */
+export function renoteIntervalErrorText(err: any): string {
+	return i18n.tsx.renoteIntervalWait({ n: err.info?.retryAfterSeconds ?? 1 });
+}
+
 async function showApiError(endpoint: string, err: any, customErrors?: ApiWithDialogCustomErrors) {
 	let title: string | undefined;
 	let text = err.message + '\n' + err.id;
@@ -81,6 +86,9 @@ async function showApiError(endpoint: string, err: any, customErrors?: ApiWithDi
 			copyToClipboard(`Endpoint: ${endpoint}\nInfo: ${JSON.stringify(err.info)}\nDate: ${date}`);
 		}
 		return;
+	} else if (err.code === 'RENOTE_INTERVAL_LIMIT_EXCEEDED') {
+		title = i18n.ts.cannotPerformTemporary;
+		text = renoteIntervalErrorText(err);
 	} else if (err.code === 'RATE_LIMIT_EXCEEDED') {
 		title = i18n.ts.cannotPerformTemporary;
 		text = i18n.ts.cannotPerformTemporaryDescription;
