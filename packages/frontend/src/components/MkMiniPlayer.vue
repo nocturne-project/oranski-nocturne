@@ -12,9 +12,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 	data-mini-player
 	:data-compact="miniPlayer.compact"
 	@pointerdown="onPointerdown"
-	@pointermove="onPointermove"
-	@pointerup="onPointerup"
-	@pointercancel="onPointerup"
 	@click.capture="onClickCapture"
 	@contextmenu.prevent.stop
 >
@@ -157,7 +154,18 @@ function onPointerdown(ev: PointerEvent): void {
 	suppressClick = false;
 	if (!ev.isPrimary || ev.button !== 0) return;
 	if ((ev.target as HTMLElement).closest('button:not([data-mini-cover]), input, a')) return;
+	// 速く動かすと指やマウスが枠の外へ出るので、動きと離す操作は window で受ける
+	if (ev.pointerType === 'mouse') ev.preventDefault();
 	drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: position.left, top: position.top, moved: false };
+	window.addEventListener('pointermove', onPointermove);
+	window.addEventListener('pointerup', onPointerup);
+	window.addEventListener('pointercancel', onPointerup);
+}
+
+function stopDrag(): void {
+	window.removeEventListener('pointermove', onPointermove);
+	window.removeEventListener('pointerup', onPointerup);
+	window.removeEventListener('pointercancel', onPointerup);
 }
 
 function onPointermove(ev: PointerEvent): void {
@@ -184,6 +192,7 @@ function onPointerup(ev: PointerEvent): void {
 		save();
 	}
 	drag = null;
+	stopDrag();
 }
 
 // 動かした直後の click は、再生の切り替えなどに使わない
@@ -246,6 +255,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
 	registerMiniPlayerElement(null);
 	probe.remove();
+	stopDrag();
 	if (timer != null) window.clearInterval(timer);
 	window.removeEventListener('resize', place);
 	window.visualViewport?.removeEventListener('resize', place);
@@ -451,6 +461,13 @@ onBeforeUnmount(() => {
 		min-width: 5.5em;
 		padding: 0 4px;
 	}
+}
+
+// 小さい表示の再生ボタンは他と同じ大きさ(全体の高さを抑える)
+.pill > .playButton {
+	width: 44px;
+	height: 44px;
+	font-size: 20px;
 }
 
 // 閉じるは、隣の操作から離す(誤タップを防ぐ)
