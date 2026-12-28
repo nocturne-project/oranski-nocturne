@@ -4,13 +4,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<PageWithHeader>
+<PageWithHeader :back="goBack">
 	<div class="_spacer" style="--MI_SPACER-w: 600px;">
 		<MkLoading v-if="user == null || profile == null"/>
 		<div v-else :class="$style.root">
 			<MkInfo v-if="previewing">{{ previewAs === 'mutual' ? '相互フォローの人からの見え方です' : '相互フォローではない人からの見え方です' }}</MkInfo>
-			<div v-if="profile.visible" :class="$style.cover" :style="profile.coverUrl ? { backgroundImage: `url(${JSON.stringify(profile.coverUrl)})` } : {}"></div>
-			<div v-if="profile.status" :class="$style.status">{{ profile.status }}</div>
+			<div v-if="hasCover" :class="$style.cover" :style="{ backgroundImage: `url(${JSON.stringify(profile.coverUrl)})` }"></div>
+			<div v-if="profile.status" :class="[$style.status, { [$style.onCover]: hasCover }]">{{ profile.status }}</div>
 			<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
 			<b :class="$style.name">{{ user.name ?? user.username }}</b>
 			<div :class="$style.sub">@{{ user.username }}{{ profile.visible && (previewing || userId !== $i.id) ? ' ・ 相互フォロー' : '' }}</div>
@@ -33,9 +33,11 @@ import { misskeyApi } from '@/utility/misskey-api.js';
 import { ensureSignin } from '@/i.js';
 import { definePage } from '@/page.js';
 import MkInfo from '@/components/MkInfo.vue';
+import { useRouter } from '@/router.js';
 import { chatProfileDraft } from './profile-draft.js';
 
 const $i = ensureSignin();
+const router = useRouter();
 
 const props = defineProps<{
 	userId: string;
@@ -48,6 +50,18 @@ const user = ref<Misskey.entities.UserDetailed | null>(null);
 const loaded = ref<any>(null);
 // 見え方の確認では、編集画面の未保存の値を重ねる。見えない相手には何も重ねない
 const profile = computed(() => previewing.value && loaded.value?.visible ? { ...loaded.value, ...chatProfileDraft.value } : loaded.value);
+
+// カバーが無いときは箱を出さない(一言の重なりも付けない)
+const hasCover = computed(() => Boolean(profile.value?.visible && profile.value.coverUrl));
+
+// アプリ内の移動で来たときは前の画面へ。直接開いて履歴がないときはチャット一覧へ
+function goBack() {
+	if (window.history.state?.id != null) {
+		window.history.back();
+	} else {
+		router.replaceByPath('/chat');
+	}
+}
 
 let latest = 0;
 
@@ -96,11 +110,14 @@ definePage(() => ({
 }
 
 .status {
-	margin-top: -28px;
 	padding: 6px 14px;
 	border-radius: 999px;
 	background: var(--MI_THEME-panel);
 	font-size: 13px;
+}
+
+.onCover {
+	margin-top: -28px;
 }
 
 .avatar {
