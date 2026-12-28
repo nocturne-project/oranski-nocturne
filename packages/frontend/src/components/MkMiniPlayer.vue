@@ -67,10 +67,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div :class="$style.controls">
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.previous" :aria-label="i18n.ts._miniPlayer.previous" data-mini-prev @click="prev"><i class="ti ti-player-skip-back"></i></button>
-			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><i class="ti ti-rewind-backward-10"></i></button>
+			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><i class="ti ti-rotate"></i><span :class="$style.seekLabel">10</span></button>
 			<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.next" :aria-label="i18n.ts._miniPlayer.next" data-mini-next @click="next"><i class="ti ti-player-skip-forward"></i></button>
-			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.forward10" :aria-label="i18n.ts._miniPlayer.forward10" @click="seek(miniPlayer.time + 10)"><i class="ti ti-rewind-forward-10"></i></button>
+			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.forward10" :aria-label="i18n.ts._miniPlayer.forward10" @click="seek(miniPlayer.time + 10)"><i class="ti ti-rotate-clockwise"></i><span :class="$style.seekLabel">10</span></button>
 			<button class="_button" :class="[$style.button, { [$style.on]: miniPlayer.loop !== 'off' }]" :title="loopLabel" :aria-label="loopLabel" data-mini-loop @click="cycleLoop"><i class="ti" :class="miniPlayer.loop === 'one' ? 'ti-repeat-once' : 'ti-repeat'"></i></button>
 		</div>
 	</div>
@@ -437,6 +437,13 @@ onBeforeUnmount(() => {
 	height: 44px;
 	border-radius: 999px;
 	font-size: 18px;
+}
+
+// 10 秒の戻し・送りの専用アイコンは文字コードが WebKit で漢字に置き換わる範囲にあるので使わない
+.seekLabel {
+	font-size: 11px;
+	font-weight: bold;
+	margin-left: 2px;
 }
 
 .playButton {
