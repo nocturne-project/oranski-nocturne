@@ -67,10 +67,15 @@ function shuffled(length: number, first: number): number[] {
 	return [first, ...rest];
 }
 
+// 表示用の名前。音声・動画の拡張子は出さない
+export function displayFileName(name: string): string {
+	return name.replace(/(?<=.)\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|mp4|m4v|webm|mov|mpe?g)$/i, '');
+}
+
 function mediaSessionUpdate(track: MiniPlayerTrack): void {
 	if (!('mediaSession' in navigator)) return;
 	navigator.mediaSession.metadata = new MediaMetadata({
-		title: track.title ?? track.file.name,
+		title: displayFileName(track.title ?? track.file.name),
 		artist: track.subtitle ?? '',
 	});
 	const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [

@@ -20,16 +20,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 >
 	<div v-if="!miniPlayer.compact" :class="$style.header">
 		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
-		<div :class="$style.title">
-			<MkA v-if="track?.noteId" :class="$style.titleText" :to="`/notes/${track.noteId}`">{{ title }}</MkA>
-			<span v-else :class="$style.titleText">{{ title }}</span>
-			<span v-if="track?.subtitle" :class="$style.subtitle">{{ track.subtitle }}</span>
+		<div :class="$style.source">
+			<span :class="$style.handle"></span>
 		</div>
 		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
 	</div>
 
 	<!-- video 要素は音声にも使う。小さい表示でも DOM に残し、見えなくするだけにする -->
-	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: !isVideo }]" @click="togglePlay">
+	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: coverArt }]" @click="togglePlay">
 		<video
 			ref="videoEl"
 			:class="$style.video"
@@ -43,11 +41,17 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@ended="onEnded"
 			@error="onError"
 		></video>
-		<i v-if="!isVideo" class="ti ti-music" :class="$style.audioIcon"></i>
+		<i v-if="coverArt" class="ti ti-music" :class="$style.audioIcon"></i>
 		<button v-if="track != null && needsReveal(track)" class="_button" :class="$style.cover" data-mini-cover @click.stop="reveal">
 			<span><i class="ti ti-eye-exclamation"></i> {{ track.file.isSensitive ? i18n.ts.sensitive : i18n.ts.video }}</span>
 			<span>{{ i18n.ts.clickToShow }}</span>
 		</button>
+	</div>
+
+	<div v-if="!miniPlayer.compact" :class="$style.meta">
+		<MkA v-if="track?.noteId" :class="[$style.titleText, $style.ellipsis]" :to="`/notes/${track.noteId}`">{{ title }}</MkA>
+		<span v-else :class="[$style.titleText, $style.ellipsis]">{{ title }}</span>
+		<span v-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]">{{ track.subtitle }}</span>
 	</div>
 
 	<div v-if="!miniPlayer.compact" :class="$style.body">
@@ -62,7 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			:aria-label="i18n.ts._miniPlayer.seek"
 			@input="seek(Number(($event.target as HTMLInputElement).value))"
 		/>
-		<div :class="$style.time" data-mini-time>{{ format(miniPlayer.time) }} / {{ format(miniPlayer.duration) }}</div>
+		<div :class="$style.times" data-mini-time><span>{{ format(miniPlayer.time) }}</span><span>{{ format(miniPlayer.duration) }}</span></div>
 		<div :class="$style.controls">
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.previous" :aria-label="i18n.ts._miniPlayer.previous" data-mini-prev @click="prev"><i class="ti ti-player-skip-back"></i></button>
@@ -88,7 +92,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, useTemplateRe
 import { i18n } from '@/i18n.js';
 import { miLocalStorage } from '@/local-storage.js';
 import { canRevealFile } from '@/utility/sensitive-file.js';
-import { closeMiniPlayer, currentTrack, cycleLoop, isVideoTrack, miniPlayer, needsReveal, next, onEnded, onError, prev, registerMiniPlayerElement, seek, setShuffle, togglePlay } from '@/utility/mini-player.js';
+import { closeMiniPlayer, currentTrack, cycleLoop, displayFileName, isVideoTrack, miniPlayer, needsReveal, next, onEnded, onError, prev, registerMiniPlayerElement, seek, setShuffle, togglePlay } from '@/utility/mini-player.js';
 
 const MARGIN = 8;
 
@@ -97,7 +101,9 @@ const videoEl = useTemplateRef('videoEl');
 
 const track = computed(() => currentTrack());
 const isVideo = computed(() => track.value != null && isVideoTrack(track.value));
-const title = computed(() => track.value?.title ?? track.value?.file.name ?? '');
+const title = computed(() => displayFileName(track.value?.title ?? track.value?.file.name ?? ''));
+// 音声はジャケット風の面にする。閲覧の確認が要る間は黒い面のまま
+const coverArt = computed(() => track.value != null && !isVideo.value && !needsReveal(track.value));
 const playLabel = computed(() => miniPlayer.playing ? i18n.ts._miniPlayer.pause : i18n.ts._miniPlayer.play);
 const loopLabel = computed(() => ({ off: i18n.ts._miniPlayer.loopOff, all: i18n.ts._miniPlayer.loopAll, one: i18n.ts._miniPlayer.loopOne })[miniPlayer.loop]);
 
@@ -276,32 +282,36 @@ onBeforeUnmount(() => {
 	display: flex;
 	align-items: center;
 	gap: 4px;
+	padding: 2px 4px;
 }
 
-.title {
+.source {
 	flex: 1;
 	min-width: 0;
 	display: flex;
-	flex-direction: column;
-	font-size: 0.85em;
-	line-height: 1.3;
+	justify-content: center;
 }
 
-.titleText, .subtitle {
+.handle {
+	width: 36px;
+	height: 4px;
+	border-radius: 999px;
+	background: var(--MI_THEME-divider);
+}
+
+.ellipsis {
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-}
-
-.subtitle {
-	font-size: 0.85em;
-	opacity: 0.7;
 }
 
 .stage {
 	position: relative;
 	display: grid;
 	place-items: center;
+	margin: 0 12px;
+	border-radius: 10px;
+	overflow: clip;
 	background: #000;
 	aspect-ratio: 16 / 9;
 	cursor: pointer;
@@ -309,7 +319,30 @@ onBeforeUnmount(() => {
 
 .stageAudio {
 	aspect-ratio: auto;
-	height: 64px;
+	height: min(150px, 25vh);
+	background: linear-gradient(135deg, color-mix(in srgb, var(--MI_THEME-accent) 40%, #1b2233), #1b2233);
+
+	> video {
+		opacity: 0;
+	}
+}
+
+.meta {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 12px 16px 0;
+	line-height: 1.4;
+}
+
+.titleText {
+	font-size: 17px;
+	font-weight: bold;
+}
+
+.subtitle {
+	font-size: 13px;
+	opacity: 0.7;
 }
 
 .stageHidden {
@@ -330,7 +363,7 @@ onBeforeUnmount(() => {
 
 .audioIcon {
 	position: relative;
-	font-size: 28px;
+	font-size: 48px;
 	color: #fff;
 }
 
@@ -347,7 +380,7 @@ onBeforeUnmount(() => {
 }
 
 .body {
-	padding: 4px 8px 6px;
+	padding: 6px 12px 12px;
 }
 
 .failed {
@@ -371,6 +404,15 @@ onBeforeUnmount(() => {
 	white-space: nowrap;
 }
 
+.times {
+	display: flex;
+	justify-content: space-between;
+	margin-top: -4px;
+	font-size: 0.75em;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
+}
+
 .controls {
 	display: flex;
 	justify-content: space-between;
@@ -388,6 +430,9 @@ onBeforeUnmount(() => {
 }
 
 .playButton {
+	width: 56px;
+	height: 56px;
+	font-size: 26px;
 	background: var(--MI_THEME-accent);
 	color: var(--MI_THEME-fgOnAccent);
 }
