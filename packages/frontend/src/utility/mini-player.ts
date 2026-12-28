@@ -182,7 +182,6 @@ export function closeMiniPlayer(): void {
 	miniPlayer.queue = [];
 	miniPlayer.index = -1;
 	miniPlayer.playing = false;
-	miniPlayer.compact = false;
 	order = [];
 	if (media != null) {
 		media.pause();
