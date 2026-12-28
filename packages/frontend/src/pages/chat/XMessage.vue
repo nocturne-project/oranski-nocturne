@@ -377,8 +377,10 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 }
 
 .reactionIcon {
-	height: 18px;
+	// noStyle の「height: auto !important」に勝たせる。効かないと大きい絵文字が枠からはみ出す
+	height: 18px !important;
 	max-width: 54px;
+	object-fit: contain;
 	font-size: 18px;
 }
 
