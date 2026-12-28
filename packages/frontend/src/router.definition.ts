@@ -144,6 +144,10 @@ export const ROUTE_DEF = [{
 		name: 'navbar',
 		component: page(() => import('@/pages/settings/navbar.vue')),
 	}, {
+		path: '/bottom-toolbar',
+		name: 'bottomToolbar',
+		component: page(() => import('@/pages/settings/bottom-toolbar.vue')),
+	}, {
 		path: '/statusbar',
 		name: 'statusbar',
 		component: page(() => import('@/pages/settings/statusbar.vue')),

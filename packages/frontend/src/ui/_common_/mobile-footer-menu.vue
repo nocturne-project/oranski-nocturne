@@ -4,42 +4,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div ref="rootEl" data-mobile-footer :class="[$style.root, { [$style.withChat]: chatAvailable }]">
-	<button :class="$style.item" class="_button" @click="drawerMenuShowing = true">
+<div ref="rootEl" data-mobile-footer :class="$style.root" :style="{ gridTemplateColumns: `repeat(${items.length + 1}, 1fr)` }">
+	<button v-for="id in items" :key="id" :class="$style.item" class="_button" :data-toolbar-item="id" :aria-label="bottomToolbarItemInfo(id).title" @click="open(id)">
 		<div :class="$style.itemInner">
-			<i :class="$style.itemIcon" class="ti ti-menu-2"></i><span v-if="menuIndicated" :class="$style.itemIndicator" class="_blink"><i class="_indicatorCircle"></i></span>
-		</div>
-	</button>
-
-	<button :class="$style.item" class="_button" @click="mainRouter.push('/')">
-		<div :class="$style.itemInner">
-			<i :class="$style.itemIcon" class="ti ti-home"></i>
-		</div>
-	</button>
-
-	<button :class="$style.item" class="_button" @click="mainRouter.push('/my/notifications')">
-		<div :class="$style.itemInner">
-			<i :class="$style.itemIcon" class="ti ti-bell"></i>
-			<span v-if="$i?.hasUnreadNotification" :class="$style.itemIndicator" class="_blink">
+			<i :class="[$style.itemIcon, bottomToolbarItemInfo(id).icon]"></i>
+			<span v-if="id === 'notifications' && $i?.hasUnreadNotification" :class="$style.itemIndicator" class="_blink">
 				<span class="_indicateCounter" :class="$style.itemIndicateValueIcon">{{ $i.unreadNotificationsCount > 99 ? '99+' : $i.unreadNotificationsCount }}</span>
 			</span>
+			<span v-else-if="indicated(id)" :class="$style.itemIndicator" class="_blink"><i class="_indicatorCircle"></i></span>
 		</div>
 	</button>
 
-	<button v-if="chatAvailable" :class="$style.item" class="_button" aria-label="チャット" @click="mainRouter.push('/chat')">
-		<div :class="$style.itemInner">
-			<i :class="$style.itemIcon" class="ti ti-messages"></i>
-			<span v-if="$i?.hasUnreadChatMessages" :class="$style.itemIndicator" class="_blink"><i class="_indicatorCircle"></i></span>
-		</div>
-	</button>
-
-	<button :class="$style.item" class="_button" @click="widgetsShowing = true">
-		<div :class="$style.itemInner">
-			<i :class="$style.itemIcon" class="ti ti-apps"></i>
-		</div>
-	</button>
-
-	<button :class="[$style.item, $style.post]" class="_button" @click="os.post()">
+	<button :class="[$style.item, $style.post]" class="_button" :aria-label="i18n.ts.note" @click="os.post()">
 		<div :class="$style.itemInner">
 			<i :class="$style.itemIcon" class="ti ti-pencil"></i>
 		</div>
@@ -51,19 +27,32 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { $i } from '@/i.js';
 import * as os from '@/os.js';
-import { mainRouter } from '@/router.js';
 import { navbarItemDef } from '@/navbar.js';
+import { store } from '@/store.js';
+import { i18n } from '@/i18n.js';
+import { bottomToolbarItemInfo, isBottomToolbarItemAvailable, normalizeBottomToolbar, openBottomToolbarPage } from '@/utility/bottom-toolbar.js';
 
-const chatAvailable = computed(() => $i != null && $i.policies.chatAvailability !== 'unavailable');
+const items = computed(() => normalizeBottomToolbar(store.r.bottomToolbar.value, store.def.bottomToolbar.default).filter(isBottomToolbarItemAvailable));
 
 const drawerMenuShowing = defineModel<boolean>('drawerMenuShowing');
 const widgetsShowing = defineModel<boolean>('widgetsShowing');
 
 const rootEl = useTemplateRef('rootEl');
 
+function open(id: string) {
+	if (id === 'menu') drawerMenuShowing.value = true;
+	else if (id === 'widgets') widgetsShowing.value = true;
+	else openBottomToolbarPage(id);
+}
+
+function indicated(id: string): boolean {
+	if (id === 'menu') return menuIndicated.value;
+	return !!navbarItemDef[id]?.indicated;
+}
+
 const menuIndicated = computed(() => {
 	for (const def in navbarItemDef) {
-		if (def === 'notifications') continue; // 通知は下にボタンとして表示されてるから
+		if (def === 'notifications' && items.value.includes('notifications')) continue; // 通知は下にボタンとして表示されてるから
 		if (navbarItemDef[def].indicated) return true;
 	}
 	return false;
@@ -90,16 +79,11 @@ watch(rootEl, () => {
 	z-index: 1;
 	padding-bottom: env(safe-area-inset-bottom, 0px);
 	display: grid;
-	grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
 	width: 100%;
 	box-sizing: border-box;
 	background: var(--MI_THEME-navBg);
 	color: var(--MI_THEME-navFg);
 	border-top: solid 0.5px var(--MI_THEME-divider);
-}
-
-.withChat {
-	grid-template-columns: repeat(6, 1fr);
 }
 
 // キーボード表示中(トークの入力中)は出さない。ほかの画面でキーボードに隠れるのと同じ見え方にする

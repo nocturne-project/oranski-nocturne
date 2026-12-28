@@ -118,6 +118,10 @@ export const store = markRaw(new Pizzax('base', {
 		where: 'device',
 		default: true,
 	},
+	bottomToolbar: {
+		where: 'device',
+		default: ['menu', 'home', 'notifications', 'chat', 'widgets'] as string[],
+	},
 }));
 
 // TODO: 他のタブと永続化されたstateを同期

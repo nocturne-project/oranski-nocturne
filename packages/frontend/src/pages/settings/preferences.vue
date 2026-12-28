@@ -862,6 +862,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 		<div class="_gaps_s">
 			<FormLink to="/settings/navbar"><template #icon><i class="ti ti-list"></i></template>{{ i18n.ts.navbar }}</FormLink>
+			<FormLink to="/settings/bottom-toolbar">
+				<template #icon><i class="ti ti-layout-bottombar"></i></template>
+				下部ツールバー
+				<template #suffix>
+					<span :class="$style.toolbarIcons"><i v-for="id in bottomToolbarItems" :key="id" :class="bottomToolbarItemInfo(id).icon"></i></span>
+				</template>
+			</FormLink>
 			<FormLink to="/settings/statusbar"><template #icon><i class="ti ti-list"></i></template>{{ i18n.ts.statusbar }}</FormLink>
 			<FormLink to="/settings/deck"><template #icon><i class="ti ti-columns"></i></template>{{ i18n.ts.deck }}</FormLink>
 			<FormLink to="/settings/custom-css"><template #icon><i class="ti ti-code"></i></template>{{ i18n.ts.customCss }}</FormLink>
@@ -882,6 +889,7 @@ import MkFolder from '@/components/MkFolder.vue';
 import MkButton from '@/components/MkButton.vue';
 import MkDisableSection from '@/components/MkDisableSection.vue';
 import FormLink from '@/components/form/link.vue';
+import { bottomToolbarItemInfo, isBottomToolbarItemAvailable, normalizeBottomToolbar } from '@/utility/bottom-toolbar.js';
 import MkLink from '@/components/MkLink.vue';
 import MkInfo from '@/components/MkInfo.vue';
 import { store } from '@/store.js';
@@ -1138,6 +1146,8 @@ function testNotification(): void {
 	}, 300);
 }
 
+const bottomToolbarItems = computed(() => normalizeBottomToolbar(store.r.bottomToolbar.value, store.def.bottomToolbar.default).filter(isBottomToolbarItemAvailable));
+
 const headerActions = computed(() => []);
 
 const headerTabs = computed(() => []);
@@ -1147,3 +1157,10 @@ definePage(() => ({
 	icon: 'ti ti-adjustments',
 }));
 </script>
+
+<style lang="scss" module>
+.toolbarIcons {
+	display: inline-flex;
+	gap: 6px;
+}
+</style>
