@@ -153,16 +153,22 @@ export class PlaylistService {
 	@bindThis
 	public async list(me: MiUser) {
 		const playlists = await this.playlistsRepository.find({ where: { userId: me.id }, order: { id: 'DESC' } });
-		// 一覧のアイコンは中身の多い方で決める(同数は音楽、空は null)
-		return await Promise.all(playlists.map(async p => ({ ...await this.packSummary(p), kind: await this.majorKind(p.id) })));
+		// 一覧のアイコンは、いま見られる曲の多い方で決める(動画が半分より多ければ動画、空は null)
+		return await Promise.all(playlists.map(async p => ({ ...await this.packSummary(p), kind: await this.majorKind(p.id, me.id) })));
 	}
 
 	@bindThis
-	private async majorKind(playlistId: string): Promise<'audio' | 'video' | null> {
-		const items = await this.playlistItemsRepository.find({ where: { playlistId }, relations: { file: true } });
-		if (items.length === 0) return null;
-		const videos = items.filter(x => x.file?.type.startsWith('video/')).length;
-		return videos > items.length - videos ? 'video' : 'audio';
+	private async majorKind(playlistId: string, meId: MiUser['id']): Promise<'audio' | 'video' | null> {
+		const items = await this.playlistItemsRepository.find({ where: { playlistId }, relations: { file: true, note: { user: true } } });
+		let total = 0;
+		let videos = 0;
+		for (const item of items) {
+			if (item.note == null || item.file == null || !await this.isNoteAvailable(item.note, item.fileId, meId)) continue;
+			total++;
+			if (item.file.type.startsWith('video/')) videos++;
+		}
+		if (total === 0) return null;
+		return videos > total - videos ? 'video' : 'audio';
 	}
 
 	@bindThis
