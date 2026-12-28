@@ -73,6 +73,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</div>
 		</div>
 		<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu" @keydown.stop><i class="ti ti-dots" style="vertical-align: middle;" aria-hidden="true"></i></button>
+		<button :class="[$style.menu, $style.miniButton]" class="_button" :title="i18n.ts._miniPlayer.open" :aria-label="i18n.ts._miniPlayer.open" data-mini-open @click.stop="playFileInMiniPlayer(audio, true)" @keydown.stop><i class="ti ti-picture-in-picture-top" style="vertical-align: middle;" aria-hidden="true"></i></button>
 		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true" @keydown.stop><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
 	</div>
 </div>
@@ -86,6 +87,7 @@ import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
 import * as os from '@/os.js';
 import { getFileMenu } from '@/utility/get-file-menu.js';
+import { playFileInMiniPlayer } from '@/utility/mini-player-file.js';
 import { shouldHideFileByDefault, canRevealFile } from '@/utility/sensitive-file.js';
 
 const props = defineProps<{
@@ -108,11 +110,11 @@ async function reveal() {
 }
 
 function showMenu(ev: PointerEvent) {
-	os.popupMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }), (ev.currentTarget ?? ev.target ?? undefined) as HTMLElement | undefined);
+	os.popupMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }, { revealed: !hide.value }), (ev.currentTarget ?? ev.target ?? undefined) as HTMLElement | undefined);
 }
 
 function onContextmenu(ev: PointerEvent) {
-	os.contextMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }), ev);
+	os.contextMenu(getFileMenu(props.audio, (newHide) => { hide.value = newHide; }, { revealed: !hide.value }), ev);
 }
 </script>
 
@@ -250,5 +252,19 @@ function onContextmenu(ev: PointerEvent) {
 	border-radius: 0 8px 0 8px;
 	top: 0;
 	right: 0;
+}
+
+.miniButton {
+	display: grid;
+	place-items: center;
+	border-radius: 8px 0 8px 0;
+	top: 0;
+	left: 0;
+	width: 44px;
+	height: 44px;
+	font-size: 1em;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
 }
 </style>

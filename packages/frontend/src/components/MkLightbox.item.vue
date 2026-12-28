@@ -995,7 +995,7 @@ function openMenu(ev: PointerEvent) {
 	});
 
 	if (props.content.file != null) {
-		const fileMenu = getFileMenu(props.content.file);
+		const fileMenu = getFileMenu(props.content.file, undefined, { revealed: !hide.value });
 		if (fileMenu.length > 0) {
 			menu.push({ type: 'divider' });
 			menu.push(...fileMenu);

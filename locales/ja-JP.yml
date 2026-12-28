@@ -3276,6 +3276,23 @@ _urlPreviewSetting:
   summaryProxyDescription: "Misskey本体ではなく、サマリープロキシを使用してプレビューを生成します。"
   summaryProxyDescription2: "プロキシには下記パラメータがクエリ文字列として連携されます。プロキシ側がこれらをサポートしない場合、設定値は無視されます。"
 
+_miniPlayer:
+  open: "ミニプレイヤーで再生"
+  shrink: "小さくする"
+  expand: "大きくする"
+  play: "再生"
+  pause: "一時停止"
+  seek: "再生位置"
+  back10: "10秒戻る"
+  forward10: "10秒進む"
+  previous: "前へ"
+  next: "次へ"
+  shuffle: "ランダム再生"
+  loopOff: "ループ再生なし"
+  loopAll: "全体をループ再生"
+  loopOne: "1曲をループ再生"
+  failed: "このファイルは再生できません"
+
 _mediaControls:
   pip: "ピクチャインピクチャ"
   playbackRate: "再生速度"

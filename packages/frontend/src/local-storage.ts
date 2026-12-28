@@ -30,6 +30,7 @@ export type Keys = (
 	'chatMessageDrafts' |
 	'chatRecentStamps' |
 	'chatPickerTab' |
+	'miniPlayer' |
 	'scratchpad' |
 	'debug' |
 	'preferences' |

@@ -12314,6 +12314,68 @@ export interface Locale extends ILocale {
          */
         "summaryProxyDescription2": string;
     };
+    "_miniPlayer": {
+        /**
+         * ミニプレイヤーで再生
+         */
+        "open": string;
+        /**
+         * 小さくする
+         */
+        "shrink": string;
+        /**
+         * 大きくする
+         */
+        "expand": string;
+        /**
+         * 再生
+         */
+        "play": string;
+        /**
+         * 一時停止
+         */
+        "pause": string;
+        /**
+         * 再生位置
+         */
+        "seek": string;
+        /**
+         * 10秒戻る
+         */
+        "back10": string;
+        /**
+         * 10秒進む
+         */
+        "forward10": string;
+        /**
+         * 前へ
+         */
+        "previous": string;
+        /**
+         * 次へ
+         */
+        "next": string;
+        /**
+         * ランダム再生
+         */
+        "shuffle": string;
+        /**
+         * ループ再生なし
+         */
+        "loopOff": string;
+        /**
+         * 全体をループ再生
+         */
+        "loopAll": string;
+        /**
+         * 1曲をループ再生
+         */
+        "loopOne": string;
+        /**
+         * このファイルは再生できません
+         */
+        "failed": string;
+    };
     "_mediaControls": {
         /**
          * ピクチャインピクチャ

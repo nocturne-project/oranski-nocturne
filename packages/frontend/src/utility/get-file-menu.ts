@@ -9,11 +9,22 @@ import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import * as os from '@/os.js';
+import { playFileInMiniPlayer, canPlayInMiniPlayer } from '@/utility/mini-player-file.js';
 import type { MenuItem } from '@/types/menu.js';
 
 /** 添付ファイルなど、公開ファイル用のメニュー */
-export function getFileMenu(file: Misskey.entities.DriveFile, onHideStateUpdated?: (newState: boolean) => void): MenuItem[] {
+export function getFileMenu(file: Misskey.entities.DriveFile, onHideStateUpdated?: (newState: boolean) => void, options: { revealed?: boolean } = {}): MenuItem[] {
 	const menuItems: MenuItem[] = [];
+
+	if (canPlayInMiniPlayer(file)) {
+		menuItems.push({
+			text: i18n.ts._miniPlayer.open,
+			icon: 'ti ti-picture-in-picture-top',
+			action: () => {
+				playFileInMiniPlayer(file, options.revealed);
+			},
+		});
+	}
 
 	if (onHideStateUpdated != null) {
 		menuItems.push({

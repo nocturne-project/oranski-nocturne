@@ -50,6 +50,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
+import { miniPlayer } from '@/utility/mini-player.js';
 import { ref, watch, nextTick, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import * as Misskey from 'misskey-js';
 import XItem from './MkLightbox.item.vue';
@@ -237,6 +238,11 @@ onBeforeUnmount(() => {
 	items.clear();
 	window.removeEventListener('resize', onResize);
 	window.removeEventListener('popstate', onPopState);
+});
+
+// ミニプレイヤーで再生を始めたら、全画面の表示は閉じる
+watch(() => miniPlayer.startCount, () => {
+	close();
 });
 
 defineExpose({

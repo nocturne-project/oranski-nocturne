@@ -1,0 +1,415 @@
+<!--
+SPDX-FileCopyrightText: syuilo and misskey-project
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<template>
+<div
+	v-show="track != null"
+	ref="rootEl"
+	:class="[$style.root, { [$style.compact]: miniPlayer.compact }]"
+	:style="{ left: `${position.left}px`, top: `${position.top}px` }"
+	data-mini-player
+	:data-compact="miniPlayer.compact"
+	@pointerdown="onPointerdown"
+	@pointermove="onPointermove"
+	@pointerup="onPointerup"
+	@pointercancel="onPointerup"
+	@click.capture="onClickCapture"
+	@contextmenu.prevent.stop
+>
+	<div v-if="!miniPlayer.compact" :class="$style.header">
+		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
+		<div :class="$style.title">
+			<MkA v-if="track?.noteId" :class="$style.titleText" :to="`/notes/${track.noteId}`">{{ title }}</MkA>
+			<span v-else :class="$style.titleText">{{ title }}</span>
+			<span v-if="track?.subtitle" :class="$style.subtitle">{{ track.subtitle }}</span>
+		</div>
+		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
+	</div>
+
+	<!-- video 要素は音声にも使う。小さい表示でも DOM に残し、見えなくするだけにする -->
+	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: !isVideo }]" @click="togglePlay">
+		<video
+			ref="videoEl"
+			:class="$style.video"
+			playsinline
+			webkit-playsinline
+			preload="metadata"
+			@play="miniPlayer.playing = true"
+			@pause="miniPlayer.playing = false"
+			@timeupdate="onTimeupdate"
+			@durationchange="onDurationchange"
+			@ended="onEnded"
+			@error="onError"
+		></video>
+		<i v-if="!isVideo" class="ti ti-music" :class="$style.audioIcon"></i>
+		<button v-if="track != null && needsReveal(track)" class="_button" :class="$style.cover" data-mini-cover @click.stop="reveal">
+			<span><i class="ti ti-eye-exclamation"></i> {{ track.file.isSensitive ? i18n.ts.sensitive : i18n.ts.video }}</span>
+			<span>{{ i18n.ts.clickToShow }}</span>
+		</button>
+	</div>
+
+	<div v-if="!miniPlayer.compact" :class="$style.body">
+		<div v-if="miniPlayer.failed" :class="$style.failed">{{ i18n.ts._miniPlayer.failed }}</div>
+		<input
+			:class="$style.seek"
+			type="range"
+			min="0"
+			:max="miniPlayer.duration || 0"
+			step="0.1"
+			:value="miniPlayer.time"
+			:aria-label="i18n.ts._miniPlayer.seek"
+			@input="seek(Number(($event.target as HTMLInputElement).value))"
+		/>
+		<div :class="$style.time" data-mini-time>{{ format(miniPlayer.time) }} / {{ format(miniPlayer.duration) }}</div>
+		<div :class="$style.controls">
+			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
+			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.previous" :aria-label="i18n.ts._miniPlayer.previous" data-mini-prev @click="prev"><i class="ti ti-player-skip-back"></i></button>
+			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><i class="ti ti-rewind-backward-10"></i></button>
+			<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
+			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.next" :aria-label="i18n.ts._miniPlayer.next" data-mini-next @click="next"><i class="ti ti-player-skip-forward"></i></button>
+			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.forward10" :aria-label="i18n.ts._miniPlayer.forward10" @click="seek(miniPlayer.time + 10)"><i class="ti ti-rewind-forward-10"></i></button>
+			<button class="_button" :class="[$style.button, { [$style.on]: miniPlayer.loop !== 'off' }]" :title="loopLabel" :aria-label="loopLabel" data-mini-loop @click="cycleLoop"><i class="ti" :class="miniPlayer.loop === 'one' ? 'ti-repeat-once' : 'ti-repeat'"></i></button>
+		</div>
+	</div>
+
+	<div v-else :class="$style.pill">
+		<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
+		<div :class="$style.time" data-mini-time>{{ format(miniPlayer.time) }} / {{ format(miniPlayer.duration) }}</div>
+		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.expand" :aria-label="i18n.ts._miniPlayer.expand" data-mini-expand @click="miniPlayer.compact = false"><i class="ti ti-arrows-maximize"></i></button>
+		<button class="_button" :class="[$style.button, $style.closeApart]" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
+	</div>
+</div>
+</template>
+
+<script lang="ts" setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { i18n } from '@/i18n.js';
+import { miLocalStorage } from '@/local-storage.js';
+import { canRevealFile } from '@/utility/sensitive-file.js';
+import { closeMiniPlayer, currentTrack, cycleLoop, isVideoTrack, miniPlayer, needsReveal, next, onEnded, onError, prev, registerMiniPlayerElement, seek, setShuffle, togglePlay } from '@/utility/mini-player.js';
+
+const MARGIN = 8;
+
+const rootEl = useTemplateRef('rootEl');
+const videoEl = useTemplateRef('videoEl');
+
+const track = computed(() => currentTrack());
+const isVideo = computed(() => track.value != null && isVideoTrack(track.value));
+const title = computed(() => track.value?.title ?? track.value?.file.name ?? '');
+const playLabel = computed(() => miniPlayer.playing ? i18n.ts._miniPlayer.pause : i18n.ts._miniPlayer.play);
+const loopLabel = computed(() => ({ off: i18n.ts._miniPlayer.loopOff, all: i18n.ts._miniPlayer.loopAll, one: i18n.ts._miniPlayer.loopOne })[miniPlayer.loop]);
+
+// 置き場所は「動ける範囲の中の割合」で覚える(向きや大きさが変わっても画面の中に残る)
+const saved = miLocalStorage.getItemAsJson('miniPlayer') as { x?: number; y?: number; compact?: boolean } | undefined;
+const ratio = { x: clamp01(saved?.x ?? 1), y: clamp01(saved?.y ?? 1) };
+miniPlayer.compact = saved?.compact ?? false;
+const position = reactive({ left: -9999, top: -9999 });
+
+function clamp01(v: number): number {
+	return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
+}
+
+// 安全領域(env)は CSS からしか読めないので、見えない要素の余白にして測る
+const probe = window.document.createElement('div');
+probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+
+// 見えている範囲から、安全領域・下のツールバー・キーボードを除いた中で動かす
+function bounds() {
+	const viewport = window.visualViewport;
+	const safe = getComputedStyle(probe);
+	const top = (viewport?.offsetTop ?? 0) + parseFloat(safe.paddingTop) + MARGIN;
+	const left = (viewport?.offsetLeft ?? 0) + parseFloat(safe.paddingLeft) + MARGIN;
+	const right = (viewport?.offsetLeft ?? 0) + (viewport?.width ?? window.innerWidth) - parseFloat(safe.paddingRight) - MARGIN;
+	let bottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+	const footer = window.document.querySelector<HTMLElement>('[data-mobile-footer]');
+	const footerRect = footer?.getBoundingClientRect();
+	if (footerRect != null && footerRect.height > 0 && footerRect.top < bottom) bottom = footerRect.top;
+	else bottom -= parseFloat(safe.paddingBottom);
+	bottom -= MARGIN;
+	const width = rootEl.value?.offsetWidth ?? 0;
+	const height = rootEl.value?.offsetHeight ?? 0;
+	return { minX: left, maxX: Math.max(left, right - width), minY: top, maxY: Math.max(top, bottom - height) };
+}
+
+let drag: { id: number; x: number; y: number; left: number; top: number; moved: boolean } | null = null;
+let suppressClick = false;
+
+function place(): void {
+	if (track.value == null || drag?.moved) return;
+	const b = bounds();
+	position.left = Math.round(b.minX + (b.maxX - b.minX) * ratio.x);
+	position.top = Math.round(b.minY + (b.maxY - b.minY) * ratio.y);
+}
+
+function save(): void {
+	miLocalStorage.setItemAsJson('miniPlayer', { x: ratio.x, y: ratio.y, compact: miniPlayer.compact });
+}
+
+function onPointerdown(ev: PointerEvent): void {
+	suppressClick = false;
+	if (!ev.isPrimary || ev.button !== 0) return;
+	if ((ev.target as HTMLElement).closest('button:not([data-mini-cover]), input, a')) return;
+	drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: position.left, top: position.top, moved: false };
+}
+
+function onPointermove(ev: PointerEvent): void {
+	if (drag == null || drag.id !== ev.pointerId) return;
+	const dx = ev.clientX - drag.x;
+	const dy = ev.clientY - drag.y;
+	if (!drag.moved) {
+		if (Math.hypot(dx, dy) < 6) return;
+		drag.moved = true;
+		rootEl.value?.setPointerCapture(ev.pointerId);
+	}
+	const b = bounds();
+	position.left = Math.min(b.maxX, Math.max(b.minX, drag.left + dx));
+	position.top = Math.min(b.maxY, Math.max(b.minY, drag.top + dy));
+}
+
+function onPointerup(ev: PointerEvent): void {
+	if (drag == null || drag.id !== ev.pointerId) return;
+	if (drag.moved) {
+		const b = bounds();
+		ratio.x = b.maxX > b.minX ? clamp01((position.left - b.minX) / (b.maxX - b.minX)) : 1;
+		ratio.y = b.maxY > b.minY ? clamp01((position.top - b.minY) / (b.maxY - b.minY)) : 1;
+		suppressClick = true;
+		save();
+	}
+	drag = null;
+}
+
+// 動かした直後の click は、再生の切り替えなどに使わない
+function onClickCapture(ev: MouseEvent): void {
+	if (suppressClick) {
+		suppressClick = false;
+		ev.preventDefault();
+		ev.stopPropagation();
+	}
+}
+
+async function reveal(): Promise<void> {
+	const target = track.value;
+	if (target == null || !(await canRevealFile(target.file))) return;
+	target.revealed = true;
+}
+
+function onTimeupdate(): void {
+	miniPlayer.time = videoEl.value?.currentTime ?? 0;
+}
+
+function onDurationchange(): void {
+	const duration = videoEl.value?.duration ?? 0;
+	miniPlayer.duration = Number.isFinite(duration) ? duration : 0;
+}
+
+function format(seconds: number): string {
+	const s = Math.floor(seconds);
+	const h = Math.floor(s / 3600);
+	const mm = Math.floor(s % 3600 / 60);
+	const ss = String(s % 60).padStart(2, '0');
+	return h > 0 ? `${h}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+}
+
+let timer: number | null = null;
+let resizeObserver: ResizeObserver | null = null;
+
+watch(() => miniPlayer.compact, () => {
+	save();
+	nextTick(place);
+});
+
+// 下のツールバーやキーボードは通知の無い形で出入りするので、表示している間は測り直す
+watch(() => track.value != null, (showing) => {
+	if (timer != null) window.clearInterval(timer);
+	timer = showing ? window.setInterval(place, 300) : null;
+	if (showing) nextTick(place);
+});
+
+onMounted(() => {
+	registerMiniPlayerElement(videoEl.value);
+	window.document.body.appendChild(probe);
+	window.addEventListener('resize', place);
+	window.visualViewport?.addEventListener('resize', place);
+	window.visualViewport?.addEventListener('scroll', place);
+	resizeObserver = new ResizeObserver(place);
+	resizeObserver.observe(rootEl.value!);
+});
+
+onBeforeUnmount(() => {
+	registerMiniPlayerElement(null);
+	probe.remove();
+	if (timer != null) window.clearInterval(timer);
+	window.removeEventListener('resize', place);
+	window.visualViewport?.removeEventListener('resize', place);
+	window.visualViewport?.removeEventListener('scroll', place);
+	resizeObserver?.disconnect();
+});
+</script>
+
+<style lang="scss" module>
+.root {
+	position: fixed;
+	// ページより上、モーダルやメニュー(1000000〜)より下
+	z-index: 900000;
+	width: min(320px, calc(100vw - 16px));
+	border-radius: 14px;
+	overflow: clip;
+	background: var(--MI_THEME-panel);
+	color: var(--MI_THEME-fg);
+	border: solid 1px var(--MI_THEME-divider);
+	box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	cursor: move;
+}
+
+.compact {
+	width: auto;
+	border-radius: 999px;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.title {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	font-size: 0.85em;
+	line-height: 1.3;
+}
+
+.titleText, .subtitle {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.subtitle {
+	font-size: 0.85em;
+	opacity: 0.7;
+}
+
+.stage {
+	position: relative;
+	display: grid;
+	place-items: center;
+	background: #000;
+	aspect-ratio: 16 / 9;
+	cursor: pointer;
+}
+
+.stageAudio {
+	aspect-ratio: auto;
+	height: 64px;
+}
+
+.stageHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.audioIcon {
+	position: relative;
+	font-size: 28px;
+	color: #fff;
+}
+
+.cover {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: #000;
+	color: #fff;
+	font-size: 0.85em;
+}
+
+.body {
+	padding: 4px 8px 6px;
+}
+
+.failed {
+	font-size: 0.85em;
+	color: var(--MI_THEME-error);
+	text-align: center;
+}
+
+.seek {
+	display: block;
+	width: 100%;
+	height: 24px;
+	margin: 0;
+	accent-color: var(--MI_THEME-accent);
+}
+
+.time {
+	font-size: 0.8em;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.controls {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.button {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 999px;
+	font-size: 18px;
+}
+
+.playButton {
+	background: var(--MI_THEME-accent);
+	color: var(--MI_THEME-fgOnAccent);
+}
+
+.on {
+	color: var(--MI_THEME-accent);
+}
+
+.pill {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+
+	> .time {
+		min-width: 5.5em;
+		padding: 0 4px;
+	}
+}
+
+// 閉じるは、隣の操作から離す(誤タップを防ぐ)
+.closeApart {
+	margin-left: 20px;
+}
+</style>
