@@ -3718,6 +3718,15 @@ _noctown:
 
 
 _noq:
+  acceptGuestQuestions: "ログインしていないユーザーの質問を受け付ける"
+  acceptGuestQuestionsDescription: "ほかのサーバーの人など、ログインしていない人も質問できます。"
+  acceptGuestQuestionsDisabledByDisclosure: "ユーザー名開示が必須の間は、ログインしていない人は質問できません。"
+  acceptGuestQuestionsWarning: "オンにすると、誰が質問したのかを管理者が特定できなくなり、凍結などの通報対応ができなくなります。"
+  acceptGuestQuestionsAgree: "承知してオンにする"
+  fromGuest: "ログインしていない人から"
+  sendingAsGuest: "ログインしていない状態で質問を送ります。"
+  guestRateLimited: "送信が多いため、しばらく待ってからもう一度お試しください。"
+  sendFailed: "質問を送信できませんでした"
   questionBox: "質問箱"
   askQuestion: "質問する"
   sendQuestion: "質問を送信"

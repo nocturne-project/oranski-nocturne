@@ -13897,6 +13897,42 @@ export interface Locale extends ILocale {
     };
     "_noq": {
         /**
+         * ログインしていないユーザーの質問を受け付ける
+         */
+        "acceptGuestQuestions": string;
+        /**
+         * ほかのサーバーの人など、ログインしていない人も質問できます。
+         */
+        "acceptGuestQuestionsDescription": string;
+        /**
+         * ユーザー名開示が必須の間は、ログインしていない人は質問できません。
+         */
+        "acceptGuestQuestionsDisabledByDisclosure": string;
+        /**
+         * オンにすると、誰が質問したのかを管理者が特定できなくなり、凍結などの通報対応ができなくなります。
+         */
+        "acceptGuestQuestionsWarning": string;
+        /**
+         * 承知してオンにする
+         */
+        "acceptGuestQuestionsAgree": string;
+        /**
+         * ログインしていない人から
+         */
+        "fromGuest": string;
+        /**
+         * ログインしていない状態で質問を送ります。
+         */
+        "sendingAsGuest": string;
+        /**
+         * 送信が多いため、しばらく待ってからもう一度お試しください。
+         */
+        "guestRateLimited": string;
+        /**
+         * 質問を送信できませんでした
+         */
+        "sendFailed": string;
+        /**
          * 質問箱
          */
         "questionBox": string;

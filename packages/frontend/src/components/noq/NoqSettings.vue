@@ -32,6 +32,29 @@ const notice = ref('');
 const ngWordList = ref<string[]>([]);
 const ngWordInput = ref('');
 const e2ePublicKey = ref<string | null>(null);
+const acceptGuestQuestions = ref(false);
+
+// ログインしていない人の受付は、保存ボタンを待たずに切り替える。オンは注意を承知したときだけ
+async function toggleGuest(value: boolean) {
+	if (value) {
+		const { canceled } = await os.confirm({
+			type: 'warning',
+			title: i18n.ts._noq.acceptGuestQuestions,
+			text: i18n.ts._noq.acceptGuestQuestionsWarning,
+			okText: i18n.ts._noq.acceptGuestQuestionsAgree,
+		});
+		if (canceled) return;
+	}
+	try {
+		await misskeyApi('noq/settings/update', value
+			? { acceptGuestQuestions: true, acknowledgeGuestRisk: true }
+			: { acceptGuestQuestions: false });
+		acceptGuestQuestions.value = value;
+	} catch (err) {
+		console.error(err);
+		os.alert({ type: 'error', text: i18n.ts.somethingHappened });
+	}
+}
 
 const loading = ref(true);
 const saving = ref(false);
@@ -52,6 +75,7 @@ async function load() {
 		notice.value = settings.notice ?? '';
 		ngWordList.value = settings.ngWordList;
 		e2ePublicKey.value = settings.e2ePublicKey;
+		acceptGuestQuestions.value = settings.acceptGuestQuestions;
 	} catch (err) {
 		console.error(err);
 	} finally {
@@ -200,6 +224,13 @@ onMounted(() => {
 	<MkSwitch v-model="hideSensitiveQuestions" class="setting-item">
 		{{ i18n.ts._noq.hideSensitiveQuestions }}
 	</MkSwitch>
+
+	<div class="setting-item accept-guest">
+		<MkSwitch :modelValue="acceptGuestQuestions" @update:modelValue="toggleGuest">
+			{{ i18n.ts._noq.acceptGuestQuestions }}
+			<template #caption>{{ requireUsernameDisclosure ? i18n.ts._noq.acceptGuestQuestionsDisabledByDisclosure : i18n.ts._noq.acceptGuestQuestionsDescription }}</template>
+		</MkSwitch>
+	</div>
 
 	<div class="setting-item">
 		<label class="label">{{ i18n.ts._noq.notice }}</label>

@@ -9,6 +9,7 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { NoqUserSettingsRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
 import { NoqestionService } from '@/core/NoqestionService.js';
+import { ApiError } from '@/server/api/error.js';
 
 /**
  * noq/settings/update
@@ -27,6 +28,14 @@ export const meta = {
 		max: 30,
 	},
 
+	errors: {
+		guestRiskNotAcknowledged: {
+			message: 'You must acknowledge the risk to accept questions from visitors.',
+			code: 'GUEST_RISK_NOT_ACKNOWLEDGED',
+			id: 'c6a1f0d2-0002-4001-8001-000000000001',
+		},
+	},
+
 	res: {
 		type: 'object',
 		optional: false, nullable: false,
@@ -40,6 +49,10 @@ export const meta = {
 				optional: false, nullable: false,
 			},
 			hideSensitiveQuestions: {
+				type: 'boolean',
+				optional: false, nullable: false,
+			},
+			acceptGuestQuestions: {
 				type: 'boolean',
 				optional: false, nullable: false,
 			},
@@ -68,6 +81,8 @@ export const paramDef = {
 		isEnabled: { type: 'boolean' },
 		requireUsernameDisclosure: { type: 'boolean' },
 		hideSensitiveQuestions: { type: 'boolean' },
+		acceptGuestQuestions: { type: 'boolean' },
+		acknowledgeGuestRisk: { type: 'boolean' },
 		notice: { type: 'string', nullable: true, maxLength: 1000 },
 		ngWordList: {
 			type: 'array',
@@ -100,6 +115,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			if (ps.hideSensitiveQuestions !== undefined) {
 				updateParams.hideSensitiveQuestions = ps.hideSensitiveQuestions;
 			}
+			if (ps.acceptGuestQuestions !== undefined) {
+				// オンにするには、通報対応ができなくなることの承知が要る
+				if (ps.acceptGuestQuestions && ps.acknowledgeGuestRisk !== true) {
+					throw new ApiError(meta.errors.guestRiskNotAcknowledged);
+				}
+				updateParams.acceptGuestQuestions = ps.acceptGuestQuestions;
+			}
 			if (ps.notice !== undefined) {
 				updateParams.notice = ps.notice;
 			}
@@ -116,6 +138,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				isEnabled: setting.isEnabled,
 				requireUsernameDisclosure: setting.requireUsernameDisclosure,
 				hideSensitiveQuestions: setting.hideSensitiveQuestions,
+				acceptGuestQuestions: setting.acceptGuestQuestions,
 				notice: setting.notice,
 				ngWordList: setting.ngWordList,
 				e2ePublicKey: setting.e2ePublicKey,

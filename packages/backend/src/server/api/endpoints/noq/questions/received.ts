@@ -51,6 +51,10 @@ export const meta = {
 					type: 'boolean',
 					optional: false, nullable: false,
 				},
+				isFromGuest: {
+					type: 'boolean',
+					optional: false, nullable: false,
+				},
 				cardDesign: {
 					type: 'string',
 					optional: false, nullable: false,
@@ -165,6 +169,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 					imageUrl: question.imageUrl,
 					isUsernameDisclosed: question.isUsernameDisclosed,
 					isNoReplyRequested: question.isNoReplyRequested,
+					isFromGuest: question.isFromGuest,
 					cardDesign: question.cardDesign,
 					status: question.status,
 					sender,

@@ -3204,6 +3204,15 @@ export type paths = {
          */
         post: operations['noq___questions___send'];
     };
+    '/noq/questions/send-guest': {
+        /**
+         * noq/questions/send-guest
+         * @description No description provided.
+         *
+         *     **Credential required**: *No*
+         */
+        post: operations['noq___questions___send-guest'];
+    };
     '/noq/questions/sent': {
         /**
          * noq/questions/sent
@@ -31015,6 +31024,7 @@ export interface operations {
                         imageUrl: string | null;
                         isUsernameDisclosed: boolean;
                         isNoReplyRequested: boolean;
+                        isFromGuest: boolean;
                         cardDesign: string;
                         status: string;
                         sender: Record<string, never> | null;
@@ -31166,6 +31176,97 @@ export interface operations {
                      * @enum {string}
                      */
                     cardDesign?: 'default' | 'blue_sky' | 'love' | 'nocturne' | 'romantic' | 'sakura' | 'night_sky' | 'pastel';
+                };
+            };
+        };
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        /** Format: id */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'noq___questions___send-guest': {
+        requestBody: {
+            content: {
+                'application/json': {
+                    /** Format: misskey:id */
+                    recipientId: string;
+                    text: string;
+                    /** @default false */
+                    isNoReplyRequested?: boolean;
+                    /**
+                     * @default default
+                     * @enum {string}
+                     */
+                    cardDesign?: 'default' | 'blue_sky' | 'love' | 'nocturne' | 'romantic' | 'sakura' | 'night_sky' | 'pastel';
+                    'hcaptcha-response'?: string | null;
+                    'm-captcha-response'?: string | null;
+                    'g-recaptcha-response'?: string | null;
+                    'turnstile-response'?: string | null;
+                    'testcaptcha-response'?: string | null;
                 };
             };
         };
@@ -31408,6 +31509,7 @@ export interface operations {
                         isEnabled: boolean;
                         requireUsernameDisclosure: boolean;
                         hideSensitiveQuestions: boolean;
+                        acceptGuestQuestions: boolean;
                         notice: string | null;
                         ngWordList: string[];
                         e2ePublicKey: string | null;
@@ -31482,6 +31584,7 @@ export interface operations {
                         isEnabled: boolean;
                         requireUsernameDisclosure: boolean;
                         notice: string | null;
+                        acceptGuestQuestions: boolean;
                         hasE2EKey: boolean;
                         e2ePublicKey: string | null;
                         user: Record<string, never>;
@@ -31542,6 +31645,8 @@ export interface operations {
                     isEnabled?: boolean;
                     requireUsernameDisclosure?: boolean;
                     hideSensitiveQuestions?: boolean;
+                    acceptGuestQuestions?: boolean;
+                    acknowledgeGuestRisk?: boolean;
                     notice?: string | null;
                     ngWordList?: string[];
                     e2ePublicKey?: string | null;
@@ -31559,6 +31664,7 @@ export interface operations {
                         isEnabled: boolean;
                         requireUsernameDisclosure: boolean;
                         hideSensitiveQuestions: boolean;
+                        acceptGuestQuestions: boolean;
                         notice: string | null;
                         ngWordList: string[];
                         e2ePublicKey: string | null;

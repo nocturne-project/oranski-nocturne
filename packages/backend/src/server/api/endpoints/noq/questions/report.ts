@@ -35,6 +35,11 @@ export const meta = {
 			code: 'CANNOT_REPORT_OWN_QUESTION',
 			id: 'noq-report-0002',
 		},
+		guestQuestion: {
+			message: 'This question was sent without signing in, so the sender cannot be identified.',
+			code: 'GUEST_QUESTION',
+			id: 'noq-report-0004',
+		},
 		senderDeleted: {
 			message: 'Sender has been deleted.',
 			code: 'SENDER_DELETED',
@@ -87,6 +92,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const question = await this.noqQuestionsRepository.findOneBy({ id: ps.questionId });
 			if (question == null) {
 				throw new ApiError(meta.errors.noSuchQuestion);
+			}
+
+			if (question.isFromGuest) {
+				throw new ApiError(meta.errors.guestQuestion);
 			}
 
 			// senderId が null の場合（ユーザー削除済み）はエラー

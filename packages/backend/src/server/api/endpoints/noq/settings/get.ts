@@ -36,6 +36,10 @@ export const meta = {
 				type: 'boolean',
 				optional: false, nullable: false,
 			},
+			acceptGuestQuestions: {
+				type: 'boolean',
+				optional: false, nullable: false,
+			},
 			notice: {
 				type: 'string',
 				optional: false, nullable: true,
@@ -76,6 +80,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				isEnabled: setting.isEnabled,
 				requireUsernameDisclosure: setting.requireUsernameDisclosure,
 				hideSensitiveQuestions: setting.hideSensitiveQuestions,
+				acceptGuestQuestions: setting.acceptGuestQuestions,
 				notice: setting.notice,
 				ngWordList: setting.ngWordList,
 				e2ePublicKey: setting.e2ePublicKey,

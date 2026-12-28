@@ -45,6 +45,12 @@ export class NoqUserSetting {
 	})
 	public hideSensitiveQuestions: boolean;
 
+	@Column('boolean', {
+		default: false,
+		comment: 'ログインしていないユーザーの質問を受け付ける',
+	})
+	public acceptGuestQuestions: boolean;
+
 	@Column('text', {
 		nullable: true,
 		comment: '質問前の注意事項（最大1000文字）',

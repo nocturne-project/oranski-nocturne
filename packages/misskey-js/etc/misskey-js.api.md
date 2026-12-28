@@ -2224,7 +2224,9 @@ declare namespace entities {
         NoqQuestionsReportRequest,
         NoqQuestionsReportResponse,
         NoqQuestionsSendRequest,
+        NoqQuestionsSendGuestRequest,
         NoqQuestionsSendResponse,
+        NoqQuestionsSendGuestResponse,
         NoqQuestionsSentRequest,
         NoqQuestionsSentResponse,
         NoqSettingsGenerateKeyRequest,
@@ -3197,7 +3199,13 @@ type NoqQuestionsReportResponse = operations['noq___questions___report']['respon
 type NoqQuestionsSendRequest = operations['noq___questions___send']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
+type NoqQuestionsSendGuestRequest = operations['noq___questions___send-guest']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type NoqQuestionsSendResponse = operations['noq___questions___send']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type NoqQuestionsSendGuestResponse = operations['noq___questions___send-guest']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type NoqQuestionsSentRequest = operations['noq___questions___sent']['requestBody']['content']['application/json'];

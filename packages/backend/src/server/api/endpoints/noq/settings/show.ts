@@ -39,6 +39,10 @@ export const meta = {
 				type: 'string',
 				optional: false, nullable: true,
 			},
+			acceptGuestQuestions: {
+				type: 'boolean',
+				optional: false, nullable: false,
+			},
 			hasE2EKey: {
 				type: 'boolean',
 				optional: false, nullable: false,
@@ -110,6 +114,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				isEnabled: setting?.isEnabled ?? false,
 				requireUsernameDisclosure: setting?.requireUsernameDisclosure ?? false,
 				notice: setting?.notice ?? null,
+				acceptGuestQuestions: targetUser.host == null && this.noqestionService.acceptsGuest(setting),
 				hasE2EKey: !!setting?.e2ePublicKey,
 				e2ePublicKey: setting?.e2ePublicKey ?? null,
 				user: packedUser,

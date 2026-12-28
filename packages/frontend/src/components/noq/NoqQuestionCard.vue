@@ -28,6 +28,7 @@ export interface NoqQuestion {
 	isUsernameDisclosed: boolean;
 	isNoReplyRequested: boolean;
 	isE2EEncrypted: boolean;
+	isFromGuest?: boolean;
 	cardDesign: string;
 	status: string;
 	sender: Misskey.entities.UserLite | null;
@@ -68,7 +69,11 @@ const emit = defineEmits<{
 	<div class="meta">
 		<div class="sender-info">
 			<!-- 送信者が開示されている場合: @username形式で表示 -->
-			<div v-if="question.sender" class="sender with-avatar">
+			<div v-if="question.isFromGuest" class="sender anonymous from-guest">
+				<i class="ti ti-user-question"></i>
+				{{ i18n.ts._noq.fromGuest }}
+			</div>
+			<div v-else-if="question.sender" class="sender with-avatar">
 				<MkAvatar :user="question.sender" class="avatar" />
 				<span class="username">@{{ question.sender.username }}</span>
 			</div>
@@ -131,7 +136,7 @@ const emit = defineEmits<{
 			<i class="ti ti-trash"></i>
 			{{ i18n.ts._noq.deleteQuestion }}
 		</MkButton>
-		<MkButton danger @click="emit('report', question)">
+		<MkButton v-if="!question.isFromGuest" danger @click="emit('report', question)">
 			<i class="ti ti-alert-triangle"></i>
 			{{ i18n.ts._noq.reportQuestion }}
 		</MkButton>

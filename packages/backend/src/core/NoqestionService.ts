@@ -85,6 +85,7 @@ export class NoqestionService {
 				isEnabled: false,
 				requireUsernameDisclosure: false,
 				hideSensitiveQuestions: false,
+				acceptGuestQuestions: false,
 				notice: null,
 				ngWordList: [],
 				e2ePublicKey: null,
@@ -210,12 +211,64 @@ export class NoqestionService {
 	}
 
 	/**
+	 * ログインしていない人から質問を受け付けるか
+	 * - 質問箱が有効・スイッチがオン・ユーザー名開示が必須でないときだけ
+	 */
+	@bindThis
+	public acceptsGuest(setting: NoqUserSetting | null): boolean {
+		return setting != null && setting.isEnabled && setting.acceptGuestQuestions && !setting.requireUsernameDisclosure;
+	}
+
+	/**
+	 * ログインしていない人からの質問を保存
+	 * - 受付の判定は呼び出し側が acceptsGuest で行う
+	 */
+	@bindThis
+	public async sendGuestQuestion(params: {
+		recipientId: MiUser['id'];
+		text: string;
+		isNoReplyRequested: boolean;
+		cardDesign: NoqCardDesign;
+	}): Promise<NoqQuestion> {
+		const question = new NoqQuestion({
+			id: this.idService.gen(),
+			senderId: null,
+			recipientId: params.recipientId,
+			text: params.text,
+			imageUrl: null,
+			isUsernameDisclosed: false,
+			isNoReplyRequested: params.isNoReplyRequested,
+			cardDesign: params.cardDesign,
+			status: 'pending' as NoqQuestionStatus,
+			isFromGuest: true,
+			isReported: false,
+			isDisclosedByMod: false,
+			isE2EEncrypted: false,
+			encryptedAnswer: null,
+			answerNoteId: null,
+		});
+
+		await this.noqQuestionsRepository.insert(question);
+
+		this.sendDmNotification(params.recipientId, question.text, true).catch(err => {
+			console.error('[Noqestion] DM notification failed:', err);
+		});
+
+		return question;
+	}
+
+	@bindThis
+	public containsNgWordFor(text: string, setting: NoqUserSetting): boolean {
+		return this.containsNgWord(text, setting.ngWordList);
+	}
+
+	/**
 	 * DM通知を送信
 	 * - 質問箱用ボットアカウントから回答者へvisibility: specifiedのノートを送信
 	 * - ボットアカウントが未設定の場合はスキップ
 	 */
 	@bindThis
-	private async sendDmNotification(recipientId: MiUser['id'], questionText: string): Promise<void> {
+	private async sendDmNotification(recipientId: MiUser['id'], questionText: string, isFromGuest = false): Promise<void> {
 		// Meta情報を取得
 		const meta = await this.metaService.fetch(true);
 
@@ -241,7 +294,7 @@ export class NoqestionService {
 			: questionText;
 
 		// DM本文を作成
-		const dmText = `Noquestionで質問されたにゃん！\n質問： ${truncatedQuestion}\nhttps://${this.config.host}/@${recipient.username}/noq`;
+		const dmText = `Noquestionで${isFromGuest ? 'ログインしていない人から' : ''}質問されたにゃん！\n質問： ${truncatedQuestion}\nhttps://${this.config.host}/@${recipient.username}/noq`;
 
 		try {
 			// visibility: specifiedのノートを作成（DM相当）

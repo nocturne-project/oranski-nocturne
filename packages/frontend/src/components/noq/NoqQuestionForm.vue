@@ -13,7 +13,7 @@
  * - メッセージカードデザイン選択
  * - E2E暗号化オプション（両者が公開鍵を持っている場合のみ）
  */
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, useTemplateRef } from 'vue';
 import * as Misskey from 'misskey-js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
@@ -24,9 +24,14 @@ import MkTextarea from '@/components/MkTextarea.vue';
 import MkSwitch from '@/components/MkSwitch.vue';
 import MkSelect from '@/components/MkSelect.vue';
 import MkInfo from '@/components/MkInfo.vue';
+import MkCaptcha from '@/components/MkCaptcha.vue';
+import { instance } from '@/instance.js';
+import * as os from '@/os.js';
 
 const props = defineProps<{
 	user: Misskey.entities.UserDetailed;
+	/** ログインしていない人として送る */
+	guest?: boolean;
 	requireUsernameDisclosure: boolean;
 	notice: string | null;
 	recipientE2EPublicKey?: string | null;
@@ -71,15 +76,36 @@ const cardDesignItems: { value: CardDesignType; label: string }[] = [
 	{ value: 'pastel', label: String(i18n.ts._noq.cardDesigns.pastel) },
 ];
 
+// ログインしていない人の送信にだけ captcha を掛ける
+const hCaptchaResponse = ref<string | null>(null);
+const mCaptchaResponse = ref<string | null>(null);
+const reCaptchaResponse = ref<string | null>(null);
+const turnstileResponse = ref<string | null>(null);
+const testcaptchaResponse = ref<string | null>(null);
+const captchas = [
+	useTemplateRef('hcaptcha'),
+	useTemplateRef('mcaptcha'),
+	useTemplateRef('recaptcha'),
+	useTemplateRef('turnstile'),
+	useTemplateRef('testcaptcha'),
+];
+const captchaPending = computed(() => !!props.guest && !!(
+	(instance.enableHcaptcha && !hCaptchaResponse.value) ||
+	(instance.enableMcaptcha && !mCaptchaResponse.value) ||
+	(instance.enableRecaptcha && !reCaptchaResponse.value) ||
+	(instance.enableTurnstile && !turnstileResponse.value) ||
+	(instance.enableTestcaptcha && !testcaptchaResponse.value)
+));
+
 const textLength = computed(() => text.value.length);
-const canSend = computed(() => text.value.trim().length > 0 && text.value.length <= MAX_TEXT_LENGTH && !sending.value);
+const canSend = computed(() => text.value.trim().length > 0 && text.value.length <= MAX_TEXT_LENGTH && !sending.value && !captchaPending.value);
 
 // 絵文字ピッカーボタン参照
 const emojiButtonRef = ref<HTMLButtonElement>();
 
 // 絵文字ピッカー初期化
 onMounted(() => {
-	emojiPicker.init();
+	if (!props.guest) emojiPicker.init();
 });
 
 // 絵文字ピッカーを表示
@@ -107,6 +133,23 @@ async function send() {
 			encrypted = true;
 		}
 
+		if (props.guest) {
+			await misskeyApi('noq/questions/send-guest', {
+				recipientId: props.user.id,
+				text: questionText,
+				isNoReplyRequested: isNoReplyRequested.value,
+				cardDesign: cardDesign.value,
+				'hcaptcha-response': hCaptchaResponse.value,
+				'm-captcha-response': mCaptchaResponse.value,
+				'g-recaptcha-response': reCaptchaResponse.value,
+				'turnstile-response': turnstileResponse.value,
+				'testcaptcha-response': testcaptchaResponse.value,
+			});
+			text.value = '';
+			emit('sent');
+			return;
+		}
+
 		await misskeyApi('noq/questions/send', {
 			recipientId: props.user.id,
 			text: questionText,
@@ -120,8 +163,19 @@ async function send() {
 		emit('sent');
 	} catch (err: unknown) {
 		console.error(err);
+		const code = (err as { code?: string }).code;
+		os.alert({
+			type: 'error',
+			text: code === 'RATE_LIMIT_EXCEEDED' ? i18n.ts._noq.guestRateLimited
+			: code === 'CONTAINS_NG_WORD' ? i18n.ts._noq.containsNgWord
+			: i18n.ts._noq.sendFailed,
+		});
 	} finally {
 		sending.value = false;
+		// captcha の応答は一度しか使えない
+		if (props.guest) {
+			for (const captcha of captchas) captcha.value?.reset();
+		}
 	}
 }
 </script>
@@ -129,17 +183,18 @@ async function send() {
 <template>
 <div class="noq-question-form">
 	<MkInfo v-if="notice" class="notice">{{ notice }}</MkInfo>
+	<MkInfo v-if="guest" class="guest-info">{{ i18n.ts._noq.sendingAsGuest }}</MkInfo>
 
 	<MkTextarea
 		v-model="text"
 		:placeholder="i18n.ts._noq.questionTextPlaceholder"
 		:max="MAX_TEXT_LENGTH"
-		:mfmAutocomplete="true"
+		:mfmAutocomplete="!guest"
 		class="textarea"
 	/>
 
 	<div class="toolbar">
-		<button ref="emojiButtonRef" class="emoji-button" type="button" @click="showEmojiPicker">
+		<button v-if="!guest" ref="emojiButtonRef" class="emoji-button" type="button" @click="showEmojiPicker">
 			<i class="ti ti-mood-smile"></i>
 		</button>
 		<div class="char-count" :class="{ over: textLength > MAX_TEXT_LENGTH }">
@@ -148,7 +203,7 @@ async function send() {
 	</div>
 
 	<div class="options">
-		<MkSwitch v-model="isUsernameDisclosed" :disabled="requireUsernameDisclosure">
+		<MkSwitch v-if="!guest" v-model="isUsernameDisclosed" :disabled="requireUsernameDisclosure">
 			{{ i18n.ts._noq.discloseUsername }}
 		</MkSwitch>
 
@@ -172,6 +227,14 @@ async function send() {
 			{{ i18n.ts._noq?.e2eEncryptionNote ?? '暗号化された質問は復号ツールでのみ読むことができます。画像添付・カードデザインは使用できません。' }}
 		</MkInfo>
 	</div>
+
+	<template v-if="guest">
+		<MkCaptcha v-if="instance.enableHcaptcha" ref="hcaptcha" v-model="hCaptchaResponse" provider="hcaptcha" :sitekey="instance.hcaptchaSiteKey"/>
+		<MkCaptcha v-if="instance.enableMcaptcha" ref="mcaptcha" v-model="mCaptchaResponse" provider="mcaptcha" :sitekey="instance.mcaptchaSiteKey" :instanceUrl="instance.mcaptchaInstanceUrl"/>
+		<MkCaptcha v-if="instance.enableRecaptcha" ref="recaptcha" v-model="reCaptchaResponse" provider="recaptcha" :sitekey="instance.recaptchaSiteKey"/>
+		<MkCaptcha v-if="instance.enableTurnstile" ref="turnstile" v-model="turnstileResponse" provider="turnstile" :sitekey="instance.turnstileSiteKey"/>
+		<MkCaptcha v-if="instance.enableTestcaptcha" ref="testcaptcha" v-model="testcaptchaResponse" provider="testcaptcha" :sitekey="null"/>
+	</template>
 
 	<MkButton :disabled="!canSend" primary class="send-button" @click="send">
 		{{ i18n.ts._noq.sendQuestion }}

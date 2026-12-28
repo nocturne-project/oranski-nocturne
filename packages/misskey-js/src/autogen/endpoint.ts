@@ -527,6 +527,8 @@ import type {
 	NoqQuestionsReportResponse,
 	NoqQuestionsSendRequest,
 	NoqQuestionsSendResponse,
+	NoqQuestionsSendGuestRequest,
+	NoqQuestionsSendGuestResponse,
 	NoqQuestionsSentRequest,
 	NoqQuestionsSentResponse,
 	NoqSettingsGenerateKeyRequest,
@@ -1073,6 +1075,7 @@ export type Endpoints = {
 	'noq/questions/received': { req: NoqQuestionsReceivedRequest; res: NoqQuestionsReceivedResponse };
 	'noq/questions/report': { req: NoqQuestionsReportRequest; res: NoqQuestionsReportResponse };
 	'noq/questions/send': { req: NoqQuestionsSendRequest; res: NoqQuestionsSendResponse };
+	'noq/questions/send-guest': { req: NoqQuestionsSendGuestRequest; res: NoqQuestionsSendGuestResponse };
 	'noq/questions/sent': { req: NoqQuestionsSentRequest; res: NoqQuestionsSentResponse };
 	'noq/settings/generate-key': { req: NoqSettingsGenerateKeyRequest; res: NoqSettingsGenerateKeyResponse };
 	'noq/settings/get': { req: EmptyRequest; res: NoqSettingsGetResponse };

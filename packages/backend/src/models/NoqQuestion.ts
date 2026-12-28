@@ -120,6 +120,12 @@ export class NoqQuestion {
 
 	@Column('boolean', {
 		default: false,
+		comment: 'ログインしていないユーザーからの質問',
+	})
+	public isFromGuest: boolean;
+
+	@Column('boolean', {
+		default: false,
 		comment: '通報済みフラグ',
 	})
 	public isReported: boolean;

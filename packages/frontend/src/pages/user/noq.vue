@@ -37,6 +37,7 @@ interface NoqSettings {
 	isEnabled: boolean;
 	requireUsernameDisclosure: boolean;
 	notice: string | null;
+	acceptGuestQuestions: boolean;
 	hasE2EKey: boolean;
 	e2ePublicKey: string | null;
 	user: Misskey.entities.UserLite;
@@ -66,9 +67,9 @@ const answeredPaginator = markRaw(new Paginator('noq/questions/answered', {
 
 const isMyPage = computed(() => $i && $i.id === props.user.id);
 const canAsk = computed(() => {
-	if (!$i) return false;
-	if (isMyPage.value) return false;
 	if (!noqSettings.value?.isEnabled) return false;
+	if (!$i) return noqSettings.value.acceptGuestQuestions;
+	if (isMyPage.value) return false;
 	return true;
 });
 
@@ -216,6 +217,7 @@ onMounted(() => {
 
 			<NoqQuestionForm
 				:user="user"
+				:guest="!$i"
 				:requireUsernameDisclosure="noqSettings?.requireUsernameDisclosure ?? false"
 				:notice="noqSettings?.notice ?? null"
 				:recipientE2EPublicKey="noqSettings?.e2ePublicKey ?? null"
