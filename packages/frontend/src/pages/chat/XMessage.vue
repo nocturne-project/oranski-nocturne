@@ -34,6 +34,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<span v-if="isMe && readCount > 0" :class="$style.read" @click="showReadUsers">{{ inRoom ? `既読 ${readCount}` : '既読' }}</span>
 				<span :title="chatDateTime(message.createdAt)">{{ isSearchResult ? chatDateTime(message.createdAt) : chatTime(message.createdAt) }}</span>
 			</div>
+			<!-- ホバーの無い端末でも必ず開けるように、メニューの入口は常に出す -->
+			<button class="_button" :class="$style.menuButton" :title="i18n.ts.menu" :aria-label="i18n.ts.menu" data-chat-message-menu @click="showMenu($event)" @contextmenu.stop.prevent="showMenu($event)"><i class="ti ti-dots"></i></button>
 		</div>
 		<MkUrlPreview v-for="u in urls" :key="u" :url="u" :class="$style.preview"/>
 		<div v-if="reactionGroups.length > 0" :class="$style.reactions">
@@ -123,7 +125,9 @@ function toggleReaction(r: { reaction: string; mine: boolean }) {
 // 吹き出しを押すとメニュー(iOS は長押しで contextmenu が来ないため)
 function onBubbleClick(ev: PointerEvent) {
 	const target = ev.target as HTMLElement;
-	if (isLink(target) || target.closest('button, a, img, video, audio')) return;
+	if (isLink(target) || target.closest('button, a, video, audio')) return;
+	// 画像(添付・本文の絵文字)は自分の操作を持つ。スタンプの画像には無いので、メニューを開く
+	if (!isStamp.value && target.closest('img')) return;
 	if (window.getSelection()?.toString() !== '') return;
 	showMenu(ev);
 }
@@ -270,6 +274,10 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	align-items: flex-end;
 	gap: 6px;
 	max-width: 100%;
+
+	> :first-child {
+		min-width: 0;
+	}
 }
 
 .isMe .line {
@@ -343,6 +351,40 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 
 .read {
 	cursor: pointer;
+}
+
+// 見た目は小さく、押す領域は 44x44(吹き出しと反対の側へ広げ、時刻や既読に重ねない)
+.menuButton {
+	position: relative;
+	flex: none;
+	align-self: center;
+	width: 28px;
+	height: 44px;
+	margin: -4px 0;
+	font-size: 15px;
+	opacity: 0.55;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+
+	&::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: -16px;
+	}
+
+	&:hover,
+	&:focus-visible {
+		opacity: 1;
+	}
+}
+
+.isMe .menuButton::after {
+	left: -16px;
+	right: 0;
 }
 
 .preview {
