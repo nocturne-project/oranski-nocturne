@@ -353,12 +353,12 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	cursor: pointer;
 }
 
-// 見た目は小さく、押す領域は 44x44(吹き出しと反対の側へ広げ、時刻や既読に重ねない)
+// 見た目は小さく、押す領域は 44x44(左右の余白の分だけ広げる)。背の高い吹き出しでは時刻と同じ下端に置く
 .menuButton {
 	position: relative;
 	flex: none;
-	align-self: center;
-	width: 28px;
+	align-self: flex-end;
+	width: 32px;
 	height: 44px;
 	margin: -4px 0;
 	font-size: 15px;
@@ -372,19 +372,14 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		left: 0;
-		right: -16px;
+		left: -6px;
+		right: -6px;
 	}
 
 	&:hover,
 	&:focus-visible {
 		opacity: 1;
 	}
-}
-
-.isMe .menuButton::after {
-	left: -16px;
-	right: 0;
 }
 
 .preview {
