@@ -116,9 +116,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<Mfm :text="getNoteSummary(notification.note)" :plain="true" :nowrap="true" :author="notification.note.user"/>
 				<i class="ti ti-quote" :class="$style.quote"></i>
 			</MkA>
-			<div v-else-if="notification.type === 'termsUpdated'" :class="$style.text">
+			<div v-else-if="notification.type === 'termsUpdated'" :class="$style.terms">
 				<div>{{ i18n.tsx._termsPage.versionN({ n: notification.version }) }}</div>
-				<MkButton :class="$style.followRequestCommandButton" rounded primary @click="openTerms()">{{ i18n.ts._termsPage.reviewAndAgree }}</MkButton>
+				<MkButton rounded primary @click="openTerms()">{{ i18n.ts._termsPage.reviewAndAgree }}</MkButton>
 			</div>
 			<div v-else-if="notification.type === 'roleAssigned'" :class="$style.text">
 				{{ notification.role.name }}
@@ -461,6 +461,13 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 	display: flex;
 	width: 100%;
 	overflow: clip;
+}
+
+.terms {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
 }
 
 .quote {

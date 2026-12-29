@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkButton v-if="status.previousVersion != null" @click="showDiff">{{ i18n.ts._termsPage.seeDiff }}</MkButton>
 				<MkButton @click="showFull">{{ i18n.ts._termsPage.readFull }}</MkButton>
 			</div>
-			<MkSwitch v-model="checked">{{ i18n.ts._termsPage.iAgree }}</MkSwitch>
+			<MkSwitch v-model="checked"><span :class="$style.phrases">{{ i18n.ts._termsPage.iAgree }}</span></MkSwitch>
 			<MkButton primary full rounded :disabled="!checked" @click="agree">{{ i18n.ts._termsPage.agreeAndContinue }}</MkButton>
 			<button class="_textButton" :class="$style.logout" @click="signout()">{{ i18n.ts._termsPage.logoutWithoutAgree }}</button>
 			<div :class="$style.note">{{ i18n.ts._termsPage.blockedNote }}</div>
@@ -120,8 +120,13 @@ async function agree() {
 	flex-direction: column;
 }
 
+.h1,
+.phrases {
+	/* 文言の改行の位置で折り返し、語の途中で切らない */
+	white-space: pre-line;
+}
+
 .card {
-	text-wrap: balance;
 	margin: auto;
 	width: 100%;
 	max-width: 480px;
