@@ -3294,7 +3294,7 @@ _miniPlayer:
   shuffle: "ランダム再生"
   loopOff: "ループ再生なし"
   loopAll: "全体をループ再生"
-  loopOne: "1曲をループ再生"
+  loopOne: "1件をループ再生"
   size: "プレイヤーの大きさ: {size}(押すと切り替え)"
   failed: "このファイルは再生できません"
   fullscreen: "全画面表示"
@@ -3313,7 +3313,7 @@ _playlist:
   moveDown: "下へ移動"
   removeItem: "このプレイリストから外す"
   deleteConfirm: "プレイリスト「{name}」を削除しますか?"
-  unavailable: "この曲は表示できません"
+  unavailable: "この項目は表示できません"
   whoCanSee: "閲覧範囲"
   copyLink: "リンクをコピー"
   notPublicNotice: "公開範囲が「全員」でないと、URLを開いても見られない人がいます"
@@ -3324,8 +3324,8 @@ _playlist:
   tooMany: "これ以上は増やせません"
   cannotAdd: "このファイルは追加できません"
   rateLimit: "操作が多すぎます。時間をおいてください"
-  playFromHere: "この曲から再生"
-  howToTitle: "曲の追加のしかた"
+  playFromHere: "ここから再生"
+  howToTitle: "動画・音声の追加のしかた"
   howToStep: "投稿の動画や音声の右下の「…」を押して、「プレイリストに追加」を選びます。"
   howToNote: "追加できるのは、パブリックかホームの投稿の動画・音声です。閲覧注意などで隠れているときは、表示してから「…」を押します。"
   _visibility:
@@ -3337,7 +3337,7 @@ _playlist:
     private: "あなた以外は、このURLを開いても見られません。"
     followers: "あなたをフォローしている人が、ログインして開くと見られます。ほかの人は見られません。"
     mutual: "あなたと相互フォローの人が、ログインして開くと見られます。ほかの人は見られません。"
-    public: "このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている曲は除きます)。"
+    public: "このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている動画・音声は除きます)。"
 
 _mediaControls:
   pip: "ピクチャインピクチャ"
