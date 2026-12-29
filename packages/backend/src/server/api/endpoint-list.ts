@@ -499,3 +499,15 @@ export * as 'chat/set-secret-mode-for-user' from './endpoints/chat/set-secret-mo
 export * as 'chat/rooms/get-secret-mode' from './endpoints/chat/rooms/get-secret-mode.js';
 export * as 'chat/rooms/set-secret-mode' from './endpoints/chat/rooms/set-secret-mode.js';
 export * as 'v2/admin/emoji/list' from './endpoints/v2/admin/emoji/list.js';
+export * as 'admin/terms/exempt/add' from './endpoints/admin/terms/exempt/add.js';
+export * as 'admin/terms/exempt/remove' from './endpoints/admin/terms/exempt/remove.js';
+export * as 'admin/terms/preview' from './endpoints/admin/terms/preview.js';
+export * as 'admin/terms/publish' from './endpoints/admin/terms/publish.js';
+export * as 'admin/terms/save-draft' from './endpoints/admin/terms/save-draft.js';
+export * as 'admin/terms/show' from './endpoints/admin/terms/show.js';
+export * as 'terms/consent' from './endpoints/terms/consent.js';
+export * as 'terms/current' from './endpoints/terms/current.js';
+export * as 'terms/diff' from './endpoints/terms/diff.js';
+export * as 'terms/history' from './endpoints/terms/history.js';
+export * as 'terms/show' from './endpoints/terms/show.js';
+export * as 'terms/status' from './endpoints/terms/status.js';

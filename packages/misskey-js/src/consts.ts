@@ -35,6 +35,7 @@ export const notificationTypes = [
 	'achievementEarned',
 	'exportCompleted',
 	'test',
+	'termsUpdated',
 	'login',
 	'createToken',
 	'noqQuestion',

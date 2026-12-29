@@ -217,6 +217,12 @@ async function composeNotification(data: PushNotificationDataMap[keyof PushNotif
 						data,
 					}];
 
+				case 'termsUpdated':
+					return [i18n.ts._termsPage.updated, {
+						badge: iconUrl('circle-check'),
+						data,
+					}];
+
 				case 'exportCompleted': {
 					const entityName = {
 						antenna: i18n.ts.antennas,

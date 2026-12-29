@@ -452,6 +452,27 @@ type AdminSystemWebhookUpdateRequest = operations['admin___system-webhook___upda
 type AdminSystemWebhookUpdateResponse = operations['admin___system-webhook___update']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type AdminTermsExemptAddRequest = operations['admin___terms___exempt___add']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminTermsExemptRemoveRequest = operations['admin___terms___exempt___remove']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminTermsPreviewRequest = operations['admin___terms___preview']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminTermsPreviewResponse = operations['admin___terms___preview']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AdminTermsSaveDraftRequest = operations['admin___terms___save-draft']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminTermsSaveDraftResponse = operations['admin___terms___save-draft']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AdminTermsShowResponse = operations['admin___terms___show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type AdminUnsetMfaRequest = operations['admin___unset-mfa']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1217,6 +1238,12 @@ type ChartsUsersRequest = operations['charts___users']['requestBody']['content']
 type ChartsUsersResponse = operations['charts___users']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type ChatFriendsRequest = operations['chat___friends']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatFriendsResponse = operations['chat___friends']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type ChatGetSecretModeForUserRequest = operations['chat___get-secret-mode-for-user']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1236,6 +1263,12 @@ type ChatMessageLiteFor1on1 = components['schemas']['ChatMessageLiteFor1on1'];
 
 // @public (undocumented)
 type ChatMessageLiteForRoom = components['schemas']['ChatMessageLiteForRoom'];
+
+// @public (undocumented)
+type ChatMessagesActRequest = operations['chat___messages___act']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatMessagesActResponse = operations['chat___messages___act']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type ChatMessagesCreateToRoomRequest = operations['chat___messages___create-to-room']['requestBody']['content']['application/json'];
@@ -1277,6 +1310,12 @@ type ChatMessagesSearchRequest = operations['chat___messages___search']['request
 type ChatMessagesSearchResponse = operations['chat___messages___search']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type ChatMessagesSendSpecialRequest = operations['chat___messages___send-special']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatMessagesSendSpecialResponse = operations['chat___messages___send-special']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type ChatMessagesShowRequest = operations['chat___messages___show']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -1290,6 +1329,15 @@ type ChatMessagesUserTimelineRequest = operations['chat___messages___user-timeli
 
 // @public (undocumented)
 type ChatMessagesUserTimelineResponse = operations['chat___messages___user-timeline']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChatProfileShowRequest = operations['chat___profile___show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatProfileShowResponse = operations['chat___profile___show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChatProfileUpdateRequest = operations['chat___profile___update']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChatRoom = components['schemas']['ChatRoom'];
@@ -1380,6 +1428,9 @@ type ChatRoomsUpdateResponse = operations['chat___rooms___update']['responses'][
 
 // @public (undocumented)
 type ChatSetSecretModeForUserRequest = operations['chat___set-secret-mode-for-user']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatUnreadCountsResponse = operations['chat___unread-counts']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type Clip = components['schemas']['Clip'];
@@ -1837,6 +1888,13 @@ declare namespace entities {
         AdminSystemWebhookTestRequest,
         AdminSystemWebhookUpdateRequest,
         AdminSystemWebhookUpdateResponse,
+        AdminTermsExemptAddRequest,
+        AdminTermsExemptRemoveRequest,
+        AdminTermsPreviewRequest,
+        AdminTermsPreviewResponse,
+        AdminTermsSaveDraftRequest,
+        AdminTermsSaveDraftResponse,
+        AdminTermsShowResponse,
         AdminUnsetMfaRequest,
         AdminUnsetUserAvatarRequest,
         AdminUnsetUserBannerRequest,
@@ -1933,9 +1991,13 @@ declare namespace entities {
         ChartsUserReactionsResponse,
         ChartsUsersRequest,
         ChartsUsersResponse,
+        ChatFriendsRequest,
+        ChatFriendsResponse,
         ChatGetSecretModeForUserRequest,
         ChatHistoryRequest,
         ChatHistoryResponse,
+        ChatMessagesActRequest,
+        ChatMessagesActResponse,
         ChatMessagesCreateToRoomRequest,
         ChatMessagesCreateToRoomResponse,
         ChatMessagesCreateToUserRequest,
@@ -1949,11 +2011,16 @@ declare namespace entities {
         ChatMessagesRoomTimelineResponse,
         ChatMessagesSearchRequest,
         ChatMessagesSearchResponse,
+        ChatMessagesSendSpecialRequest,
+        ChatMessagesSendSpecialResponse,
         ChatMessagesShowRequest,
         ChatMessagesShowResponse,
         ChatMessagesUnreactRequest,
         ChatMessagesUserTimelineRequest,
         ChatMessagesUserTimelineResponse,
+        ChatProfileShowRequest,
+        ChatProfileShowResponse,
+        ChatProfileUpdateRequest,
         ChatRoomsCreateRequest,
         ChatRoomsCreateResponse,
         ChatRoomsDeleteRequest,
@@ -1981,6 +2048,7 @@ declare namespace entities {
         ChatRoomsUpdateRequest,
         ChatRoomsUpdateResponse,
         ChatSetSecretModeForUserRequest,
+        ChatUnreadCountsResponse,
         ClipsAddNoteRequest,
         ClipsCreateRequest,
         ClipsCreateResponse,
@@ -2224,8 +2292,8 @@ declare namespace entities {
         NoqQuestionsReportRequest,
         NoqQuestionsReportResponse,
         NoqQuestionsSendRequest,
-        NoqQuestionsSendGuestRequest,
         NoqQuestionsSendResponse,
+        NoqQuestionsSendGuestRequest,
         NoqQuestionsSendGuestResponse,
         NoqQuestionsSentRequest,
         NoqQuestionsSentResponse,
@@ -2321,6 +2389,14 @@ declare namespace entities {
         PagesUpdateRequest,
         PingResponse,
         PinnedUsersResponse,
+        PlaylistsAddItemRequest,
+        PlaylistsCheckItemRequest,
+        PlaylistsCreateRequest,
+        PlaylistsDeleteRequest,
+        PlaylistsRemoveItemRequest,
+        PlaylistsReorderRequest,
+        PlaylistsShowRequest,
+        PlaylistsUpdateRequest,
         PromoReadRequest,
         RenoteMuteCreateRequest,
         RenoteMuteDeleteRequest,
@@ -2357,6 +2433,14 @@ declare namespace entities {
         SwUnregisterRequest,
         SwUpdateRegistrationRequest,
         SwUpdateRegistrationResponse,
+        TermsConsentRequest,
+        TermsCurrentResponse,
+        TermsDiffRequest,
+        TermsDiffResponse,
+        TermsHistoryResponse,
+        TermsShowRequest,
+        TermsShowResponse,
+        TermsStatusResponse,
         TestRequest,
         TestResponse,
         UsernameAvailableRequest,
@@ -3196,16 +3280,16 @@ type NoqQuestionsReportRequest = operations['noq___questions___report']['request
 type NoqQuestionsReportResponse = operations['noq___questions___report']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type NoqQuestionsSendRequest = operations['noq___questions___send']['requestBody']['content']['application/json'];
-
-// @public (undocumented)
 type NoqQuestionsSendGuestRequest = operations['noq___questions___send-guest']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-type NoqQuestionsSendResponse = operations['noq___questions___send']['responses']['200']['content']['application/json'];
+type NoqQuestionsSendGuestResponse = operations['noq___questions___send-guest']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type NoqQuestionsSendGuestResponse = operations['noq___questions___send-guest']['responses']['200']['content']['application/json'];
+type NoqQuestionsSendRequest = operations['noq___questions___send']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type NoqQuestionsSendResponse = operations['noq___questions___send']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type NoqQuestionsSentRequest = operations['noq___questions___sent']['requestBody']['content']['application/json'];
@@ -3482,7 +3566,7 @@ type Notification_2 = components['schemas']['Notification'];
 type NotificationsCreateRequest = operations['notifications___create']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
-export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "login", "createToken", "noqQuestion"];
+export const notificationTypes: readonly ["note", "follow", "mention", "reply", "renote", "quote", "reaction", "pollEnded", "scheduledNotePosted", "scheduledNotePostFailed", "receiveFollowRequest", "followRequestAccepted", "app", "roleAssigned", "chatRoomInvitationReceived", "achievementEarned", "exportCompleted", "test", "termsUpdated", "login", "createToken", "noqQuestion"];
 
 // @public (undocumented)
 export function nyaize(text: string): string;
@@ -3552,6 +3636,30 @@ type PingResponse = operations['ping']['responses']['200']['content']['applicati
 
 // @public (undocumented)
 type PinnedUsersResponse = operations['pinned-users']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsAddItemRequest = operations['playlists___add-item']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsCheckItemRequest = operations['playlists___check-item']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsCreateRequest = operations['playlists___create']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsDeleteRequest = operations['playlists___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsRemoveItemRequest = operations['playlists___remove-item']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsReorderRequest = operations['playlists___reorder']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsShowRequest = operations['playlists___show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type PlaylistsUpdateRequest = operations['playlists___update']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type PromoReadRequest = operations['promo___read']['requestBody']['content']['application/json'];
@@ -3898,6 +4006,30 @@ type SwUpdateRegistrationResponse = operations['sw___update-registration']['resp
 
 // @public (undocumented)
 type SystemWebhook = components['schemas']['SystemWebhook'];
+
+// @public (undocumented)
+type TermsConsentRequest = operations['terms___consent']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type TermsCurrentResponse = operations['terms___current']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type TermsDiffRequest = operations['terms___diff']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type TermsDiffResponse = operations['terms___diff']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type TermsHistoryResponse = operations['terms___history']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type TermsShowRequest = operations['terms___show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type TermsShowResponse = operations['terms___show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type TermsStatusResponse = operations['terms___status']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type TestRequest = operations['test']['requestBody']['content']['application/json'];

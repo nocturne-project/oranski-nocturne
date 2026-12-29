@@ -194,6 +194,9 @@ export class NotificationEntityService implements OnModuleInit {
 				header: notification.customHeader,
 				icon: notification.customIcon,
 			} : {}),
+			...(notification.type === 'termsUpdated' ? {
+				version: notification.version,
+			} : {}),
 			...(notification.type === 'noqQuestion' ? {
 				questionId: notification.questionId,
 			} : {}),

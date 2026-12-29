@@ -7,6 +7,7 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import type { MiReversiGame } from '@/models/_.js';
 import { bindThis } from '@/decorators.js';
 import { ReversiService } from '@/core/ReversiService.js';
+import { TermsService } from '@/core/TermsService.js';
 import { ReversiGameEntityService } from '@/core/entities/ReversiGameEntityService.js';
 import { isJsonObject } from '@/misc/json-value.js';
 import type { JsonObject, JsonValue } from '@/misc/json-value.js';
@@ -27,6 +28,7 @@ export class ReversiGameChannel extends Channel {
 
 		private reversiService: ReversiService,
 		private reversiGameEntityService: ReversiGameEntityService,
+		private termsService: TermsService,
 	) {
 		super(request);
 	}
@@ -68,28 +70,28 @@ export class ReversiGameChannel extends Channel {
 
 	@bindThis
 	private async updateSettings<K extends typeof reversiUpdateKeys[number]>(key: K, value: MiReversiGame[K]) {
-		if (this.user == null) return;
+		if (this.user == null || await this.termsService.pendingFor(this.user)) return;
 
 		this.reversiService.updateSettings(this.gameId!, this.user, key, value);
 	}
 
 	@bindThis
 	private async ready(ready: boolean) {
-		if (this.user == null) return;
+		if (this.user == null || await this.termsService.pendingFor(this.user)) return;
 
 		this.reversiService.gameReady(this.gameId!, this.user, ready);
 	}
 
 	@bindThis
 	private async cancelGame() {
-		if (this.user == null) return;
+		if (this.user == null || await this.termsService.pendingFor(this.user)) return;
 
 		this.reversiService.cancelGame(this.gameId!, this.user);
 	}
 
 	@bindThis
 	private async putStone(pos: number, id: string) {
-		if (this.user == null) return;
+		if (this.user == null || await this.termsService.pendingFor(this.user)) return;
 
 		this.reversiService.putStoneToGame(this.gameId!, this.user, pos, id);
 	}

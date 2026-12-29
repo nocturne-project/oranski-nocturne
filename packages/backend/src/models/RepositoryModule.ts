@@ -143,6 +143,9 @@ import {
 	MiChatProfile,
 	MiPlaylist,
 	MiPlaylistItem,
+	MiTermsVersion,
+	MiTermsConsent,
+	MiTermsExemptUser,
 } from './_.js';
 import type { Provider } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
@@ -621,6 +624,24 @@ const $playlistItemsRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $termsVersionsRepository: Provider = {
+	provide: DI.termsVersionsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiTermsVersion).extend(miRepository as MiRepository<MiTermsVersion>),
+	inject: [DI.db],
+};
+
+const $termsConsentsRepository: Provider = {
+	provide: DI.termsConsentsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiTermsConsent).extend(miRepository as MiRepository<MiTermsConsent>),
+	inject: [DI.db],
+};
+
+const $termsExemptUsersRepository: Provider = {
+	provide: DI.termsExemptUsersRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiTermsExemptUser).extend(miRepository as MiRepository<MiTermsExemptUser>),
+	inject: [DI.db],
+};
+
 const $chatProfilesRepository: Provider = {
 	provide: DI.chatProfilesRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChatProfile).extend(miRepository as MiRepository<MiChatProfile>),
@@ -1095,6 +1116,9 @@ const $paintChatSettingsRepository: Provider = {
 		$chatProfilesRepository,
 		$playlistsRepository,
 		$playlistItemsRepository,
+		$termsVersionsRepository,
+		$termsConsentsRepository,
+		$termsExemptUsersRepository,
 	],
 	exports: [
 		$usersRepository,
@@ -1232,6 +1256,9 @@ const $paintChatSettingsRepository: Provider = {
 		$chatProfilesRepository,
 		$playlistsRepository,
 		$playlistItemsRepository,
+		$termsVersionsRepository,
+		$termsConsentsRepository,
+		$termsExemptUsersRepository,
 	],
 })
 export class RepositoryModule {

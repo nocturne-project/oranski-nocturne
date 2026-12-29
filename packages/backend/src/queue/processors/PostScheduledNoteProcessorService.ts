@@ -7,6 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
 import type { NoteDraftsRepository } from '@/models/_.js';
 import type Logger from '@/logger.js';
+import { TermsService } from '@/core/TermsService.js';
 import { NotificationService } from '@/core/NotificationService.js';
 import { bindThis } from '@/decorators.js';
 import { NoteCreateService } from '@/core/NoteCreateService.js';
@@ -24,6 +25,7 @@ export class PostScheduledNoteProcessorService {
 
 		private noteCreateService: NoteCreateService,
 		private notificationService: NotificationService,
+		private termsService: TermsService,
 		private queueLoggerService: QueueLoggerService,
 	) {
 		this.logger = this.queueLoggerService.logger.createSubLogger('post-scheduled-note');
@@ -40,6 +42,9 @@ export class PostScheduledNoteProcessorService {
 		}
 
 		try {
+			// 再同意が済むまでは投稿しない(失敗の通知が本人に届く)
+			if (await this.termsService.pendingFor(draft.user) != null) throw new Error('terms consent required');
+
 			const note = await this.noteCreateService.fetchAndCreate(draft.user, {
 				createdAt: new Date(),
 				isScheduledPost: true,

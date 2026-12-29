@@ -35,6 +35,7 @@ import { onActivated, onMounted, onUnmounted, provide, watch, ref, computed } fr
 import type { SuperMenuDef } from '@/components/MkSuperMenu.vue';
 import type { PageMetadata } from '@/page.js';
 import { i18n } from '@/i18n.js';
+import { iAmAdmin } from '@/i.js';
 import MkSuperMenu from '@/components/MkSuperMenu.vue';
 import MkInfo from '@/components/MkInfo.vue';
 import { instance } from '@/instance.js';
@@ -234,7 +235,12 @@ const menuDef = computed<SuperMenuDef[]>(() => [{
 		text: i18n.ts._noq.settings,
 		to: '/admin/noq',
 		active: currentPage.value?.route.name === 'noq',
-	}],
+	}, ...(iAmAdmin ? [{
+		icon: 'ti ti-file-text',
+		text: i18n.ts._termsPage.terms,
+		to: '/admin/terms',
+		active: currentPage.value?.route.name === 'terms',
+	}] : [])],
 }, {
 	title: i18n.ts.info,
 	items: [{

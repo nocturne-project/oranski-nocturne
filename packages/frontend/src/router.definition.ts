@@ -299,6 +299,22 @@ export const ROUTE_DEF = [{
 	path: '/scratchpad',
 	component: page(() => import('@/pages/scratchpad.vue')),
 }, {
+	path: '/term',
+	component: page(() => import('@/pages/terms.vue')),
+}, {
+	path: '/guideline',
+	component: page(() => import('@/pages/guideline.vue')),
+}, {
+	path: '/term/diff',
+	component: page(() => import('@/pages/terms-diff.vue')),
+	query: {
+		from: 'from',
+		to: 'to',
+	},
+}, {
+	path: '/term/v/:version',
+	component: page(() => import('@/pages/terms-version.vue')),
+}, {
 	path: '/noq/decryption',
 	component: page(() => import('@/pages/noq-decryption.vue')),
 	loginRequired: true,
@@ -533,6 +549,10 @@ export const ROUTE_DEF = [{
 		path: '/noq',
 		name: 'noq',
 		component: page(() => import('@/pages/admin/noq.vue')),
+	}, {
+		path: '/terms',
+		name: 'terms',
+		component: page(() => import('@/pages/admin/terms.vue')),
 	}, {
 		path: '/',
 		component: page(() => import('@/pages/_empty_.vue')),

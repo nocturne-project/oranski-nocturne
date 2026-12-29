@@ -24,6 +24,7 @@
  * createToken - トークン作成
  * app - アプリ通知
  * test - テスト通知（サーバー側）
+ * termsUpdated - 利用規約とガイドラインが更新された
  */
 export const notificationTypes = [
 	'note',
@@ -47,6 +48,7 @@ export const notificationTypes = [
 	'app',
 	'test',
 	'noqQuestion',
+	'termsUpdated',
 ] as const;
 
 export const groupedNotificationTypes = [
