@@ -137,6 +137,13 @@ import type {
 	AdminSystemWebhookTestRequest,
 	AdminSystemWebhookUpdateRequest,
 	AdminSystemWebhookUpdateResponse,
+	AdminTermsExemptAddRequest,
+	AdminTermsExemptRemoveRequest,
+	AdminTermsPreviewRequest,
+	AdminTermsPreviewResponse,
+	AdminTermsSaveDraftRequest,
+	AdminTermsSaveDraftResponse,
+	AdminTermsShowResponse,
 	AdminUnsetMfaRequest,
 	AdminUnsetUserAvatarRequest,
 	AdminUnsetUserBannerRequest,
@@ -233,9 +240,13 @@ import type {
 	ChartsUserReactionsResponse,
 	ChartsUsersRequest,
 	ChartsUsersResponse,
+	ChatFriendsRequest,
+	ChatFriendsResponse,
 	ChatGetSecretModeForUserRequest,
 	ChatHistoryRequest,
 	ChatHistoryResponse,
+	ChatMessagesActRequest,
+	ChatMessagesActResponse,
 	ChatMessagesCreateToRoomRequest,
 	ChatMessagesCreateToRoomResponse,
 	ChatMessagesCreateToUserRequest,
@@ -249,11 +260,16 @@ import type {
 	ChatMessagesRoomTimelineResponse,
 	ChatMessagesSearchRequest,
 	ChatMessagesSearchResponse,
+	ChatMessagesSendSpecialRequest,
+	ChatMessagesSendSpecialResponse,
 	ChatMessagesShowRequest,
 	ChatMessagesShowResponse,
 	ChatMessagesUnreactRequest,
 	ChatMessagesUserTimelineRequest,
 	ChatMessagesUserTimelineResponse,
+	ChatProfileShowRequest,
+	ChatProfileShowResponse,
+	ChatProfileUpdateRequest,
 	ChatRoomsCreateRequest,
 	ChatRoomsCreateResponse,
 	ChatRoomsDeleteRequest,
@@ -281,6 +297,7 @@ import type {
 	ChatRoomsUpdateRequest,
 	ChatRoomsUpdateResponse,
 	ChatSetSecretModeForUserRequest,
+	ChatUnreadCountsResponse,
 	ClipsAddNoteRequest,
 	ClipsCreateRequest,
 	ClipsCreateResponse,
@@ -623,6 +640,14 @@ import type {
 	PagesUpdateRequest,
 	PingResponse,
 	PinnedUsersResponse,
+	PlaylistsAddItemRequest,
+	PlaylistsCheckItemRequest,
+	PlaylistsCreateRequest,
+	PlaylistsDeleteRequest,
+	PlaylistsRemoveItemRequest,
+	PlaylistsReorderRequest,
+	PlaylistsShowRequest,
+	PlaylistsUpdateRequest,
 	PromoReadRequest,
 	RenoteMuteCreateRequest,
 	RenoteMuteDeleteRequest,
@@ -659,6 +684,14 @@ import type {
 	SwUnregisterRequest,
 	SwUpdateRegistrationRequest,
 	SwUpdateRegistrationResponse,
+	TermsConsentRequest,
+	TermsCurrentResponse,
+	TermsDiffRequest,
+	TermsDiffResponse,
+	TermsHistoryResponse,
+	TermsShowRequest,
+	TermsShowResponse,
+	TermsStatusResponse,
 	TestRequest,
 	TestResponse,
 	UsernameAvailableRequest,
@@ -823,6 +856,12 @@ export type Endpoints = {
 	'admin/system-webhook/show': { req: AdminSystemWebhookShowRequest; res: AdminSystemWebhookShowResponse };
 	'admin/system-webhook/test': { req: AdminSystemWebhookTestRequest; res: EmptyResponse };
 	'admin/system-webhook/update': { req: AdminSystemWebhookUpdateRequest; res: AdminSystemWebhookUpdateResponse };
+	'admin/terms/exempt/add': { req: AdminTermsExemptAddRequest; res: EmptyResponse };
+	'admin/terms/exempt/remove': { req: AdminTermsExemptRemoveRequest; res: EmptyResponse };
+	'admin/terms/preview': { req: AdminTermsPreviewRequest; res: AdminTermsPreviewResponse };
+	'admin/terms/publish': { req: EmptyRequest; res: EmptyResponse };
+	'admin/terms/save-draft': { req: AdminTermsSaveDraftRequest; res: AdminTermsSaveDraftResponse };
+	'admin/terms/show': { req: EmptyRequest; res: AdminTermsShowResponse };
 	'admin/unset-mfa': { req: AdminUnsetMfaRequest; res: EmptyResponse };
 	'admin/unset-user-avatar': { req: AdminUnsetUserAvatarRequest; res: EmptyResponse };
 	'admin/unset-user-banner': { req: AdminUnsetUserBannerRequest; res: EmptyResponse };
@@ -882,8 +921,10 @@ export type Endpoints = {
 	'charts/user/pv': { req: ChartsUserPvRequest; res: ChartsUserPvResponse };
 	'charts/user/reactions': { req: ChartsUserReactionsRequest; res: ChartsUserReactionsResponse };
 	'charts/users': { req: ChartsUsersRequest; res: ChartsUsersResponse };
+	'chat/friends': { req: ChatFriendsRequest; res: ChatFriendsResponse };
 	'chat/get-secret-mode-for-user': { req: ChatGetSecretModeForUserRequest; res: EmptyResponse };
 	'chat/history': { req: ChatHistoryRequest; res: ChatHistoryResponse };
+	'chat/messages/act': { req: ChatMessagesActRequest; res: ChatMessagesActResponse };
 	'chat/messages/create-to-room': { req: ChatMessagesCreateToRoomRequest; res: ChatMessagesCreateToRoomResponse };
 	'chat/messages/create-to-user': { req: ChatMessagesCreateToUserRequest; res: ChatMessagesCreateToUserResponse };
 	'chat/messages/delete': { req: ChatMessagesDeleteRequest; res: EmptyResponse };
@@ -892,9 +933,12 @@ export type Endpoints = {
 	'chat/messages/read-users': { req: ChatMessagesReadUsersRequest; res: ChatMessagesReadUsersResponse };
 	'chat/messages/room-timeline': { req: ChatMessagesRoomTimelineRequest; res: ChatMessagesRoomTimelineResponse };
 	'chat/messages/search': { req: ChatMessagesSearchRequest; res: ChatMessagesSearchResponse };
+	'chat/messages/send-special': { req: ChatMessagesSendSpecialRequest; res: ChatMessagesSendSpecialResponse };
 	'chat/messages/show': { req: ChatMessagesShowRequest; res: ChatMessagesShowResponse };
 	'chat/messages/unreact': { req: ChatMessagesUnreactRequest; res: EmptyResponse };
 	'chat/messages/user-timeline': { req: ChatMessagesUserTimelineRequest; res: ChatMessagesUserTimelineResponse };
+	'chat/profile/show': { req: ChatProfileShowRequest; res: ChatProfileShowResponse };
+	'chat/profile/update': { req: ChatProfileUpdateRequest; res: EmptyResponse };
 	'chat/read-all': { req: EmptyRequest; res: EmptyResponse };
 	'chat/rooms/create': { req: ChatRoomsCreateRequest; res: ChatRoomsCreateResponse };
 	'chat/rooms/delete': { req: ChatRoomsDeleteRequest; res: EmptyResponse };
@@ -913,6 +957,7 @@ export type Endpoints = {
 	'chat/rooms/show': { req: ChatRoomsShowRequest; res: ChatRoomsShowResponse };
 	'chat/rooms/update': { req: ChatRoomsUpdateRequest; res: ChatRoomsUpdateResponse };
 	'chat/set-secret-mode-for-user': { req: ChatSetSecretModeForUserRequest; res: EmptyResponse };
+	'chat/unread-counts': { req: EmptyRequest; res: ChatUnreadCountsResponse };
 	'clips/add-note': { req: ClipsAddNoteRequest; res: EmptyResponse };
 	'clips/create': { req: ClipsCreateRequest; res: ClipsCreateResponse };
 	'clips/delete': { req: ClipsDeleteRequest; res: EmptyResponse };
@@ -1137,6 +1182,15 @@ export type Endpoints = {
 	'pages/update': { req: PagesUpdateRequest; res: EmptyResponse };
 	'ping': { req: EmptyRequest; res: PingResponse };
 	'pinned-users': { req: EmptyRequest; res: PinnedUsersResponse };
+	'playlists/add-item': { req: PlaylistsAddItemRequest; res: EmptyResponse };
+	'playlists/check-item': { req: PlaylistsCheckItemRequest; res: EmptyResponse };
+	'playlists/create': { req: PlaylistsCreateRequest; res: EmptyResponse };
+	'playlists/delete': { req: PlaylistsDeleteRequest; res: EmptyResponse };
+	'playlists/list': { req: EmptyRequest; res: EmptyResponse };
+	'playlists/remove-item': { req: PlaylistsRemoveItemRequest; res: EmptyResponse };
+	'playlists/reorder': { req: PlaylistsReorderRequest; res: EmptyResponse };
+	'playlists/show': { req: PlaylistsShowRequest; res: EmptyResponse };
+	'playlists/update': { req: PlaylistsUpdateRequest; res: EmptyResponse };
 	'promo/read': { req: PromoReadRequest; res: EmptyResponse };
 	'renote-mute/create': { req: RenoteMuteCreateRequest; res: EmptyResponse };
 	'renote-mute/delete': { req: RenoteMuteDeleteRequest; res: EmptyResponse };
@@ -1162,6 +1216,12 @@ export type Endpoints = {
 	'sw/show-registration': { req: SwShowRegistrationRequest; res: SwShowRegistrationResponse };
 	'sw/unregister': { req: SwUnregisterRequest; res: EmptyResponse };
 	'sw/update-registration': { req: SwUpdateRegistrationRequest; res: SwUpdateRegistrationResponse };
+	'terms/consent': { req: TermsConsentRequest; res: EmptyResponse };
+	'terms/current': { req: EmptyRequest; res: TermsCurrentResponse };
+	'terms/diff': { req: TermsDiffRequest; res: TermsDiffResponse };
+	'terms/history': { req: EmptyRequest; res: TermsHistoryResponse };
+	'terms/show': { req: TermsShowRequest; res: TermsShowResponse };
+	'terms/status': { req: EmptyRequest; res: TermsStatusResponse };
 	'test': { req: TestRequest; res: TestResponse };
 	'username/available': { req: UsernameAvailableRequest; res: UsernameAvailableResponse };
 	'users': { req: UsersRequest; res: UsersResponse };

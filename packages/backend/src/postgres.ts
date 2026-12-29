@@ -89,6 +89,7 @@ import { MiReversiGame } from '@/models/ReversiGame.js';
 import { MiChatApproval } from '@/models/ChatApproval.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
 import { MiChatProfile } from '@/models/ChatProfile.js';
+import { MiTermsConsent, MiTermsExemptUser, MiTermsVersion } from '@/models/Terms.js';
 import { MiPlaylist } from '@/models/Playlist.js';
 import { MiPlaylistItem } from '@/models/PlaylistItem.js';
 import { MiSystemAccount } from '@/models/SystemAccount.js';
@@ -379,6 +380,9 @@ export const entities = [
 	MiChatProfile,
 	MiPlaylist,
 	MiPlaylistItem,
+	MiTermsVersion,
+	MiTermsConsent,
+	MiTermsExemptUser,
 	...charts,
 ];
 

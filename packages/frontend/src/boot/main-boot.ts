@@ -13,6 +13,7 @@ import type { Keymap } from '@/utility/hotkey.js';
 import { i18n } from '@/i18n.js';
 import { alert, confirm, popup, post } from '@/os.js';
 import { useStream } from '@/stream.js';
+import { checkTermsConsent } from '@/utility/terms-consent.js';
 import * as sound from '@/utility/sound.js';
 import { $i } from '@/i.js';
 import { instance } from '@/instance.js';
@@ -106,6 +107,8 @@ export async function mainBoot() {
 				});
 			}
 		});
+
+		checkTermsConsent();
 
 		for (const announcement of ($i.unreadAnnouncements ?? []).filter(x => x.display === 'dialog')) {
 			const { dispose } = popup(defineAsyncComponent(() => import('@/components/MkAnnouncementDialog.vue')), {
@@ -331,6 +334,10 @@ export async function mainBoot() {
 			const main = markRaw(stream.useChannel('main', null, 'System'));
 
 			// 自分の情報が更新されたとき
+			main.on('notification', notification => {
+				if (notification.type === 'termsUpdated') checkTermsConsent();
+			});
+
 			main.on('meUpdated', i => {
 				updateCurrentAccount(i);
 			});

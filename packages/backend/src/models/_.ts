@@ -31,6 +31,7 @@ import { MiChatRoomInvitation } from '@/models/ChatRoomInvitation.js';
 import { MiChatRoomMembership } from '@/models/ChatRoomMembership.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
 import { MiChatProfile } from '@/models/ChatProfile.js';
+import { MiTermsConsent, MiTermsExemptUser, MiTermsVersion } from '@/models/Terms.js';
 import { MiPlaylist } from '@/models/Playlist.js';
 import { MiPlaylistItem } from '@/models/PlaylistItem.js';
 import { MiClip } from '@/models/Clip.js';
@@ -291,6 +292,9 @@ export {
 	MiChatProfile,
 	MiPlaylist,
 	MiPlaylistItem,
+	MiTermsVersion,
+	MiTermsConsent,
+	MiTermsExemptUser,
 };
 
 export type AbuseUserReportsRepository = Repository<MiAbuseUserReport> & MiRepository<MiAbuseUserReport>;
@@ -430,3 +434,6 @@ export type PaintChatReportsRepository = Repository<PaintChatReport> & MiReposit
 export type PaintChatBlocksRepository = Repository<PaintChatBlock> & MiRepository<PaintChatBlock>;
 export type PaintChatPublishesRepository = Repository<PaintChatPublish> & MiRepository<PaintChatPublish>;
 export type PaintChatSettingsRepository = Repository<PaintChatSetting> & MiRepository<PaintChatSetting>;
+export type TermsVersionsRepository = Repository<MiTermsVersion> & MiRepository<MiTermsVersion>;
+export type TermsConsentsRepository = Repository<MiTermsConsent> & MiRepository<MiTermsConsent>;
+export type TermsExemptUsersRepository = Repository<MiTermsExemptUser> & MiRepository<MiTermsExemptUser>;

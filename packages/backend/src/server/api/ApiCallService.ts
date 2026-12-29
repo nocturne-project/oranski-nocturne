@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { TermsService } from '@/core/TermsService.js';
+import { isBlockedWithoutConsent } from '@/misc/terms-gate.js';
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as stream from 'node:stream/promises';
@@ -99,6 +101,7 @@ export class ApiCallService implements OnApplicationShutdown {
 		private rateLimiterService: RateLimiterService,
 		private roleService: RoleService,
 		private apiLoggerService: ApiLoggerService,
+		private termsService: TermsService,
 		private telemetryService: TelemetryService,
 	) {
 		this.logger = this.apiLoggerService.logger;
@@ -479,6 +482,16 @@ export class ApiCallService implements OnApplicationShutdown {
 				code: 'PERMISSION_DENIED',
 				kind: 'permission',
 				id: '1370e5b7-d4eb-4566-bb1d-7748ee6a1838',
+			});
+		}
+
+		// 利用規約の再同意が要る利用者は、書き込みを止める(第三者アプリのトークンも同じ)
+		if (user != null && isBlockedWithoutConsent(ep.name, ep.meta) && await this.termsService.pendingFor(user) != null) {
+			throw new ApiError({
+				message: 'You need to agree to the updated terms of service.',
+				code: 'TERMS_CONSENT_REQUIRED',
+				kind: 'permission',
+				id: 'e7a0c2d4-1b63-4f0e-9a51-6c2d7f8b1a10',
 			});
 		}
 

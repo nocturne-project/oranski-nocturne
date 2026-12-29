@@ -143,6 +143,11 @@ export type MiNotification = {
 	id: string;
 	createdAt: string;
 } | {
+	type: 'termsUpdated';
+	id: string;
+	createdAt: string;
+	version: number;
+} | {
 	type: 'noqQuestion';
 	id: string;
 	createdAt: string;
