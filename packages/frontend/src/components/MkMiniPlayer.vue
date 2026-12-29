@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 >
 	<div v-if="!miniPlayer.compact" :class="$style.header">
 		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
-		<button class="_button" :class="[$style.button, $style.sizeButton]" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><span :class="$style.sizeMark">{{ sizeName }}</span></button>
+		<button class="_button" :class="[$style.button, $style.sizeButton]" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><i class="ti ti-resize" aria-hidden="true"></i></button>
 		<div :class="$style.source">
 			<MkA v-if="track?.playlist" :class="$style.playlist" :to="`/playlists/${track.playlist.id}`" data-mini-playlist>
 				<span :class="$style.playlistName"><i class="ti ti-playlist"></i><span :class="$style.ellipsis">{{ track.playlist.name }}</span></span>
@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</div>
 
 	<!-- video 要素は音声にも使う。小さい表示でも DOM に残し、見えなくするだけにする -->
-	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: coverArt }]" @click="togglePlay">
+	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: coverArt }]" @click="onStageClick">
 		<video
 			ref="videoEl"
 			:class="$style.video"
@@ -46,6 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@error="onError"
 		></video>
 		<i v-if="coverArt" class="ti ti-music" :class="$style.audioIcon"></i>
+		<button v-if="isVideo && !miniPlayer.compact && track != null && !needsReveal(track)" class="_button" :class="$style.fullscreen" :title="i18n.ts._miniPlayer.fullscreen" :aria-label="i18n.ts._miniPlayer.fullscreen" data-mini-fullscreen @click.stop="enterFullscreen"><i class="ti ti-maximize" aria-hidden="true"></i></button>
 		<button v-if="track != null && needsReveal(track)" class="_button" :class="$style.cover" data-mini-cover @click.stop="reveal">
 			<span><i class="ti ti-eye-exclamation"></i> {{ track.file.isSensitive ? i18n.ts.sensitive : i18n.ts.video }}</span>
 			<span>{{ i18n.ts.clickToShow }}</span>
@@ -118,7 +119,7 @@ miniPlayer.compact = saved?.compact ?? false;
 
 // 大きい表示の大きさ(端末に保存)
 const SIZES = ['small', 'medium', 'large'] as const;
-const size = ref<typeof SIZES[number]>(SIZES.find(x => x === saved?.size) ?? 'medium');
+const size = ref<typeof SIZES[number]>(SIZES.find(x => x === saved?.size) ?? 'large');
 const sizeName = computed(() => ({ small: i18n.ts.small, medium: i18n.ts.medium, large: i18n.ts.large })[size.value]);
 const sizeText = computed(() => i18n.tsx._miniPlayer.size({ size: sizeName.value }));
 
@@ -224,6 +225,24 @@ function onClickCapture(ev: MouseEvent): void {
 	}
 }
 
+// 全画面の間だけブラウザの操作部を出す(iPhone は webkitEnterFullscreen が自前の操作部を持つ)
+function enterFullscreen(): void {
+	const video = videoEl.value as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+	if (video == null) return;
+	if (typeof video.requestFullscreen === 'function') video.requestFullscreen().catch(() => {});
+	else video.webkitEnterFullscreen?.();
+}
+
+function onFullscreenChange(): void {
+	if (videoEl.value) videoEl.value.controls = window.document.fullscreenElement === videoEl.value;
+}
+
+// 全画面の間の操作はブラウザに任せる(二重に切り替わらないようにする)
+function onStageClick(): void {
+	if (window.document.fullscreenElement === videoEl.value && videoEl.value != null) return;
+	togglePlay();
+}
+
 async function reveal(): Promise<void> {
 	const target = track.value;
 	if (target == null || !(await canRevealFile(target.file))) return;
@@ -264,6 +283,7 @@ watch(() => track.value != null, (showing) => {
 
 onMounted(() => {
 	registerMiniPlayerElement(videoEl.value);
+	window.document.addEventListener('fullscreenchange', onFullscreenChange);
 	window.document.body.appendChild(probe);
 	window.addEventListener('resize', place);
 	window.visualViewport?.addEventListener('resize', place);
@@ -274,6 +294,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	registerMiniPlayerElement(null);
+	window.document.removeEventListener('fullscreenchange', onFullscreenChange);
 	probe.remove();
 	stopDrag();
 	if (timer != null) window.clearInterval(timer);
@@ -366,15 +387,18 @@ onBeforeUnmount(() => {
 	}
 }
 
-.sizeMark {
+.fullscreen {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
 	display: grid;
 	place-items: center;
-	width: 26px;
-	height: 26px;
-	border: solid 2px currentcolor;
-	border-radius: 6px;
-	font-size: 12px;
-	font-weight: bold;
+	width: 44px;
+	height: 44px;
+	border-radius: 8px;
+	font-size: 20px;
+	color: #fff;
+	background: rgb(0 0 0 / 0.45);
 }
 
 // 見出しを中央に保つための、右側の空き

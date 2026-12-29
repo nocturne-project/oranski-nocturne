@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-else class="ti ti-player-play"></i>
 		</button>
 
-		<div :class="[$style.controlsChild, $style.controlsTime]" data-controls-time>{{ hms(elapsedTimeMs) }} / {{ hms(durationMs) }}</div>
+		<div :class="[$style.controlsChild, $style.controlsTime]">{{ hms(elapsedTimeMs) }} / {{ hms(durationMs) }}</div>
 	</div>
 	<div :class="[$style.controlsChild, $style.controlsCenter]">
 	</div>
@@ -27,11 +27,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-if="volume === 0" class="ti ti-volume-3"></i>
 			<i v-else class="ti ti-volume"></i>
 		</button>
-		<MkMediaRange v-model="volume" data-controls-volume/>
+		<MkMediaRange v-model="volume"/>
 		<button class="_button" :class="$style.controlButton" @click="showMenu">
 			<i class="ti ti-settings"></i>
 		</button>
-		<slot name="right"></slot>
 	</div>
 </div>
 </template>
@@ -49,11 +48,8 @@ import MkMediaRange from '@/components/MkMediaRange.vue';
 const props = withDefaults(defineProps<{
 	/** 音量をメディア要素に適用しない（ビジュアライザー用） */
 	externalVolumeControl?: boolean;
-	/** 音声の有無を調べない（動画を複製して再生するため、ノート内の再生では使わない） */
-	skipAudioCheck?: boolean;
 }>(), {
 	externalVolumeControl: false,
-	skipAudioCheck: false,
 });
 
 const volume = defineModel<number>('volume', { required: true });
@@ -338,7 +334,7 @@ function init() {
 	}
 
 	// 音声トラックを持たない動画はGIFのように扱う
-	if (isVideo.value && !props.skipAudioCheck) {
+	if (isVideo.value) {
 		hasAudio(el).then(had => {
 			// 判定を待っている間に teardown / 再 init されている可能性があるので、世代が変わっていたら何もしない
 			if (signal.aborted) return;
