@@ -124,7 +124,7 @@
 		"reflect-metadata": "0.2.2",
 		"rename": "1.0.4",
 		"rss-parser": "3.13.0",
-		"sanitize-html": "2.18.1",
+		"sanitize-html": "2.18.2",
 		"secure-json-parse": "4.1.1",
 		"semver": "7.8.5",
 		"sharp": "0.35.5",
@@ -138,7 +138,7 @@
 		"ulid": "3.0.2",
 		"vary": "1.1.2",
 		"web-push": "3.6.7",
-		"ws": "8.22.1",
+		"ws": "8.23.4",
 		"xev": "3.0.2"
 	},
 	"devDependencies": {
@@ -179,7 +179,7 @@
 		"rolldown": "1.2.16",
 		"simple-oauth2": "5.1.0",
 		"tsc-alias": "1.9.10",
-		"vite": "8.3.5",
+		"vite": "8.3.8",
 		"vitest": "5.0.5",
 		"vitest-mock-extended": "5.1.1"
 	}
