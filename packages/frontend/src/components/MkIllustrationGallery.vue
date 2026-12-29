@@ -31,6 +31,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<i class="ti ti-eye-exclamation"></i>
 				<span>{{ i18n.ts.sensitive }}</span>
 			</div>
+			<!-- 投稿者のプロフィールへ(公開範囲を絞っている人もここからフォローできる)。タイルを開く操作・長押しメニューとは分ける -->
+			<MkA
+				:to="userPage(item.note.user)"
+				class="author"
+				:title="`@${item.note.user.username}`"
+				@click.stop="emit('beforeNavigate')"
+				@contextmenu.stop
+				@touchstart.stop
+				@touchend.stop
+			>
+				<MkAvatar class="author-avatar" :user="item.note.user"/>
+			</MkA>
 		</div>
 	</div>
 	<div v-show="fetching" class="loading">
@@ -56,6 +68,7 @@ import { prefer } from '@/preferences.js';
 import * as os from '@/os.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { $i } from '@/i.js';
+import { userPage } from '@@/js/user.js';
 
 const props = defineProps<{
 	paginator: any; // IPaginatorインターフェース
@@ -349,6 +362,27 @@ onMounted(() => {
 				span {
 					font-size: 14px;
 					font-weight: bold;
+				}
+			}
+
+			.author {
+				position: absolute;
+				left: 0;
+				bottom: 0;
+				// 押せる範囲は 44px 以上
+				width: 48px;
+				height: 48px;
+				display: grid;
+				place-items: center;
+				-webkit-user-select: none;
+				user-select: none;
+				-webkit-touch-callout: none;
+
+				.author-avatar {
+					width: 32px;
+					height: 32px;
+					box-shadow: 0 0 0 2px var(--MI_THEME-panel);
+					border-radius: 100%;
 				}
 			}
 

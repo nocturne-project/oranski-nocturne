@@ -6,6 +6,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <div :class="$style.chatContainer">
 <PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :back="goBack" :class="$style.scrollArea">
+	<template #headerBottom>
+		<XTop v-if="tab === 'chat' && room != null" :room="room" :pinned="pinned" @unpin="setPinned(null)"/>
+	</template>
+
 	<div v-if="tab === 'chat'" class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div class="_gaps">
 			<div v-if="initializing">
@@ -44,7 +48,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				>
 					<template v-for="row in rows" :key="row.key">
 						<div v-if="row.date" :class="$style.dateDivider">{{ row.date }}</div>
-						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']"/>
+						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']" :pinnedId="pinned?.id ?? null" @pin="setPinned"/>
 					</template>
 				</TransitionGroup>
 			</div>
@@ -108,6 +112,7 @@ import * as Misskey from 'misskey-js';
 import { getScrollContainer } from '@@/js/scroll.js';
 import XMessage from './XMessage.vue';
 import XForm from './room.form.vue';
+import XTop from './room.top.vue';
 import XSearch from './room.search.vue';
 import XMembers from './room.members.vue';
 import XInfo from './room.info.vue';
@@ -191,6 +196,21 @@ const rows = computed(() => {
 	return result;
 });
 const memberCount = ref<number | null>(null);
+const pinned = ref<Misskey.entities.ChatMessageLite | null>(null);
+
+async function fetchPinned(roomId: string) {
+	const res = await misskeyApi('chat/rooms/pinned-message', { roomId });
+	if (props.roomId === roomId) pinned.value = res.message;
+}
+
+function setPinned(messageId: string | null) {
+	if (room.value == null) return;
+	os.apiWithDialog('chat/rooms/pin', { roomId: room.value.id, messageId });
+}
+
+function onPinned(ctx: { message: Misskey.entities.ChatMessageLite | null }) {
+	pinned.value = ctx.message;
+}
 
 const SCROLL_HEAD_THRESHOLD = 200;
 
@@ -359,6 +379,7 @@ function cleanup() {
 			connection.value.off('read', onRead);
 			connection.value.off('typing', onTyping);
 			connection.value.off('typingStop', onTypingStop);
+			(connection.value as any).off('pinned', onPinned);
 			console.log('🔍 [DEBUG] Explicitly removed all event listeners');
 		} catch (e) {
 			console.warn('🔍 [DEBUG] Error removing event listeners:', e);
@@ -387,6 +408,7 @@ function cleanup() {
 
 	// 状態をリセット
 	messages.value = [];
+	pinned.value = null;
 	user.value = null;
 	room.value = null;
 	typingUsers.value = [];
@@ -534,6 +556,7 @@ async function initialize() {
 
 		room.value = r;
 		memberCount.value = null;
+		fetchPinned(r.id);
 		misskeyApi('chat/rooms/members', { roomId: r.id, limit: 100 }).then(members => {
 			// owner は members に含まれない
 			memberCount.value = members.length + 1;
@@ -568,6 +591,7 @@ async function initialize() {
 	channel.on('read', onRead);
 	channel.on('typing', onTyping);
 	channel.on('typingStop', onTypingStop);
+	(channel as any).on('pinned', onPinned);
 
 		console.log('🔍 [DEBUG] Set up chatRoom connection with listeners');
 	}
@@ -706,6 +730,8 @@ function onUpdate(ctx: { messageId: string; meta: Record<string, any> | null }) 
 }
 
 function onDeleted(id: string) {
+	if (pinned.value?.id === id) pinned.value = null;
+
 	// 重複チェック
 	if (processedDeleteIds.has(id)) {
 		console.warn('🔍 [DEBUG] Duplicate delete event received, ignoring:', id);
@@ -739,8 +765,9 @@ function onReact(ctx: Parameters<Misskey.Channels['chatUser']['events']['react']
 		return;
 	}
 
-	// リアクションIDを記録
+	// リアクションIDを記録(外したあとの付け直しを重複扱いしないよう、反対側の記録は消す)
 	processedReactionIds.add(reactionId);
+	processedReactionIds.delete(`${ctx.messageId}-${ctx.reaction}-${ctx.user?.id || 'self'}-unreact`);
 
 	// 古いリアクションIDを削除（メモリリーク防止）
 	if (processedReactionIds.size > 1000) {
@@ -776,8 +803,9 @@ function onUnreact(ctx: Parameters<Misskey.Channels['chatUser']['events']['unrea
 		return;
 	}
 
-	// リアクションIDを記録
+	// リアクションIDを記録(付け直したあとの取り外しを重複扱いしないよう、反対側の記録は消す)
 	processedReactionIds.add(unreactionId);
+	processedReactionIds.delete(`${ctx.messageId}-${ctx.reaction}-${ctx.user?.id || 'self'}-react`);
 
 	// 古いリアクションIDを削除（メモリリーク防止）
 	if (processedReactionIds.size > 1000) {
@@ -789,10 +817,10 @@ function onUnreact(ctx: Parameters<Misskey.Channels['chatUser']['events']['unrea
 
 	const message = messages.value.find(m => m.id === ctx.messageId);
 	if (message) {
-		const index = message.reactions.findIndex(r => r.reaction === ctx.reaction && r.user.id === ctx.user!.id);
-		if (index !== -1) {
-			message.reactions.splice(index, 1);
-		}
+		// 1対1の配信は user を省略する。リアクションできるのは送り主でない側だけなので、そちらとみなす
+		const reactorId = ctx.user?.id ?? (message.fromUserId === $i.id ? user.value!.id : $i.id);
+		// サーバーは同じ人の同じリアクションをまとめて外す
+		message.reactions = message.reactions.filter(r => !(r.reaction === ctx.reaction && r.user.id === reactorId));
 	}
 }
 
@@ -997,6 +1025,9 @@ function notifyNewMessage() {
 }
 
 function onVisibilitychange() {
+	// 裏にいる間の付け外しは配信を取りこぼすので、戻ったら読み直す
+	if (!window.document.hidden && room.value != null) fetchPinned(room.value.id);
+
 	if (window.document.hidden) return;
 	// ページが表示状態になった時に未読メッセージを既読にする
 	markUnreadMessagesAsRead();

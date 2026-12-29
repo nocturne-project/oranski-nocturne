@@ -6148,6 +6148,10 @@ export interface Locale extends ILocale {
          * 内緒のメッセージを入力... (24時間後に自動削除)
          */
         "secretMessage": string;
+        /**
+         * オンライン
+         */
+        "onlineMembers": string;
         "_chatAllowedUsers": {
             /**
              * 誰でも

@@ -524,6 +524,23 @@ export class ChatService {
 	}
 
 	@bindThis
+	public async getPinnedMessage(room: MiChatRoom): Promise<MiChatMessage | null> {
+		if (room.pinnedMessageId == null) return null;
+		const message = await this.chatMessagesRepository.findOneBy({ id: room.pinnedMessageId, toRoomId: room.id });
+		// 内緒の会話のメッセージは期限が過ぎたら出さない
+		if (message == null || (message.expiresAt != null && message.expiresAt.getTime() < Date.now())) return null;
+		return message;
+	}
+
+	@bindThis
+	public async setPinnedMessage(room: MiChatRoom, message: MiChatMessage | null) {
+		await this.chatRoomsRepository.update(room.id, { pinnedMessageId: message?.id ?? null });
+		this.globalEventService.publishChatRoomStream(room.id, 'pinned', {
+			message: message ? await this.chatEntityService.packMessageLiteForRoom(message) : null,
+		});
+	}
+
+	@bindThis
 	public async userTimeline(meId: MiUser['id'], otherId: MiUser['id'], limit: number, sinceId?: MiChatMessage['id'] | null, untilId?: MiChatMessage['id'] | null) {
 		const query = this.queryService.makePaginationQuery(this.chatMessagesRepository.createQueryBuilder('message'), sinceId, untilId)
 			.andWhere(new Brackets(qb => {

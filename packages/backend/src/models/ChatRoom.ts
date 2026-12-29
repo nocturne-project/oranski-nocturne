@@ -44,6 +44,12 @@ export class MiChatRoom {
 	})
 	public isSecretMessageMode: boolean;
 
+	// グループ全員へのお知らせとしてピン留めしたメッセージ(1件だけ)。削除されたら読む側で無いものとして扱う
+	@Column({
+		...id(), nullable: true,
+	})
+	public pinnedMessageId: string | null;
+
 	// Redis→DB退避用のキャンバスデータ（アイドル1時間超で退避）
 	@Column('jsonb', {
 		nullable: true,
