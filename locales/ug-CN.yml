@@ -27,3 +27,5 @@ _chat:
   showPinnedOnly: "پەقەت چوقۇلانغاننى كۆرسەت"
   showAllMessages: "ھەممە ئۇچۇرنى كۆرسەت"
   noPinnedMessages: "چوقۇلانغان ئۇچۇر يوق"
+  userPinnedMessage: "{name} بىر ئۇچۇرنى چوقۇلىدى"
+  userUnpinnedMessage: "{name} بىر ئۇچۇرنىڭ چوقۇسىنى ئالدى"

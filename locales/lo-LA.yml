@@ -408,6 +408,8 @@ _chat:
   showPinnedOnly: "ສະແດງສະເພາະທີ່ປັກໝຸດ"
   showAllMessages: "ສະແດງຂໍ້ຄວາມທັງໝົດ"
   noPinnedMessages: "ບໍ່ມີຂໍ້ຄວາມທີ່ປັກໝຸດ"
+  userPinnedMessage: "{name} ໄດ້ປັກໝຸດຂໍ້ຄວາມ"
+  userUnpinnedMessage: "{name} ໄດ້ຖອນໝຸດຂໍ້ຄວາມ"
 _delivery:
   stop: "ໂຈະ"
   _type:

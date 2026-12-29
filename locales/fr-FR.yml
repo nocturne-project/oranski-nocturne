@@ -1309,6 +1309,8 @@ _chat:
   showPinnedOnly: "Afficher uniquement les épinglés"
   showAllMessages: "Afficher tous les messages"
   noPinnedMessages: "Aucun message épinglé"
+  userPinnedMessage: "{name} a épinglé un message"
+  userUnpinnedMessage: "{name} a désépinglé un message"
 _abuseUserReport:
   forward: "Transférer"
   forwardDescription: "Transférer le signalement vers une instance distante en tant qu'anonyme."

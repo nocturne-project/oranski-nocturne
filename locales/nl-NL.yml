@@ -986,6 +986,8 @@ _chat:
   showPinnedOnly: "Alleen vastgemaakte tonen"
   showAllMessages: "Alle berichten tonen"
   noPinnedMessages: "Geen vastgemaakte berichten"
+  userPinnedMessage: "{name} heeft een bericht vastgemaakt"
+  userUnpinnedMessage: "{name} heeft een bericht losgemaakt"
 _delivery:
   stop: "Opgeschort"
   _type:

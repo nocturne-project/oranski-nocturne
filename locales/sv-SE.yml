@@ -574,6 +574,8 @@ _chat:
   showPinnedOnly: "Visa bara fästa"
   showAllMessages: "Visa alla meddelanden"
   noPinnedMessages: "Inga fästa meddelanden"
+  userPinnedMessage: "{name} fäste ett meddelande"
+  userUnpinnedMessage: "{name} lossade ett meddelande"
 _delivery:
   stop: "Suspenderad"
   _type:

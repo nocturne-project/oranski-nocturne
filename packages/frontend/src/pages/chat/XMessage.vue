@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <div v-if="(message as any).isSystemMessage" :class="[$style.system, { [$style.systemSecret]: (message as any).meta?.isSecretMessageMode }]">
-	<span :class="$style.systemText">{{ (message as any).meta?.isSecretMessageMode ? '内緒の会話を開始 · 24時間で消えます' : message.text }}</span>
+	<span :class="$style.systemText">{{ pinNoticeText(message) ?? ((message as any).meta?.isSecretMessageMode ? '内緒の会話を開始 · 24時間で消えます' : message.text) }}</span>
 </div>
 <div v-else :class="[$style.root, { [$style.isMe]: isMe, [$style.isSecret]: isSecretMessage, [$style.grouped]: grouped }]">
 	<div v-if="!isMe" :class="$style.avatarCol">
@@ -60,7 +60,7 @@ import * as Misskey from 'misskey-js';
 import { url } from '@@/js/config.js';
 import { isLink } from '@@/js/is-link.js';
 import XCard from './XCard.vue';
-import { chatDateTime, chatTime } from './chat-util.js';
+import { chatDateTime, chatTime, pinNoticeText } from './chat-util.js';
 import type { MenuItem } from '@/types/menu.js';
 import type { NormalizedChatMessage } from './room.vue';
 import { extractUrlFromMfm } from '@/utility/extract-url-from-mfm.js';

@@ -1527,6 +1527,8 @@ _chat:
   showPinnedOnly: "Mostra només els fixats"
   showAllMessages: "Mostra tots els missatges"
   noPinnedMessages: "No hi ha missatges fixats"
+  userPinnedMessage: "{name} ha fixat un missatge"
+  userUnpinnedMessage: "{name} ha desfixat un missatge"
   _chatAllowedUsers:
     everyone: "Tothom"
     followers: "Només els teus seguidors"

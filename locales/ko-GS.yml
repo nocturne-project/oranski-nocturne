@@ -667,6 +667,8 @@ _chat:
   showPinnedOnly: "붙인 것만 보기"
   showAllMessages: "죄다 보기"
   noPinnedMessages: "붙인 메시지가 읎십니다"
+  userPinnedMessage: "{name}님이 메시지를 붙였심니더"
+  userUnpinnedMessage: "{name}님이 메시지를 뗐심니더"
 _delivery:
   stop: "고만 보내예"
   _type:

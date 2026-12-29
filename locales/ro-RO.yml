@@ -1233,6 +1233,8 @@ _chat:
   showPinnedOnly: "Arată doar mesajele fixate"
   showAllMessages: "Arată toate mesajele"
   noPinnedMessages: "Niciun mesaj fixat"
+  userPinnedMessage: "{name} a fixat un mesaj"
+  userUnpinnedMessage: "{name} a anulat fixarea unui mesaj"
 _accountSettings:
   requireSigninToViewContentsDescription2: "Conținutul nu va fi afișat în previzualizările URL (OGP), încorporate în paginile web sau pe serverele care nu acceptă citările de note."
   makeNotesFollowersOnlyBefore: "Face ca notele anterioare pentru a fi afișate numai pentru urmăritori"

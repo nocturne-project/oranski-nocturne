@@ -110,3 +110,5 @@ _chat:
   showPinnedOnly: "Csak a rögzítettek"
   showAllMessages: "Összes üzenet"
   noPinnedMessages: "Nincs rögzített üzenet"
+  userPinnedMessage: "{name} rögzített egy üzenetet"
+  userUnpinnedMessage: "{name} feloldotta egy üzenet rögzítését"

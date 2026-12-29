@@ -327,3 +327,5 @@ _chat:
   showPinnedOnly: "نمایش فقط سنجاق‌شده‌ها"
   showAllMessages: "نمایش همه پیام‌ها"
   noPinnedMessages: "پیام سنجاق‌شده‌ای نیست"
+  userPinnedMessage: "{name} پیامی را سنجاق کرد"
+  userUnpinnedMessage: "{name} سنجاق یک پیام را برداشت"

@@ -1508,6 +1508,8 @@ _chat:
   showPinnedOnly: "Nur angeheftete anzeigen"
   showAllMessages: "Alle Nachrichten anzeigen"
   noPinnedMessages: "Keine angehefteten Nachrichten"
+  userPinnedMessage: "{name} hat eine Nachricht angeheftet"
+  userUnpinnedMessage: "{name} hat eine Nachricht gelöst"
   _chatAllowedUsers:
     everyone: "Jeder"
     followers: "Nur deine Follower"

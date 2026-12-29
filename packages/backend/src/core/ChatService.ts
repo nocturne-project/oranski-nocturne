@@ -524,12 +524,29 @@ export class ChatService {
 	}
 
 	@bindThis
-	public async setMessagePinned(message: MiChatMessage, isPinned: boolean) {
+	public async setMessagePinned(message: MiChatMessage, isPinned: boolean, updatedBy: MiUser['id']) {
+		if (message.isPinned === isPinned) return;
 		await this.chatMessagesRepository.update(message.id, { isPinned });
 		this.globalEventService.publishChatRoomStream(message.toRoomId!, 'pinned', {
 			messageId: message.id,
 			isPinned,
 		});
+
+		// 誰が付け外ししたかを会話に残す(内緒の会話の知らせと同じく、保存して 24 時間で消える)
+		const inserted = await this.chatMessagesRepository.insertOne({
+			id: this.idService.gen(),
+			fromUserId: updatedBy,
+			toRoomId: message.toRoomId,
+			text: isPinned ? 'メッセージがピン留めされました' : 'ピン留めが解除されました',
+			isSystemMessage: true,
+			meta: {
+				type: 'pinChange',
+				isPinned,
+			} as Record<string, any>,
+			reads: [],
+			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+		} satisfies Partial<MiChatMessage>);
+		this.globalEventService.publishChatRoomStream(message.toRoomId!, 'message', await this.chatEntityService.packMessageLiteForRoom(inserted));
 	}
 
 	@bindThis

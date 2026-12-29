@@ -1246,6 +1246,8 @@ _chat:
   showPinnedOnly: "Chỉ hiện tin đã ghim"
   showAllMessages: "Hiện tất cả tin nhắn"
   noPinnedMessages: "Không có tin nhắn đã ghim"
+  userPinnedMessage: "{name} đã ghim một tin nhắn"
+  userUnpinnedMessage: "{name} đã bỏ ghim một tin nhắn"
 _settings:
   preferencesBanner: "Bạn có thể cấu hình hành vi chung của máy khách theo sở thích của mình."
 _accountSettings:

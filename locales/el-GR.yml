@@ -301,6 +301,8 @@ _chat:
   showPinnedOnly: "Εμφάνιση μόνο καρφιτσωμένων"
   showAllMessages: "Εμφάνιση όλων των μηνυμάτων"
   noPinnedMessages: "Δεν υπάρχουν καρφιτσωμένα μηνύματα"
+  userPinnedMessage: "Ο χρήστης {name} καρφίτσωσε ένα μήνυμα"
+  userUnpinnedMessage: "Ο χρήστης {name} ξεκαρφίτσωσε ένα μήνυμα"
 _email:
   _follow:
     title: "Έχετε ένα νέο ακόλουθο"

@@ -23,3 +23,5 @@ _chat:
   showPinnedOnly: "Montre sèlman sa ki zepeng yo"
   showAllMessages: "Montre tout mesaj yo"
   noPinnedMessages: "Pa gen mesaj ki zepeng"
+  userPinnedMessage: "{name} zepengle yon mesaj"
+  userUnpinnedMessage: "{name} retire zepeng sou yon mesaj"

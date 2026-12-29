@@ -480,6 +480,8 @@ _chat:
   showPinnedOnly: "Vis bare festede"
   showAllMessages: "Vis alle meldinger"
   noPinnedMessages: "Ingen festede meldinger"
+  userPinnedMessage: "{name} festet en melding"
+  userUnpinnedMessage: "{name} løsnet en melding"
 _delivery:
   stop: "Suspendert"
 _initialAccountSetting:

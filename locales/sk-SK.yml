@@ -937,6 +937,8 @@ _chat:
   showPinnedOnly: "Zobraziť len pripnuté"
   showAllMessages: "Zobraziť všetky správy"
   noPinnedMessages: "Žiadne pripnuté správy"
+  userPinnedMessage: "{name} pripol/a správu"
+  userUnpinnedMessage: "{name} odopol/a správu"
 _delivery:
   stop: "Zmrazené"
   _type:

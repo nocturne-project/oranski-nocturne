@@ -1509,6 +1509,8 @@ _chat:
   showPinnedOnly: "แสดงเฉพาะที่ปักหมุด"
   showAllMessages: "แสดงข้อความทั้งหมด"
   noPinnedMessages: "ไม่มีข้อความที่ปักหมุด"
+  userPinnedMessage: "{name} ปักหมุดข้อความ"
+  userUnpinnedMessage: "{name} เลิกปักหมุดข้อความ"
   _chatAllowedUsers:
     everyone: "ใครก็ได้หมด"
     followers: "เฉพาะผู้ติดตามเท่านั้น"

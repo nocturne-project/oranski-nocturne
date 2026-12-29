@@ -1509,6 +1509,8 @@ _chat:
   showPinnedOnly: "Yalnızca sabitlenenleri göster"
   showAllMessages: "Tüm mesajları göster"
   noPinnedMessages: "Sabitlenmiş mesaj yok"
+  userPinnedMessage: "{name} bir mesajı sabitledi"
+  userUnpinnedMessage: "{name} bir mesajın sabitlemesini kaldırdı"
   _chatAllowedUsers:
     everyone: "Herkes"
     followers: "Sadece takipçilerin"

@@ -871,6 +871,8 @@ _chat:
   showPinnedOnly: "শুধু পিন করা বার্তা দেখান"
   showAllMessages: "সব বার্তা দেখান"
   noPinnedMessages: "কোনো পিন করা বার্তা নেই"
+  userPinnedMessage: "{name} একটি বার্তা পিন করেছেন"
+  userUnpinnedMessage: "{name} একটি বার্তার পিন সরিয়েছেন"
 _delivery:
   stop: "স্থগিত করা হয়েছে"
   _type:

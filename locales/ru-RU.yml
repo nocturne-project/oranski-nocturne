@@ -1506,6 +1506,8 @@ _chat:
   showPinnedOnly: "Только закреплённые"
   showAllMessages: "Все сообщения"
   noPinnedMessages: "Нет закреплённых сообщений"
+  userPinnedMessage: "{name} закрепил(а) сообщение"
+  userUnpinnedMessage: "{name} открепил(а) сообщение"
   _chatAllowedUsers:
     everyone: "Всем"
     followers: "Только подписчикам"

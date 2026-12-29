@@ -1386,6 +1386,8 @@ _chat:
   showPinnedOnly: "Tampilkan yang disematkan saja"
   showAllMessages: "Tampilkan semua pesan"
   noPinnedMessages: "Tidak ada pesan tersemat"
+  userPinnedMessage: "{name} menyematkan pesan"
+  userUnpinnedMessage: "{name} melepas sematan pesan"
 _settings:
   driveBanner: "Anda dapat mengelola dan mengatur drive, melihat penggunaan, dan mengatur pengaturan unggahan berkas."
   notificationsBanner: "Anda dapat mengatur tipe dan rentang notifikasi dari peladen dan notifikasi push."

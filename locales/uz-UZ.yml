@@ -857,6 +857,8 @@ _chat:
   showPinnedOnly: "Faqat qadalganlarni ko‘rsatish"
   showAllMessages: "Barcha xabarlarni ko‘rsatish"
   noPinnedMessages: "Qadalgan xabarlar yo‘q"
+  userPinnedMessage: "{name} xabarni qadadi"
+  userUnpinnedMessage: "{name} xabarni qadoqdan chiqardi"
 _delivery:
   stop: "To'xtatilgan"
   _type:

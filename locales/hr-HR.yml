@@ -10,3 +10,5 @@ _chat:
   showPinnedOnly: "Prikaži samo prikvačene"
   showAllMessages: "Prikaži sve poruke"
   noPinnedMessages: "Nema prikvačenih poruka"
+  userPinnedMessage: "{name} je prikvačio/la poruku"
+  userUnpinnedMessage: "{name} je otkvačio/la poruku"

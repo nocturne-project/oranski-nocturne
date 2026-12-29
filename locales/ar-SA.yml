@@ -1035,6 +1035,8 @@ _chat:
   showPinnedOnly: "عرض المثبتة فقط"
   showAllMessages: "عرض كل الرسائل"
   noPinnedMessages: "لا توجد رسائل مثبتة"
+  userPinnedMessage: "قام {name} بتثبيت رسالة"
+  userUnpinnedMessage: "قام {name} بإلغاء تثبيت رسالة"
 _delivery:
   stop: "مُعلّق"
 _initialAccountSetting:

@@ -6180,6 +6180,14 @@ export interface Locale extends ILocale {
          * ピン留めしたメッセージはありません
          */
         "noPinnedMessages": string;
+        /**
+         * {name}さんがメッセージをピン留めしました
+         */
+        "userPinnedMessage": ParameterizedString<"name">;
+        /**
+         * {name}さんがピン留めを解除しました
+         */
+        "userUnpinnedMessage": ParameterizedString<"name">;
         "_chatAllowedUsers": {
             /**
              * 誰でも

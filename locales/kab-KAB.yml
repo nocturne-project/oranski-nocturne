@@ -119,3 +119,5 @@ _chat:
   showPinnedOnly: "Sken kan ayen yettwasenṭḍen"
   showAllMessages: "Sken akk iznan"
   noPinnedMessages: "Ulac iznan yettwasenṭḍen"
+  userPinnedMessage: "{name} isenṭeḍ izen"
+  userUnpinnedMessage: "{name} yekkes asenṭeḍ n yizen"

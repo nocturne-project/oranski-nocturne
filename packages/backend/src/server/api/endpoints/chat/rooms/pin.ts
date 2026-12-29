@@ -58,7 +58,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw new ApiError(meta.errors.noSuchMessage);
 			}
 
-			await this.chatService.setMessagePinned(message, ps.pinned);
+			await this.chatService.setMessagePinned(message, ps.pinned, me.id);
 		});
 	}
 }

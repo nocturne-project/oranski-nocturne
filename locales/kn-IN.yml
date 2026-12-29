@@ -101,3 +101,5 @@ _chat:
   showPinnedOnly: "ಅಂಟಿಸಿದವುಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸು"
   showAllMessages: "ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ತೋರಿಸು"
   noPinnedMessages: "ಅಂಟಿಸಿದ ಸಂದೇಶಗಳಿಲ್ಲ"
+  userPinnedMessage: "{name} ಸಂದೇಶವನ್ನು ಅಂಟಿಸಿದ್ದಾರೆ"
+  userUnpinnedMessage: "{name} ಸಂದೇಶದ ಅಂಟನ್ನು ತೆಗೆದಿದ್ದಾರೆ"

@@ -722,7 +722,7 @@ function onMessage(message: Misskey.entities.ChatMessageLite) {
 	// 絞り込み中は、新しい発言(ピン留めされていない)は並べない。自分が送ったときは通常の表示に戻して見せる
 	if (!pinnedOnly.value) {
 		messages.value.unshift(normalizeMessage(message));
-	} else if (message.fromUserId === $i.id) {
+	} else if (message.fromUserId === $i.id && !message.isSystemMessage) {
 		setPinnedOnly(false);
 	}
 

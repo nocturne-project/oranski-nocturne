@@ -9,3 +9,5 @@ _chat:
   showPinnedOnly: "Vis kun fastgjorte"
   showAllMessages: "Vis alle beskeder"
   noPinnedMessages: "Ingen fastgjorte beskeder"
+  userPinnedMessage: "{name} fastgjorde en besked"
+  userUnpinnedMessage: "{name} frigjorde en besked"

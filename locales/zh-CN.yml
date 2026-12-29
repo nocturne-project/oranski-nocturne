@@ -1528,6 +1528,8 @@ _chat:
   showPinnedOnly: "仅显示置顶消息"
   showAllMessages: "显示全部消息"
   noPinnedMessages: "没有置顶的消息"
+  userPinnedMessage: "{name}置顶了一条消息"
+  userUnpinnedMessage: "{name}取消置顶了一条消息"
   _chatAllowedUsers:
     everyone: "任何人"
     followers: "仅关注者"

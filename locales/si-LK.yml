@@ -44,3 +44,5 @@ _chat:
   showPinnedOnly: "ඇමිණූ ඒවා පමණක් පෙන්වන්න"
   showAllMessages: "සියලු පණිවිඩ පෙන්වන්න"
   noPinnedMessages: "ඇමිණූ පණිවිඩ නැත"
+  userPinnedMessage: "{name} පණිවිඩයක් ඇමිණුවා"
+  userUnpinnedMessage: "{name} පණිවිඩයක ඇමිණීම ඉවත් කළා"

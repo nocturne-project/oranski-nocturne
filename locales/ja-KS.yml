@@ -1401,6 +1401,8 @@ _chat:
   showPinnedOnly: "ピン留めだけ見る"
   showAllMessages: "ぜんぶ見る"
   noPinnedMessages: "ピン留めしたメッセージはあらへん"
+  userPinnedMessage: "{name}はんがメッセージをピン留めしはった"
+  userUnpinnedMessage: "{name}はんがピン留めを外しはった"
   _chatAllowedUsers:
     followers: "自分のフォロワーだけ"
     following: "自分がフォローしとるユーザーだけ"

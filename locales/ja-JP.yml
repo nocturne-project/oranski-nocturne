@@ -1550,6 +1550,8 @@ _chat:
   showPinnedOnly: "ピン留めだけ表示"
   showAllMessages: "すべて表示"
   noPinnedMessages: "ピン留めしたメッセージはありません"
+  userPinnedMessage: "{name}さんがメッセージをピン留めしました"
+  userUnpinnedMessage: "{name}さんがピン留めを解除しました"
   _chatAllowedUsers:
     everyone: "誰でも"
     followers: "自分のフォロワーのみ"

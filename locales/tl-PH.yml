@@ -6,3 +6,5 @@ _chat:
   showPinnedOnly: "Ipakita ang naka-pin lang"
   showAllMessages: "Ipakita lahat ng mensahe"
   noPinnedMessages: "Walang naka-pin na mensahe"
+  userPinnedMessage: "Nag-pin si {name} ng mensahe"
+  userUnpinnedMessage: "Nag-unpin si {name} ng mensahe"

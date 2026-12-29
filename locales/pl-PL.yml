@@ -1065,6 +1065,8 @@ _chat:
   showPinnedOnly: "Pokaż tylko przypięte"
   showAllMessages: "Pokaż wszystkie wiadomości"
   noPinnedMessages: "Brak przypiętych wiadomości"
+  userPinnedMessage: "{name} przypiął(-ęła) wiadomość"
+  userUnpinnedMessage: "{name} odpiął(-ęła) wiadomość"
 _delivery:
   stop: "Zawieszono"
   _type:

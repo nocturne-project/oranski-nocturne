@@ -1156,6 +1156,8 @@ _chat:
   showPinnedOnly: "Zobrazit jen připnuté"
   showAllMessages: "Zobrazit všechny zprávy"
   noPinnedMessages: "Žádné připnuté zprávy"
+  userPinnedMessage: "{name} připnul(a) zprávu"
+  userUnpinnedMessage: "{name} odepnul(a) zprávu"
 _delivery:
   stop: "Suspendováno"
   _type:

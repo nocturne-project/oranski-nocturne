@@ -1531,6 +1531,8 @@ _chat:
   showPinnedOnly: "Show pinned only"
   showAllMessages: "Show all messages"
   noPinnedMessages: "No pinned messages"
+  userPinnedMessage: "{name} pinned a message"
+  userUnpinnedMessage: "{name} unpinned a message"
   _chatAllowedUsers:
     everyone: "Everyone"
     followers: "Only your followers"

@@ -1525,6 +1525,8 @@ _chat:
   showPinnedOnly: "Mostra solo i fissati"
   showAllMessages: "Mostra tutti i messaggi"
   noPinnedMessages: "Nessun messaggio fissato"
+  userPinnedMessage: "{name} ha fissato un messaggio"
+  userUnpinnedMessage: "{name} ha rimosso un messaggio fissato"
   _chatAllowedUsers:
     everyone: "Chiunque"
     followers: "Solo i tuoi Follower"

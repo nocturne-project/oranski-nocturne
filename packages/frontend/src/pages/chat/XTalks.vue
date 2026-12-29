@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<span v-if="item.message.toRoom">{{ item.message.toRoom.name }}</span>
 				<MkUserName v-else :user="item.other!"/>
 			</div>
-			<div :class="$style.text"><span v-if="item.isMe">あなた: </span><span v-else-if="item.message.toRoomId">{{ item.message.fromUser.name ?? item.message.fromUser.username }}: </span>{{ preview(item.message) }}</div>
+			<div :class="$style.text"><span v-if="item.isMe && !item.message.isSystemMessage">あなた: </span><span v-else-if="item.message.toRoomId && !item.message.isSystemMessage">{{ item.message.fromUser.name ?? item.message.fromUser.username }}: </span>{{ preview(item.message) }}</div>
 		</div>
 		<div :class="$style.side">
 			<MkTime :time="item.message.createdAt" mode="relative"/>
@@ -26,6 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
+import { pinNoticeText } from './chat-util.js';
 import { onActivated, onDeactivated, onMounted, ref } from 'vue';
 import * as Misskey from 'misskey-js';
 import { useInterval } from '@@/js/use-interval.js';
@@ -48,6 +49,8 @@ let fetching = false;
 let isActivated = true;
 
 function preview(m: Misskey.entities.ChatMessage): string {
+	const notice = pinNoticeText(m);
+	if (notice != null) return notice;
 	if ((m as any).meta?.type === 'stamp') return 'スタンプ';
 	return m.text ?? (m.file ? 'ファイル' : '');
 }
