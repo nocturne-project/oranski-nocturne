@@ -4,12 +4,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div v-if="online.length > 0 || pinned != null" :class="$style.root">
-	<div v-if="online.length > 0" :class="$style.online">
+<div v-if="online != null || pinned != null" :class="$style.root">
+	<!-- 0 人でも欄は残す。消すと、機能が無いのか誰もいないのかが分からない -->
+	<div v-if="online != null" :class="$style.online" data-chat-online>
 		<span :class="$style.onlineLabel">{{ i18n.ts._chat.onlineMembers }} {{ online.length }}</span>
 		<MkA v-for="user in online" :key="user.id" :class="$style.onlineUser" :to="userPage(user)" :title="`@${user.username}`">
 			<MkAvatar :class="$style.avatar" :user="user" :indicator="true"/>
 		</MkA>
+		<MkA v-if="$i?.hideOnlineStatus" :class="[$style.onlineNote, $style.onlineNoteLink]" to="/settings/privacy">{{ i18n.ts._chat.onlineMembersYouAreHidden }}</MkA>
+		<span v-else-if="online.length === 0" :class="$style.onlineNote">{{ i18n.ts._chat.onlineMembersHiddenExcluded }}</span>
 	</div>
 	<div v-if="pinned != null" :class="$style.pinned" data-chat-pinned>
 		<button class="_button" :class="$style.pinnedBody" :aria-expanded="expanded" @click="expanded = !expanded">
@@ -28,6 +31,7 @@ import { userPage } from '@@/js/user.js';
 import type { NormalizedChatMessage } from './room.vue';
 import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
+import { $i } from '@/i.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 
 const props = defineProps<{
@@ -39,7 +43,8 @@ const emit = defineEmits<{
 	(ev: 'unpin'): void;
 }>();
 
-const online = ref<Misskey.entities.UserLite[]>([]);
+// null は取得前
+const online = ref<Misskey.entities.UserLite[] | null>(null);
 const expanded = ref(false);
 
 watch(() => props.pinned?.id, () => { expanded.value = false; });
@@ -76,7 +81,7 @@ onMounted(start);
 onActivated(start);
 onDeactivated(stop);
 onUnmounted(stop);
-watch(() => props.room.id, () => { online.value = []; fetchOnline(); });
+watch(() => props.room.id, () => { online.value = null; fetchOnline(); });
 
 function showMenu(ev: PointerEvent) {
 	os.popupMenu([{
@@ -97,6 +102,7 @@ function showMenu(ev: PointerEvent) {
 	display: flex;
 	align-items: center;
 	overflow-x: auto;
+	min-height: 44px;
 	padding: 0 8px;
 	-webkit-user-select: none;
 	user-select: none;
@@ -108,6 +114,21 @@ function showMenu(ev: PointerEvent) {
 	margin-right: 4px;
 	font-size: 12px;
 	opacity: 0.7;
+}
+
+.onlineNote {
+	flex: none;
+	margin-left: 4px;
+	font-size: 12px;
+	opacity: 0.7;
+}
+
+.onlineNoteLink {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--MI_THEME-link);
+	opacity: 1;
 }
 
 .onlineUser {
