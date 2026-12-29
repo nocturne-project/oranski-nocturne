@@ -79,7 +79,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onActivated, onDeactivated, ref, watch } from 'vue';
 import { url } from '@@/js/config.js';
 import type { PlaylistDetail, PlaylistItem, PlaylistVisibility } from '@/utility/playlist.js';
 import MkButton from '@/components/MkButton.vue';
@@ -91,6 +91,7 @@ import * as os from '@/os.js';
 import { definePage } from '@/page.js';
 import { useRouter } from '@/router.js';
 import { userPage } from '@@/js/user.js';
+import { useDocumentVisibility } from '@@/js/use-document-visibility.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { displayFileName, miniPlayer, currentTrack, cycleLoop, playInMiniPlayer } from '@/utility/mini-player.js';
 import { playlistApi, playlistVisibilities, runPlaylistAction, thumbnailOf, visibilityLabel } from '@/utility/playlist.js';
@@ -103,17 +104,52 @@ const router = useRouter();
 const playlist = ref<PlaylistDetail | null>(null);
 const denied = ref(false);
 
+let latestLoad = 0;
+
 async function load() {
+	const seq = ++latestLoad;
 	try {
-		playlist.value = await playlistApi<PlaylistDetail>('show', { playlistId: props.playlistId });
+		const res = await playlistApi<PlaylistDetail>('show', { playlistId: props.playlistId });
+		if (seq !== latestLoad) return;
+		playlist.value = res;
 		denied.value = false;
-	} catch {
-		playlist.value = null;
-		denied.value = true;
+	} catch (err) {
+		if (seq !== latestLoad) return;
+		// 取り直しが通信などで失敗しても、出ている一覧は消さない。見られなくなったときだけ消す
+		if (playlist.value == null || (err as { code?: string }).code === 'NO_SUCH_PLAYLIST') {
+			playlist.value = null;
+			denied.value = true;
+		}
+		throw err;
 	}
 }
 
-watch(() => props.playlistId, load, { immediate: true });
+/** 画面の操作なしで取り直すとき。失敗は知らせない */
+function refresh() {
+	load().catch(() => {});
+}
+
+watch(() => props.playlistId, refresh, { immediate: true });
+
+// この画面は KeepAlive で残るので、開き直したときと、アプリに戻ってきたときに取り直す。
+// 一覧を入れ替えるだけなので、スクロール位置と再生中のプレイヤーは変わらない
+let active = true;
+let activatedOnce = false;
+const visibility = useDocumentVisibility();
+
+onActivated(() => {
+	active = true;
+	if (activatedOnce) refresh(); // 最初の表示は上の watch が取る
+	activatedOnce = true;
+});
+
+onDeactivated(() => {
+	active = false;
+});
+
+watch(visibility, v => {
+	if (v === 'visible' && active) refresh();
+});
 
 const shareUrl = computed(() => `${url}/playlists/${props.playlistId}`);
 const available = computed(() => playlist.value?.items.filter(x => x.available) ?? []);
@@ -148,7 +184,7 @@ function play(index: number, shuffle = false) {
 
 async function act(action: () => Promise<unknown>) {
 	await runPlaylistAction(action);
-	await load();
+	refresh();
 }
 
 function setVisibility(visibility: PlaylistVisibility) {
@@ -167,8 +203,11 @@ async function remove() {
 	if (await runPlaylistAction(() => playlistApi('delete', { playlistId: props.playlistId }))) router.push('/my/playlists' as any);
 }
 
-function move(index: number, delta: number) {
-	const itemIds = playlist.value!.items.map(x => x.id);
+// メニューを開いている間に一覧を取り直すことがあるので、曲は番号でなく ID で探す
+function move(itemId: string, delta: number) {
+	const itemIds = playlist.value?.items.map(x => x.id) ?? [];
+	const index = itemIds.indexOf(itemId);
+	if (index < 0) return;
 	const [id] = itemIds.splice(index, 1);
 	itemIds.splice(index + delta, 0, id);
 	act(() => playlistApi('reorder', { playlistId: props.playlistId, itemIds }));
@@ -177,9 +216,9 @@ function move(index: number, delta: number) {
 function itemMenu(ev: MouseEvent, index: number) {
 	const item = playlist.value!.items[index];
 	os.popupMenu([
-		...(item.available ? [{ text: i18n.ts._playlist.playFromHere, icon: 'ti ti-player-play', action: () => play(available.value.indexOf(item)) }] : []),
-		...(index > 0 ? [{ text: i18n.ts._playlist.moveUp, icon: 'ti ti-arrow-up', action: () => move(index, -1) }] : []),
-		...(index < playlist.value!.items.length - 1 ? [{ text: i18n.ts._playlist.moveDown, icon: 'ti ti-arrow-down', action: () => move(index, 1) }] : []),
+		...(item.available ? [{ text: i18n.ts._playlist.playFromHere, icon: 'ti ti-player-play', action: () => play(available.value.findIndex(x => x.id === item.id)) }] : []),
+		...(index > 0 ? [{ text: i18n.ts._playlist.moveUp, icon: 'ti ti-arrow-up', action: () => move(item.id, -1) }] : []),
+		...(index < playlist.value!.items.length - 1 ? [{ text: i18n.ts._playlist.moveDown, icon: 'ti ti-arrow-down', action: () => move(item.id, 1) }] : []),
 		{ text: i18n.ts._playlist.removeItem, icon: 'ti ti-x', danger: true, action: () => act(() => playlistApi('remove-item', { playlistId: props.playlistId, itemId: item.id })) },
 	], (ev.currentTarget ?? undefined) as HTMLElement | undefined);
 }
