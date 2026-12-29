@@ -39,9 +39,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<button class="_button" :class="$style.playIconWrapper" :title="i18n.ts._miniPlayer.play" :aria-label="i18n.ts._miniPlayer.play" data-video-play @keydown.stop>
 			<span :class="$style.playIcon"><i class="ti ti-player-play" aria-hidden="true"></i></span>
 		</button>
-		<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><i class="ti ti-dots" style="vertical-align: middle;" aria-hidden="true"></i></button>
-		<button :class="[$style.menu, $style.miniButton]" class="_button" :title="i18n.ts._miniPlayer.open" :aria-label="i18n.ts._miniPlayer.open" data-mini-open @click.stop="playFileInMiniPlayer(video, true)" @keydown.stop><i class="ti ti-picture-in-picture-top" style="vertical-align: middle;" aria-hidden="true"></i></button>
-		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
+		<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><span :class="$style.menuFace" data-video-corner><i class="ti ti-dots" aria-hidden="true"></i></span></button>
+		<button :class="[$style.menu, $style.miniButton]" class="_button" :title="i18n.ts._miniPlayer.open" :aria-label="i18n.ts._miniPlayer.open" data-mini-open @click.stop="playFileInMiniPlayer(video, true)" @keydown.stop><span :class="$style.menuFace" data-video-corner><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></span></button>
+		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><span :class="$style.menuFace" data-video-corner><i class="ti ti-eye-off" aria-hidden="true"></i></span></button>
 	</div>
 </div>
 </template>
@@ -186,42 +186,60 @@ defineExpose<MediaComponentExposes>({
 	transition: scale 100ms ease;
 }
 
+// 四隅のボタン: 押す領域は 44px、見える下地はどの隅も同じ 28px を角に寄せる
 .menu {
-	display: block;
+	display: flex;
 	position: absolute;
-	background-color: rgba(0, 0, 0, 0.3);
-	-webkit-backdrop-filter: var(--MI-blur, blur(15px));
-	backdrop-filter: var(--MI-blur, blur(15px));
-	color: #fff;
-	font-size: 0.8em;
-	width: 28px;
-	height: 28px;
-	text-align: center;
-}
-
-.menuBottom {
-	border-radius: 8px 0 8px 0;
-	bottom: 0;
-	right: 0;
-}
-
-.menuTop {
-	border-radius: 0 8px 0 8px;
-	top: 0;
-	right: 0;
-}
-
-.miniButton {
-	display: grid;
-	place-items: center;
-	border-radius: 8px 0 8px 0;
-	top: 0;
-	left: 0;
 	width: 44px;
 	height: 44px;
-	font-size: 1em;
+	padding: 0;
+	color: #fff;
+	font-size: 0.8em;
 	user-select: none;
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;
+}
+
+.menuFace {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	background-color: rgba(0, 0, 0, 0.3);
+	-webkit-backdrop-filter: var(--MI-blur, blur(15px));
+	backdrop-filter: var(--MI-blur, blur(15px));
+}
+
+.menuBottom {
+	bottom: 0;
+	right: 0;
+	align-items: flex-end;
+	justify-content: flex-end;
+
+	> .menuFace {
+		border-radius: 8px 0 8px 0;
+	}
+}
+
+.menuTop {
+	top: 0;
+	right: 0;
+	align-items: flex-start;
+	justify-content: flex-end;
+
+	> .menuFace {
+		border-radius: 0 8px 0 8px;
+	}
+}
+
+.miniButton {
+	top: 0;
+	left: 0;
+	align-items: flex-start;
+	justify-content: flex-start;
+
+	> .menuFace {
+		border-radius: 8px 0 8px 0;
+	}
 }
 </style>

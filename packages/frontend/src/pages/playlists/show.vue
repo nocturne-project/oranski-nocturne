@@ -139,9 +139,10 @@ function play(index: number, shuffle = false) {
 		file: item.file!,
 		title: titleOf(item),
 		subtitle: item.user?.name ?? item.user?.username,
+		author: item.user ?? undefined,
 		noteId: item.noteId,
 		playlistItemId: item.id,
-		playlist: { id: playlistId, name: playlist.value!.name },
+		playlist: { id: playlistId, name: playlist.value!.name, author: playlist.value!.user },
 		verify: () => playlistApi<{ available: boolean }>('check-item', { playlistId, itemId: item.id }).then(r => r.available, err => (err as { code?: string }).code === 'RATE_LIMIT_EXCEEDED'),
 	})), index, { shuffle });
 }
