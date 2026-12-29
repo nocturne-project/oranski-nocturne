@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div :class="$style.head">
 				<MkPlaylistCover :class="$style.headCover" :images="headImages" icon="ti-playlist" :seed="playlist.id" data-playlist-head-cover/>
 				<div :class="$style.headText">
-					<b :class="$style.name">{{ playlist.name }}</b>
+					<b :class="$style.name"><Mfm :text="playlist.name" :plain="true" :author="playlist.user"/></b>
 					<div :class="$style.meta">
 						<MkA :to="userPage(playlist.user)"><MkUserName :user="playlist.user"/></MkA>・{{ i18n.tsx._playlist.count({ n: playlist.items.length }) }}・{{ visibilityLabel(playlist.visibility) }}
 					</div>
@@ -73,8 +73,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</span>
 					<span :class="$style.text">
 						<template v-if="item.available">
-							<span>{{ titleOf(item) }}</span>
-							<span :class="$style.meta">{{ item.user?.name ?? item.user?.username }}</span>
+							<span data-playlist-item-title><Mfm :text="titleOf(item)" :plain="true" :author="item.user"/></span>
+							<span :class="$style.meta" data-playlist-item-user><MkUserName v-if="item.user" :user="item.user" :nowrap="false"/></span>
 						</template>
 						<span v-else>{{ i18n.ts._playlist.unavailable }}</span>
 					</span>
@@ -242,6 +242,8 @@ const headerActions = computed(() => [{
 
 definePage(() => ({
 	title: playlist.value?.name ?? i18n.ts._playlist.title,
+	// 見出しの絵文字は userName の欄を使って画像にする(持ち主はローカルの利用者)
+	userName: playlist.value != null ? { ...playlist.value.user, name: playlist.value.name } : null,
 	icon: 'ti ti-playlist',
 }));
 </script>
