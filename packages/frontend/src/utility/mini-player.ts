@@ -16,6 +16,8 @@ export type MiniPlayerTrack = {
 	title?: string;
 	/** 投稿者の表示名など */
 	subtitle?: string;
+	/** 投稿者(題名と投稿者名の絵文字を、タイムラインと同じ表示にする) */
+	author?: Misskey.entities.UserLite;
 	/** 元の投稿 */
 	noteId?: string;
 	/** 閲覧注意の映像を見せてよいか(再生を始めた画面ですでに開いていた) */
@@ -23,7 +25,7 @@ export type MiniPlayerTrack = {
 	/** プレイリストから再生しているときの項目 */
 	playlistItemId?: string;
 	/** 再生元のプレイリスト(プレイヤーに名前を出す) */
-	playlist?: { id: string; name: string };
+	playlist?: { id: string; name: string; author?: Misskey.entities.UserLite };
 	/** 再生のたびに、まだ見られるかを確かめる(false なら飛ばす) */
 	verify?: () => Promise<boolean>;
 };
