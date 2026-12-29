@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<PageWithHeader>
+<PageWithHeader :actions="headerActions">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
 		<MkLoading v-if="playlist == null && !denied"/>
 		<div v-else-if="playlist == null" :class="$style.denied" data-playlist-denied>
@@ -183,6 +183,12 @@ function itemMenu(ev: MouseEvent, index: number) {
 		{ text: i18n.ts._playlist.removeItem, icon: 'ti ti-x', danger: true, action: () => act(() => playlistApi('remove-item', { playlistId: props.playlistId, itemId: item.id })) },
 	], (ev.currentTarget ?? undefined) as HTMLElement | undefined);
 }
+
+const headerActions = computed(() => [{
+	icon: 'ti ti-refresh',
+	text: i18n.ts.reload,
+	handler: () => { os.promiseDialog(load()); },
+}]);
 
 definePage(() => ({
 	title: playlist.value?.name ?? i18n.ts._playlist.title,
