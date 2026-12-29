@@ -470,6 +470,9 @@ _imageFrameEditor:
   fontSerif: "Serif"
   fontSansSerif: "Sans Serif"
 _chat:
+  pinMessage: "Fest melding"
+  unpinMessage: "Løsne melding"
+  pinnedMessage: "Festet melding"
   invitations: "Inviter"
   members: "Medlemmer"
   home: "Hjem"

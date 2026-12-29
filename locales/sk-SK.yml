@@ -926,6 +926,9 @@ _imageFrameEditor:
   fontSerif: "Pätkové"
   fontSansSerif: "Bezpätkové"
 _chat:
+  pinMessage: "Pripnúť správu"
+  unpinMessage: "Odopnúť správu"
+  pinnedMessage: "Pripnutá správa"
   invitations: "Pozvať"
   noHistory: "Žiadna história"
   members: "Členovia"

@@ -1461,6 +1461,9 @@ _order:
   newest: "เรียงจากใหม่ไปเก่า"
   oldest: "เรียงจากเก่าไปใหม่"
 _chat:
+  pinMessage: "ปักหมุดข้อความ"
+  unpinMessage: "เลิกปักหมุดข้อความ"
+  pinnedMessage: "ข้อความที่ปักหมุด"
   messages: "ข้อความ"
   noMessagesYet: "ยังไม่มีข้อความ"
   newMessage: "ข้อความใหม่"

@@ -1496,6 +1496,9 @@ _order:
   oldest: "古い順"
 
 _chat:
+  pinMessage: "ピン留め"
+  unpinMessage: "ピン留め解除"
+  pinnedMessage: "ピン留めされたメッセージ"
   messages: "メッセージ"
   noMessagesYet: "まだメッセージはありません"
   newMessage: "新しいメッセージ"

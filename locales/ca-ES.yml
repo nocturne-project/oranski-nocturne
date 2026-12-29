@@ -1479,6 +1479,9 @@ _order:
   newest: "Més recent"
   oldest: "Antigues primer"
 _chat:
+  pinMessage: "Fixa el missatge"
+  unpinMessage: "Deixa de fixar el missatge"
+  pinnedMessage: "Missatge fixat"
   messages: "Missatge"
   noMessagesYet: "Encara no tens missatges "
   newMessage: "Missatge nou"

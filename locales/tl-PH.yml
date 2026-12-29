@@ -1,1 +1,5 @@
 ---
+_chat:
+  pinMessage: "I-pin ang mensahe"
+  unpinMessage: "I-unpin ang mensahe"
+  pinnedMessage: "Naka-pin na mensahe"

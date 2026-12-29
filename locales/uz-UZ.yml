@@ -846,6 +846,9 @@ _imageFrameEditor:
   fontSerif: "Serif"
   fontSansSerif: "Sans Serif"
 _chat:
+  pinMessage: "Xabarni qadash"
+  unpinMessage: "Xabarni qadashdan olib tashlash"
+  pinnedMessage: "Qadalgan xabar"
   invitations: "Taklif qilish"
   noHistory: "Tarix yo'q"
   members: "A'zolar"

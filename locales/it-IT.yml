@@ -1477,6 +1477,9 @@ _order:
   newest: "Più recenti"
   oldest: "Meno recenti"
 _chat:
+  pinMessage: "Fissa il messaggio"
+  unpinMessage: "Non fissare più il messaggio"
+  pinnedMessage: "Messaggio fissato"
   messages: "Messaggi"
   noMessagesYet: "Ancora nessun messaggio"
   newMessage: "Nuovo messaggio"

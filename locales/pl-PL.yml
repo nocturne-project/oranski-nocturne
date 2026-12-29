@@ -1054,6 +1054,9 @@ _imageFrameEditor:
   fontSerif: "Szeryfowa"
   fontSansSerif: "Bezszeryfowa"
 _chat:
+  pinMessage: "Przypnij wiadomość"
+  unpinMessage: "Odepnij wiadomość"
+  pinnedMessage: "Przypięta wiadomość"
   invitations: "Zaproś"
   noHistory: "Brak historii"
   members: "Członkowie"

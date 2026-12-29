@@ -1235,6 +1235,9 @@ _imageFrameEditor:
   fontSerif: "Serif"
   fontSansSerif: "Sans Serif"
 _chat:
+  pinMessage: "Ghim tin nhắn"
+  unpinMessage: "Bỏ ghim tin nhắn"
+  pinnedMessage: "Tin nhắn đã ghim"
   invitations: "Mời"
   noHistory: "Không có dữ liệu"
   members: "Thành viên"

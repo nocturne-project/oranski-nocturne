@@ -1460,6 +1460,9 @@ _order:
   newest: "Neueste zuerst"
   oldest: "Älteste zuerst"
 _chat:
+  pinMessage: "Nachricht anheften"
+  unpinMessage: "Nachricht lösen"
+  pinnedMessage: "Angeheftete Nachricht"
   messages: "Nachrichten"
   noMessagesYet: "Noch keine Nachrichten"
   newMessage: "Neue Nachricht"

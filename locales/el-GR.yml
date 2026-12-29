@@ -293,6 +293,9 @@ _imageEditing:
   _vars:
     filename: "Όνομα αρχείου"
 _chat:
+  pinMessage: "Καρφίτσωμα μηνύματος"
+  unpinMessage: "Ξεκαρφίτσωμα μηνύματος"
+  pinnedMessage: "Καρφιτσωμένο μήνυμα"
   members: "Μέλη"
   home: "Κεντρικό"
 _email:

@@ -657,6 +657,9 @@ _imageEditing:
   _vars:
     filename: "파일 이럼"
 _chat:
+  pinMessage: "메시지 붙이기"
+  unpinMessage: "메시지 띠기"
+  pinnedMessage: "붙인 메시지"
   invitations: "초대하기"
   noHistory: "기록이 없십니다"
   members: "구성원"

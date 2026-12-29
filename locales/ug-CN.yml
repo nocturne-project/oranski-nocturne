@@ -20,3 +20,7 @@ _widgets:
 _notification:
   _types:
     login: "كىرىش"
+_chat:
+  pinMessage: "ئۇچۇرنى چوقۇلاش"
+  unpinMessage: "ئۇچۇرنى چوقۇلاشتىن قالدۇرۇش"
+  pinnedMessage: "چوقۇلانغان ئۇچۇر"

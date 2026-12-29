@@ -398,6 +398,9 @@ _imageEditing:
   _vars:
     filename: "ຊື່ໄຟລ໌"
 _chat:
+  pinMessage: "ປັກໝຸດຂໍ້ຄວາມ"
+  unpinMessage: "ຖອດປັກໝຸດຂໍ້ຄວາມ"
+  pinnedMessage: "ຂໍ້ຄວາມທີ່ປັກໝຸດ"
   invitations: "ເຊີນ"
   noHistory: "​ບໍ່​ມີປະຫວັດ"
   members: "ສະມາຊິກ"

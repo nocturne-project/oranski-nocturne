@@ -1372,6 +1372,9 @@ _imageFrameEditor:
   fontSerif: "Serif"
   fontSansSerif: "Sans-serif"
 _chat:
+  pinMessage: "Sematkan pesan"
+  unpinMessage: "Lepas sematan pesan"
+  pinnedMessage: "Pesan tersemat"
   invitations: "Undang"
   history: "Riwayat obrolan"
   noHistory: "Tidak ada riwayat"
