@@ -127,6 +127,7 @@ function cycleSize(): void {
 	save();
 	nextTick(place);
 }
+
 const position = reactive({ left: -9999, top: -9999 });
 
 function clamp01(v: number): number {
