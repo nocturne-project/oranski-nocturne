@@ -1543,6 +1543,7 @@ _chat:
   secretTalkConfirmOn: "内緒の会話を有効にしますか？送信したメッセージは24時間後に自動的に削除されます。"
   secretTalkConfirmOff: "内緒の会話を無効にしますか？"
   secretMessage: "内緒のメッセージを入力... (24時間後に自動削除)"
+  onlineMembers: "オンライン"
   _chatAllowedUsers:
     everyone: "誰でも"
     followers: "自分のフォロワーのみ"

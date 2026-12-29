@@ -175,6 +175,9 @@ export interface ChatEventTypes {
 	};
 	message: Packed<'ChatMessageLite'>;
 	deleted: Packed<'ChatMessageLite'>['id'];
+	pinned: {
+		message: Packed<'ChatMessageLiteForRoom'> | null;
+	};
 	react: {
 		reaction: string;
 		user?: Packed<'UserLite'>;

@@ -84,6 +84,11 @@ const props = defineProps<{
 	grouped?: boolean;
 	inRoom?: boolean;
 	showName?: boolean;
+	pinnedId?: string | null;
+}>();
+
+const emit = defineEmits<{
+	(ev: 'pin', messageId: string | null): void;
 }>();
 
 const isMe = computed(() => props.message.fromUserId === $i.id);
@@ -166,6 +171,15 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 		icon: 'ti ti-copy',
 		action: () => { copyToClipboard(props.message.text ?? ''); },
 	});
+
+	if (props.inRoom && !props.isSearchResult && $i.policies.chatAvailability === 'available') {
+		const isPinned = props.pinnedId === props.message.id;
+		menu.push({
+			text: isPinned ? i18n.ts.unpin : i18n.ts.pin,
+			icon: isPinned ? 'ti ti-pinned-off' : 'ti ti-pin',
+			action: () => { emit('pin', isPinned ? null : props.message.id); },
+		});
+	}
 
 	if (isMe.value && $i.policies.chatAvailability === 'available') {
 		menu.push({ type: 'divider' }, {
