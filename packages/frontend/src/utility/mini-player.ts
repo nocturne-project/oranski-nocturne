@@ -199,8 +199,11 @@ export function onEnded(): void {
 }
 
 export function onError(): void {
-	if (currentTrack() == null) return;
-	miniPlayer.failed = true;
+	const track = currentTrack();
+	if (track == null) return;
+	// プレイリストでは、再生できない曲を外して次へ進む(1 曲だけなら失敗を知らせる)
+	if (track.playlist != null && miniPlayer.queue.length > 1) drop(track);
+	else miniPlayer.failed = true;
 }
 
 export function closeMiniPlayer(): void {

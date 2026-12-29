@@ -153,22 +153,36 @@ export class PlaylistService {
 	@bindThis
 	public async list(me: MiUser) {
 		const playlists = await this.playlistsRepository.find({ where: { userId: me.id }, order: { id: 'DESC' } });
-		// 一覧のアイコンは、いま見られる曲の多い方で決める(動画が半分より多ければ動画、空は null)
-		return await Promise.all(playlists.map(async p => ({ ...await this.packSummary(p), kind: await this.majorKind(p.id, me.id) })));
+		return await Promise.all(playlists.map(async p => ({ ...await this.packSummary(p), ...await this.overview(p.id, me.id) })));
 	}
 
+	/**
+	 * 一覧に出すアイコンの種類とカバー。どちらも、いま見られる曲だけで決める。
+	 * 種類は多い方(動画が半分より多ければ動画、空は null)。カバーは CW の無い動画のサムネイルを 4 枚まで
+	 */
 	@bindThis
-	private async majorKind(playlistId: string, meId: MiUser['id']): Promise<'audio' | 'video' | null> {
-		const items = await this.playlistItemsRepository.find({ where: { playlistId }, relations: { file: true, note: { user: true } } });
+	private async overview(playlistId: string, meId: MiUser['id']) {
+		const items = await this.playlistItemsRepository.find({
+			where: { playlistId },
+			relations: { file: true, note: { user: true } },
+			order: { position: 'ASC', id: 'ASC' },
+		});
+		const covers = new Map<string, { id: string; thumbnailUrl: string; isSensitive: boolean }>();
 		let total = 0;
 		let videos = 0;
 		for (const item of items) {
 			if (item.note == null || item.file == null || !await this.isNoteAvailable(item.note, item.fileId, meId)) continue;
 			total++;
-			if (item.file.type.startsWith('video/')) videos++;
+			if (!item.file.type.startsWith('video/')) continue;
+			videos++;
+			const thumbnailUrl = item.note.cw == null ? this.driveFileEntityService.getThumbnailUrl(item.file) : null;
+			if (thumbnailUrl != null) covers.set(item.fileId, { id: item.fileId, thumbnailUrl, isSensitive: item.file.isSensitive });
 		}
-		if (total === 0) return null;
-		return videos > total - videos ? 'video' : 'audio';
+		return {
+			kind: total === 0 ? null : videos > total - videos ? 'video' as const : 'audio' as const,
+			// 閲覧注意は後ろに回す(隠して見せるので、ほかのサムネイルがあればそちらを使う)
+			covers: [...covers.values()].sort((a, b) => Number(a.isSensitive) - Number(b.isSensitive)).slice(0, 4),
+		};
 	}
 
 	@bindThis

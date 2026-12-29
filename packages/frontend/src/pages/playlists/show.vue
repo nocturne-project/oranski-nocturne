@@ -13,10 +13,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<span>{{ i18n.ts._playlist.deniedDescription }}</span>
 		</div>
 		<div v-else class="_gaps">
-			<div>
-				<b :class="$style.name">{{ playlist.name }}</b>
-				<div :class="$style.meta">
-					<MkA :to="userPage(playlist.user)"><MkUserName :user="playlist.user"/></MkA>・{{ i18n.tsx._playlist.count({ n: playlist.items.length }) }}・{{ visibilityLabel(playlist.visibility) }}
+			<div :class="$style.head">
+				<MkPlaylistCover :class="$style.headCover" :images="headImages" icon="ti-playlist" :seed="playlist.id" data-playlist-head-cover/>
+				<div :class="$style.headText">
+					<b :class="$style.name">{{ playlist.name }}</b>
+					<div :class="$style.meta">
+						<MkA :to="userPage(playlist.user)"><MkUserName :user="playlist.user"/></MkA>・{{ i18n.tsx._playlist.count({ n: playlist.items.length }) }}・{{ visibilityLabel(playlist.visibility) }}
+					</div>
 				</div>
 			</div>
 
@@ -25,6 +28,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkButton rounded :disabled="available.length === 0" data-playlist-shuffle @click="play(0, true)"><i class="ti ti-arrows-shuffle"></i> {{ i18n.ts._miniPlayer.shuffle }}</MkButton>
 				<MkButton rounded data-playlist-loop @click="cycleLoop"><i class="ti" :class="miniPlayer.loop === 'one' ? 'ti-repeat-once' : 'ti-repeat'"></i> {{ loopLabel }}</MkButton>
 			</div>
+
+			<!-- 曲が無いうちは、閲覧範囲の設定より先に追加のしかたを見せる -->
+			<MkPlaylistHowTo v-if="playlist.isOwner && playlist.items.length === 0" prominent/>
 
 			<div v-if="playlist.isOwner" class="_panel" :class="$style.share">
 				<div>{{ i18n.ts._playlist.whoCanSee }}</div>
@@ -46,10 +52,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</div>
 
-			<div v-if="playlist.items.length === 0" :class="$style.meta">{{ i18n.ts._playlist.howToAdd }}</div>
 			<div v-for="(item, i) in playlist.items" :key="item.id" class="_panel" :class="$style.item" data-playlist-item :data-available="item.available">
-				<button class="_button" :class="[$style.main, { [$style.current]: item.id === currentItemId }]" :disabled="!item.available" @click="play(available.indexOf(item))">
-					<i class="ti" :class="!item.available ? 'ti-ban' : item.file?.type.startsWith('video') ? 'ti-video' : 'ti-music'"></i>
+				<button class="_button" :class="[$style.main, { [$style.current]: item.id === currentItemId }]" :disabled="!item.available" :aria-current="item.id === currentItemId ? 'true' : undefined" @click="play(available.indexOf(item))">
+					<span :class="$style.thumb">
+						<MkPlaylistCover :class="$style.thumbCover" :images="[thumbnailOf(item).url]" :icon="rowIcon(item)" :seed="item.id"/>
+						<span v-if="item.id === currentItemId" :class="$style.nowPlaying" data-playlist-now>
+							<span :class="[$style.bars, { [$style.barsMoving]: miniPlayer.playing }]"><span></span><span></span><span></span></span>
+						</span>
+						<i v-else-if="item.available" class="ti ti-player-play-filled" :class="$style.playBadge"></i>
+					</span>
 					<span :class="$style.text">
 						<template v-if="item.available">
 							<span>{{ titleOf(item) }}</span>
@@ -61,6 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkA v-if="item.noteId" :class="$style.button" :to="`/notes/${item.noteId}`" :aria-label="i18n.ts.note"><i class="ti ti-external-link"></i></MkA>
 				<button v-if="playlist.isOwner" class="_button" :class="$style.button" :aria-label="i18n.ts.menu" data-playlist-item-menu @click="itemMenu($event, i)"><i class="ti ti-dots"></i></button>
 			</div>
+			<MkPlaylistHowTo v-if="playlist.isOwner && playlist.items.length > 0"/>
 		</div>
 	</div>
 </PageWithHeader>
@@ -72,6 +84,8 @@ import { url } from '@@/js/config.js';
 import type { PlaylistDetail, PlaylistItem, PlaylistVisibility } from '@/utility/playlist.js';
 import MkButton from '@/components/MkButton.vue';
 import MkInfo from '@/components/MkInfo.vue';
+import MkPlaylistCover from '@/components/MkPlaylistCover.vue';
+import MkPlaylistHowTo from '@/components/MkPlaylistHowTo.vue';
 import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
 import { definePage } from '@/page.js';
@@ -79,7 +93,7 @@ import { useRouter } from '@/router.js';
 import { userPage } from '@@/js/user.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { displayFileName, miniPlayer, currentTrack, cycleLoop, playInMiniPlayer } from '@/utility/mini-player.js';
-import { playlistApi, playlistVisibilities, runPlaylistAction, visibilityLabel } from '@/utility/playlist.js';
+import { playlistApi, playlistVisibilities, runPlaylistAction, thumbnailOf, visibilityLabel } from '@/utility/playlist.js';
 
 const props = defineProps<{
 	playlistId: string;
@@ -105,6 +119,14 @@ const shareUrl = computed(() => `${url}/playlists/${props.playlistId}`);
 const available = computed(() => playlist.value?.items.filter(x => x.available) ?? []);
 const currentItemId = computed(() => currentTrack()?.playlistItemId);
 const loopLabel = computed(() => miniPlayer.loop === 'one' ? i18n.ts._miniPlayer.loopOne : miniPlayer.loop === 'all' ? i18n.ts._miniPlayer.loopAll : i18n.ts._miniPlayer.loopOff);
+
+const headImages = computed(() => available.value.map(item => thumbnailOf(item).url));
+
+function rowIcon(item: PlaylistItem): string {
+	if (!item.available) return 'ti-ban';
+	if (thumbnailOf(item).hidden) return 'ti-eye-exclamation';
+	return item.file!.type.startsWith('video') ? 'ti-video' : 'ti-music';
+}
 
 function titleOf(item: PlaylistItem): string {
 	return item.cw != null ? `CW: ${item.cw}` : displayFileName(item.file!.name);
@@ -155,6 +177,7 @@ function move(index: number, delta: number) {
 function itemMenu(ev: MouseEvent, index: number) {
 	const item = playlist.value!.items[index];
 	os.popupMenu([
+		...(item.available ? [{ text: i18n.ts._playlist.playFromHere, icon: 'ti ti-player-play', action: () => play(available.value.indexOf(item)) }] : []),
 		...(index > 0 ? [{ text: i18n.ts._playlist.moveUp, icon: 'ti ti-arrow-up', action: () => move(index, -1) }] : []),
 		...(index < playlist.value!.items.length - 1 ? [{ text: i18n.ts._playlist.moveDown, icon: 'ti ti-arrow-down', action: () => move(index, 1) }] : []),
 		{ text: i18n.ts._playlist.removeItem, icon: 'ti ti-x', danger: true, action: () => act(() => playlistApi('remove-item', { playlistId: props.playlistId, itemId: item.id })) },
@@ -181,8 +204,27 @@ definePage(() => ({
 	font-size: 40px;
 }
 
+.head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.headCover {
+	width: clamp(96px, 32vw, 180px);
+	border-radius: 10px;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+
+.headText {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
 .name {
-	font-size: 1.2em;
+	font-size: 1.3em;
 	overflow-wrap: anywhere;
 }
 
@@ -231,17 +273,96 @@ definePage(() => ({
 .main {
 	flex: 1;
 	min-width: 0;
-	min-height: 56px;
+	min-height: 68px;
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	padding: 8px 12px;
+	padding: 8px;
 	text-align: left;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
 }
 
 .current {
 	color: var(--MI_THEME-accent);
 	font-weight: bold;
+}
+
+.thumb {
+	position: relative;
+	flex: none;
+	width: 52px;
+}
+
+.thumbCover {
+	display: grid;
+	width: 52px;
+}
+
+.playBadge {
+	position: absolute;
+	right: 3px;
+	bottom: 3px;
+	padding: 3px;
+	border-radius: 999px;
+	background: rgb(0 0 0 / 0.6);
+	color: #fff;
+	font-size: 10px;
+}
+
+.nowPlaying {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 8px;
+	background: rgb(0 0 0 / 0.75);
+}
+
+.bars {
+	display: flex;
+	align-items: flex-end;
+	gap: 3px;
+	height: 18px;
+
+	> span {
+		width: 4px;
+		height: 60%;
+		border-radius: 1px;
+		background: #fff;
+
+		&:nth-child(2) {
+			height: 100%;
+		}
+
+		&:nth-child(3) {
+			height: 45%;
+		}
+	}
+}
+
+.barsMoving > span {
+	animation: playlistBar 0.9s ease-in-out infinite alternate;
+
+	&:nth-child(2) {
+		animation-delay: -0.3s;
+	}
+
+	&:nth-child(3) {
+		animation-delay: -0.6s;
+	}
+}
+
+@keyframes playlistBar {
+	from { height: 25%; }
+	to { height: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.barsMoving > span {
+		animation: none;
+	}
 }
 
 .text {

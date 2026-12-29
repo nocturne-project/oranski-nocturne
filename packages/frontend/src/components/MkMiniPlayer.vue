@@ -7,16 +7,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div
 	v-show="track != null"
 	ref="rootEl"
-	:class="[$style.root, { [$style.compact]: miniPlayer.compact }]"
+	:class="[$style.root, miniPlayer.compact ? $style.compact : $style[`size_${size}`]]"
 	:style="{ left: `${position.left}px`, top: `${position.top}px` }"
 	data-mini-player
 	:data-compact="miniPlayer.compact"
+	:data-size="size"
 	@pointerdown="onPointerdown"
 	@click.capture="onClickCapture"
 	@contextmenu.prevent.stop
 >
 	<div v-if="!miniPlayer.compact" :class="$style.header">
 		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
+		<button class="_button" :class="[$style.button, $style.sizeButton]" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><span :class="$style.sizeMark">{{ sizeName }}</span></button>
 		<div :class="$style.source">
 			<MkA v-if="track?.playlist" :class="$style.playlist" :to="`/playlists/${track.playlist.id}`" data-mini-playlist>
 				<span :class="$style.playlistName"><i class="ti ti-playlist"></i><span :class="$style.ellipsis">{{ track.playlist.name }}</span></span>
@@ -24,6 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</MkA>
 			<span v-else :class="$style.handle"></span>
 		</div>
+		<span :class="$style.balance"></span>
 		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
 	</div>
 
@@ -89,7 +92,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue';
 import { i18n } from '@/i18n.js';
 import { miLocalStorage } from '@/local-storage.js';
 import { canRevealFile } from '@/utility/sensitive-file.js';
@@ -109,9 +112,22 @@ const playLabel = computed(() => miniPlayer.playing ? i18n.ts._miniPlayer.pause 
 const loopLabel = computed(() => ({ off: i18n.ts._miniPlayer.loopOff, all: i18n.ts._miniPlayer.loopAll, one: i18n.ts._miniPlayer.loopOne })[miniPlayer.loop]);
 
 // 置き場所は「動ける範囲の中の割合」で覚える(向きや大きさが変わっても画面の中に残る)
-const saved = miLocalStorage.getItemAsJson('miniPlayer') as { x?: number; y?: number; compact?: boolean } | undefined;
+const saved = miLocalStorage.getItemAsJson('miniPlayer') as { x?: number; y?: number; compact?: boolean; size?: string } | undefined;
 const ratio = { x: clamp01(saved?.x ?? 1), y: clamp01(saved?.y ?? 1) };
 miniPlayer.compact = saved?.compact ?? false;
+
+// 大きい表示の大きさ(端末に保存)
+const SIZES = ['small', 'medium', 'large'] as const;
+const size = ref<typeof SIZES[number]>(SIZES.find(x => x === saved?.size) ?? 'medium');
+const sizeName = computed(() => ({ small: i18n.ts.small, medium: i18n.ts.medium, large: i18n.ts.large })[size.value]);
+const sizeText = computed(() => i18n.tsx._miniPlayer.size({ size: sizeName.value }));
+
+function cycleSize(): void {
+	size.value = SIZES[(SIZES.indexOf(size.value) + 1) % SIZES.length];
+	save();
+	nextTick(place);
+}
+
 const position = reactive({ left: -9999, top: -9999 });
 
 function clamp01(v: number): number {
@@ -151,7 +167,7 @@ function place(): void {
 }
 
 function save(): void {
-	miLocalStorage.setItemAsJson('miniPlayer', { x: ratio.x, y: ratio.y, compact: miniPlayer.compact });
+	miLocalStorage.setItemAsJson('miniPlayer', { x: ratio.x, y: ratio.y, compact: miniPlayer.compact, size: size.value });
 }
 
 function onPointerdown(ev: PointerEvent): void {
@@ -273,7 +289,8 @@ onBeforeUnmount(() => {
 	position: fixed;
 	// ページより上、モーダルやメニュー(1000000〜)より下
 	z-index: 900000;
-	width: min(320px, calc(100vw - 16px));
+	// 大きさごとの幅。画面の幅と、横向きで映像が縦にはみ出さない幅で抑える
+	width: min(var(--playerWidth, 360px), calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), max(280px, calc((100dvh - 290px) * 16 / 9)));
 	border-radius: 14px;
 	overflow: clip;
 	background: var(--MI_THEME-panel);
@@ -285,6 +302,85 @@ onBeforeUnmount(() => {
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;
 	cursor: move;
+}
+
+.size_small {
+	--playerWidth: 270px;
+
+	.balance {
+		display: none;
+	}
+}
+
+.size_medium {
+	--playerWidth: 344px;
+}
+
+.size_large {
+	--playerWidth: 100vw;
+}
+
+// 中と大は、操作と文字も大きくする
+.size_large {
+	.titleText {
+		font-size: 19px;
+	}
+
+	.controls .button {
+		width: 52px;
+		height: 52px;
+		font-size: 22px;
+	}
+
+	.controls .playButton {
+		width: 64px;
+		height: 64px;
+		font-size: 30px;
+	}
+}
+
+@media (max-width: 699px) {
+	// スマホは幅に余りが無いので、大は映像の面を縦にも広げる
+	.size_large .stage:not(.stageHidden) {
+		aspect-ratio: 1;
+		height: auto;
+		max-height: max(150px, calc(100dvh - 380px));
+	}
+}
+
+@media (min-width: 700px) {
+	.size_small {
+		--playerWidth: 320px;
+	}
+
+	.size_medium {
+		--playerWidth: 480px;
+	}
+
+	.size_large {
+		--playerWidth: 720px;
+	}
+
+	.size_large .stageAudio {
+		height: min(260px, 30vh);
+	}
+}
+
+.sizeMark {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: solid 2px currentcolor;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+// 見出しを中央に保つための、右側の空き
+.balance {
+	flex: none;
+	width: 44px;
 }
 
 .compact {
