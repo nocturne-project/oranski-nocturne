@@ -300,6 +300,7 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 
 // 相手の発言は「…」が行の右端になる。押す領域が画面の外へ出ないように余白を残す
 .root:not(.isMe) .line {
+	box-sizing: border-box;
 	padding-right: 14px;
 }
 
