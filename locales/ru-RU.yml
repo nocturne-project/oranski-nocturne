@@ -1458,6 +1458,9 @@ _order:
   newest: "Новейшие"
   oldest: "Старейшие"
 _chat:
+  pinMessage: "Закрепить сообщение"
+  unpinMessage: "Открепить сообщение"
+  pinnedMessage: "Закреплённое сообщение"
   messages: "Сообщения"
   noMessagesYet: "Сообщений пока нет"
   newMessage: "Новое сообщение"

@@ -1480,6 +1480,9 @@ _order:
   newest: "从新到旧"
   oldest: "从旧到新"
 _chat:
+  pinMessage: "置顶消息"
+  unpinMessage: "取消置顶消息"
+  pinnedMessage: "置顶的消息"
   messages: "消息"
   noMessagesYet: "还没有消息"
   newMessage: "新消息"

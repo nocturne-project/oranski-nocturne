@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</div>
 	<div v-if="pinned != null" :class="$style.pinned" data-chat-pinned>
 		<button class="_button" :class="$style.pinnedBody" :aria-expanded="expanded" @click="expanded = !expanded">
-			<i class="ti ti-pin" :class="$style.pinIcon" :aria-label="i18n.ts.pinned"></i>
+			<i class="ti ti-pin" :class="$style.pinIcon" :aria-label="i18n.ts._chat.pinnedMessage"></i>
 			<span :class="[$style.pinnedText, { [$style.expanded]: expanded }]"><MkUserName v-if="pinned.fromUser" :user="pinned.fromUser" :class="$style.pinnedName"/> {{ pinnedText }}</span>
 		</button>
 		<button class="_button" :class="$style.pinnedMenu" :title="i18n.ts.menu" :aria-label="i18n.ts.menu" @click="showMenu"><i class="ti ti-dots"></i></button>
@@ -85,7 +85,7 @@ watch(() => props.room.id, () => { online.value = null; fetchOnline(); });
 
 function showMenu(ev: PointerEvent) {
 	os.popupMenu([{
-		text: i18n.ts.unpin,
+		text: i18n.ts._chat.unpinMessage,
 		icon: 'ti ti-pinned-off',
 		action: () => { emit('unpin'); },
 	}], ev.currentTarget ?? ev.target);

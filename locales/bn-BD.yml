@@ -860,6 +860,9 @@ _imageFrameEditor:
   fontSerif: "সেরিফ"
   fontSansSerif: "স্যান্স সেরিফ"
 _chat:
+  pinMessage: "বার্তা পিন করুন"
+  unpinMessage: "বার্তার পিন সরান"
+  pinnedMessage: "পিন করা বার্তা"
   invitations: "আমন্ত্রণ"
   noHistory: "কোনো ইতিহাস নেই"
   members: "সদস্যবৃন্দ"

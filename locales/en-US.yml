@@ -1478,6 +1478,9 @@ _order:
   newest: "Newest First"
   oldest: "Oldest First"
 _chat:
+  pinMessage: "Pin message"
+  unpinMessage: "Unpin message"
+  pinnedMessage: "Pinned message"
   messages: "Messages"
   noMessagesYet: "No messages yet"
   newMessage: "New message"

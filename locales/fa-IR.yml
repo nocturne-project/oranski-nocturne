@@ -320,3 +320,7 @@ _deck:
     direct: "یادداشت مستقیم"
 _moderationLogTypes:
   suspend: "انجماد"
+_chat:
+  pinMessage: "سنجاق کردن پیام"
+  unpinMessage: "برداشتن سنجاق پیام"
+  pinnedMessage: "پیام سنجاق‌شده"

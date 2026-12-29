@@ -1476,6 +1476,9 @@ _order:
   newest: "最新的在前"
   oldest: "最舊的在前"
 _chat:
+  pinMessage: "置頂訊息"
+  unpinMessage: "取消置頂訊息"
+  pinnedMessage: "置頂的訊息"
   messages: "訊息"
   noMessagesYet: "尚無訊息"
   newMessage: "新訊息"

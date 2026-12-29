@@ -112,3 +112,7 @@ _abuseReport:
   _notificationRecipient:
     _recipientType:
       mail: "Imayl"
+_chat:
+  pinMessage: "Senteḍ izen"
+  unpinMessage: "Kkes asenteḍ n yizen"
+  pinnedMessage: "Izen yettwasenṭḍen"

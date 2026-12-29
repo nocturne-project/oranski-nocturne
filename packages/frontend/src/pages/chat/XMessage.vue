@@ -175,7 +175,7 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	if (props.inRoom && !props.isSearchResult && $i.policies.chatAvailability === 'available') {
 		const isPinned = props.pinnedId === props.message.id;
 		menu.push({
-			text: isPinned ? i18n.ts.unpin : i18n.ts.pin,
+			text: isPinned ? i18n.ts._chat.unpinMessage : i18n.ts._chat.pinMessage,
 			icon: isPinned ? 'ti ti-pinned-off' : 'ti ti-pin',
 			action: () => { emit('pin', isPinned ? null : props.message.id); },
 		});

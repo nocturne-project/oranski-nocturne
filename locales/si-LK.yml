@@ -37,3 +37,7 @@ _notification:
 _deck:
   _columns:
     notifications: "දැනුම්දීම්"
+_chat:
+  pinMessage: "පණිවිඩය අමුණන්න"
+  unpinMessage: "පණිවිඩයේ ඇමුණුම ඉවත් කරන්න"
+  pinnedMessage: "ඇමිණූ පණිවිඩය"

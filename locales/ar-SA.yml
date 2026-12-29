@@ -1024,6 +1024,9 @@ _imageFrameEditor:
   fontSerif: "Serif"
   fontSansSerif: "Sans Serif"
 _chat:
+  pinMessage: "تثبيت الرسالة"
+  unpinMessage: "إلغاء تثبيت الرسالة"
+  pinnedMessage: "رسالة مثبتة"
   invitations: "دعوة"
   noHistory: "السجل فارغ"
   members: "الأعضاء"

@@ -564,6 +564,9 @@ _imageEditing:
   _vars:
     filename: "Filnamn"
 _chat:
+  pinMessage: "Fäst meddelande"
+  unpinMessage: "Lossa meddelande"
+  pinnedMessage: "Fäst meddelande"
   invitations: "Inbjudan"
   members: "Medlemmar"
   home: "Hem"

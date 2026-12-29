@@ -1473,6 +1473,9 @@ _order:
   newest: "Найновіші спочатку"
   oldest: "Спочатку старі"
 _chat:
+  pinMessage: "Закріпити повідомлення"
+  unpinMessage: "Відкріпити повідомлення"
+  pinnedMessage: "Закріплене повідомлення"
   messages: "Повідомлення"
   noMessagesYet: "Повідомлень поки немає"
   newMessage: "Нове повідомлення"

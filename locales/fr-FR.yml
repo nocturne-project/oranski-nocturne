@@ -1298,6 +1298,9 @@ _imageFrameEditor:
   fontSerif: "Serif"
   fontSansSerif: "Sans Serif"
 _chat:
+  pinMessage: "Épingler le message"
+  unpinMessage: "Désépingler le message"
+  pinnedMessage: "Message épinglé"
   invitations: "Inviter"
   noHistory: "Pas d'historique"
   members: "Membres"

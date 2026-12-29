@@ -3,3 +3,7 @@ _lang_: "japanski"
 ok: "OK"
 gotIt: "Razumijem"
 cancel: "otkazati"
+_chat:
+  pinMessage: "Prikvači poruku"
+  unpinMessage: "Otkvači poruku"
+  pinnedMessage: "Prikvačena poruka"
