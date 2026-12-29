@@ -1515,6 +1515,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "Цей користувач не приймає особисті повідомлення від усіх."
   chatAllowedUsers: "З ким дозволити переписуватися"
   chatAllowedUsers_note: "Ви можете переписуватися з людьми, яким ви відправили повідомлення, не зважаючи на це налаштування."
+  pinMessage: "Закріпити повідомлення"
+  unpinMessage: "Відкріпити повідомлення"
+  pinnedMessage: "Закріплене повідомлення"
+  showPinnedOnly: "Лише закріплені"
+  showAllMessages: "Усі повідомлення"
+  noPinnedMessages: "Немає закріплених повідомлень"
   _chatAllowedUsers:
     everyone: "Усі"
     followers: "Тільки ваши підписники"

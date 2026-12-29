@@ -1522,6 +1522,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "此用户不接受任何人发起的聊天。"
   chatAllowedUsers: "谁可以发起聊天"
   chatAllowedUsers_note: "主动发起聊天时，对方将不受此设置限制。"
+  pinMessage: "置顶消息"
+  unpinMessage: "取消置顶消息"
+  pinnedMessage: "置顶的消息"
+  showPinnedOnly: "仅显示置顶消息"
+  showAllMessages: "显示全部消息"
+  noPinnedMessages: "没有置顶的消息"
   _chatAllowedUsers:
     everyone: "任何人"
     followers: "仅关注者"

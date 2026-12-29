@@ -103,3 +103,10 @@ _deck:
   _columns:
     notifications: "Értesítések"
     tl: "Idővonal"
+_chat:
+  pinMessage: "Üzenet rögzítése"
+  unpinMessage: "Üzenet rögzítésének feloldása"
+  pinnedMessage: "Rögzített üzenet"
+  showPinnedOnly: "Csak a rögzítettek"
+  showAllMessages: "Összes üzenet"
+  noPinnedMessages: "Nincs rögzített üzenet"

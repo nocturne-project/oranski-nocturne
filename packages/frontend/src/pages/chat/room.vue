@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div :class="$style.chatContainer">
 <PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :back="goBack" :class="$style.scrollArea">
 	<template #headerBottom>
-		<XTop v-if="tab === 'chat' && room != null" :room="room" :pinned="pinned" @unpin="setPinned(null)"/>
+		<XTop v-if="tab === 'chat' && room != null" :room="room"/>
 	</template>
 
 	<div v-if="tab === 'chat'" class="_spacer" style="--MI_SPACER-w: 700px;">
@@ -17,6 +17,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 			</div>
 
 			<MkResult v-else-if="fetchError != null" :type="fetchError"/>
+
+			<MkLoading v-else-if="switchingPinned"/>
+
+			<div v-else-if="messages.length === 0 && pinnedOnly" :class="$style.noPinned">
+				{{ i18n.ts._chat.noPinnedMessages }}
+			</div>
 
 			<div v-else-if="messages.length === 0">
 				<div class="_gaps" style="text-align: center;">
@@ -48,7 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				>
 					<template v-for="row in rows" :key="row.key">
 						<div v-if="row.date" :class="$style.dateDivider">{{ row.date }}</div>
-						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']" :pinnedId="pinned?.id ?? null" @pin="setPinned"/>
+						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']" @pin="setPinned"/>
 					</template>
 				</TransitionGroup>
 			</div>
@@ -154,6 +160,7 @@ export type NormalizedChatMessage = Omit<Misskey.entities.ChatMessageLite, 'from
 	reads?: string[]; // 既読ユーザーIDの配列
 	expiresAt?: string | null;
 	isSystemMessage?: boolean;
+	isPinned?: boolean;
 	meta?: Record<string, any> | null;
 };
 
@@ -196,20 +203,46 @@ const rows = computed(() => {
 	return result;
 });
 const memberCount = ref<number | null>(null);
-const pinned = ref<Misskey.entities.ChatMessageLite | null>(null);
+const pinnedOnly = ref(false);
+const switchingPinned = ref(false);
+let timelineId = 0; // 絞り込みを切り替えた後に、前の読み込みの結果が混ざらないようにする
 
-async function fetchPinned(roomId: string) {
-	const res = await misskeyApi('chat/rooms/pinned-message', { roomId });
-	if (props.roomId === roomId) pinned.value = res.message;
-}
-
-function setPinned(messageId: string | null) {
+// ピン留めだけの表示と通常の表示を切り替える。どちらもサーバーから読み直す
+async function setPinnedOnly(value: boolean) {
 	if (room.value == null) return;
-	os.apiWithDialog('chat/rooms/pin', { roomId: room.value.id, messageId });
+	const id = ++timelineId;
+	pinnedOnly.value = value;
+	switchingPinned.value = true;
+	messages.value = [];
+	canFetchMore.value = false;
+	moreFetching.value = false;
+	try {
+		const LIMIT = 20;
+		const res = await misskeyApi('chat/messages/room-timeline', { roomId: room.value.id, limit: LIMIT, pinnedOnly: value });
+		if (id !== timelineId) return;
+		messages.value = res.map(x => normalizeMessage(x));
+		canFetchMore.value = res.length === LIMIT;
+	} catch {
+		if (id === timelineId) os.alert({ type: 'error', text: i18n.ts.somethingHappened });
+	} finally {
+		if (id === timelineId) switchingPinned.value = false;
+	}
 }
 
-function onPinned(ctx: { message: Misskey.entities.ChatMessageLite | null }) {
-	pinned.value = ctx.message;
+function setPinned(messageId: string, isPinned: boolean) {
+	if (room.value == null) return;
+	os.apiWithDialog('chat/rooms/pin', { roomId: room.value.id, messageId, pinned: isPinned });
+}
+
+function onPinned(ctx: { messageId: string; isPinned: boolean }) {
+	const message = messages.value.find(m => m.id === ctx.messageId);
+	if (message != null) message.isPinned = ctx.isPinned;
+	if (!pinnedOnly.value) return;
+	if (!ctx.isPinned) {
+		messages.value = messages.value.filter(m => m.id !== ctx.messageId);
+	} else if (message == null) {
+		setPinnedOnly(true);
+	}
 }
 
 const SCROLL_HEAD_THRESHOLD = 200;
@@ -408,7 +441,9 @@ function cleanup() {
 
 	// 状態をリセット
 	messages.value = [];
-	pinned.value = null;
+	timelineId++;
+	pinnedOnly.value = false;
+	switchingPinned.value = false;
 	user.value = null;
 	room.value = null;
 	typingUsers.value = [];
@@ -556,7 +591,6 @@ async function initialize() {
 
 		room.value = r;
 		memberCount.value = null;
-		fetchPinned(r.id);
 		misskeyApi('chat/rooms/members', { roomId: r.id, limit: 100 }).then(members => {
 			// owner は members に含まれない
 			memberCount.value = members.length + 1;
@@ -632,6 +666,7 @@ async function fetchMore() {
 	const LIMIT = 30;
 
 	moreFetching.value = true;
+	const id = timelineId;
 
 	const newMessages = props.userId ? await misskeyApi('chat/messages/user-timeline', {
 		userId: user.value!.id,
@@ -640,8 +675,11 @@ async function fetchMore() {
 	}) : await misskeyApi('chat/messages/room-timeline', {
 		roomId: room.value!.id,
 		limit: LIMIT,
+		pinnedOnly: pinnedOnly.value,
 		untilId: messages.value[messages.value.length - 1].id,
 	});
+
+	if (id !== timelineId) return;
 
 	messages.value.push(...newMessages.map(x => normalizeMessage(x)));
 
@@ -681,10 +719,15 @@ function onMessage(message: Misskey.entities.ChatMessageLite) {
 		}
 	}
 
-	messages.value.unshift(normalizeMessage(message));
+	// 絞り込み中は、新しい発言(ピン留めされていない)は並べない。自分が送ったときは通常の表示に戻して見せる
+	if (!pinnedOnly.value) {
+		messages.value.unshift(normalizeMessage(message));
+	} else if (message.fromUserId === $i.id) {
+		setPinnedOnly(false);
+	}
 
 	// TODO: DOM的にバックグラウンドになっていないかどうかも考慮する
-	if (message.fromUserId !== $i.id && !window.document.hidden && isActivated) {
+	if (message.fromUserId !== $i.id && !window.document.hidden && isActivated && !pinnedOnly.value) {
 		console.log('🔍 [DEBUG] Marking message as read:', {
 			messageId: message.id,
 			fromUserId: message.fromUserId,
@@ -730,8 +773,6 @@ function onUpdate(ctx: { messageId: string; meta: Record<string, any> | null }) 
 }
 
 function onDeleted(id: string) {
-	if (pinned.value?.id === id) pinned.value = null;
-
 	// 重複チェック
 	if (processedDeleteIds.has(id)) {
 		console.warn('🔍 [DEBUG] Duplicate delete event received, ignoring:', id);
@@ -1025,9 +1066,6 @@ function notifyNewMessage() {
 }
 
 function onVisibilitychange() {
-	// 裏にいる間の付け外しは配信を取りこぼすので、戻ったら読み直す
-	if (!window.document.hidden && room.value != null) fetchPinned(room.value.id);
-
 	if (window.document.hidden) return;
 	// ページが表示状態になった時に未読メッセージを既読にする
 	markUnreadMessagesAsRead();
@@ -1202,6 +1240,15 @@ const headerActions = computed<PageHeaderItem[]>(() => {
 		return actions;
 	}
 
+	if (room.value != null) {
+		actions.push({
+			icon: 'ti ti-pin',
+			text: pinnedOnly.value ? i18n.ts._chat.showAllMessages : i18n.ts._chat.showPinnedOnly,
+			highlighted: pinnedOnly.value,
+			handler: () => { setPinnedOnly(!pinnedOnly.value); },
+		});
+	}
+
 	actions.push({ icon: 'ti ti-search', text: i18n.ts.search, handler: () => { tab.value = 'search'; } });
 
 	if ($i.policies?.chatAvailability === 'available') {
@@ -1306,6 +1353,10 @@ definePage(computed(() => {
 
 .more {
 	margin: 0 auto;
+}
+
+.noPinned {
+	text-align: center;
 }
 
 // typing表示: bottomAreaの上に浮かせる

@@ -33,7 +33,8 @@ export const paramDef = {
 	type: 'object',
 	properties: {
 		roomId: { type: 'string', format: 'misskey:id' },
-		messageId: { type: 'string', format: 'misskey:id', nullable: true },
+		messageId: { type: 'string', format: 'misskey:id' },
+		pinned: { type: 'boolean', default: true },
 	},
 	required: ['roomId', 'messageId'],
 } as const;
@@ -52,17 +53,12 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw new ApiError(meta.errors.noSuchRoom);
 			}
 
-			if (ps.messageId == null) {
-				await this.chatService.setPinnedMessage(room, null);
-				return;
-			}
-
 			const message = await this.chatService.findMessageById(ps.messageId);
 			if (message == null || message.toRoomId !== room.id || message.isSystemMessage) {
 				throw new ApiError(meta.errors.noSuchMessage);
 			}
 
-			await this.chatService.setPinnedMessage(room, message);
+			await this.chatService.setMessagePinned(message, ps.pinned);
 		});
 	}
 }

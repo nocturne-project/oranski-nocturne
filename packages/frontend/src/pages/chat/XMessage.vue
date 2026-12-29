@@ -31,6 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkMediaList v-if="message.file" :mediaList="[message.file]" :user="message.fromUser"/>
 			</div>
 			<div :class="$style.info">
+				<i v-if="isPinned" class="ti ti-pin" :class="$style.pinIcon" role="img" :aria-label="i18n.ts._chat.pinnedMessage" data-chat-pinned></i>
 				<span v-if="isMe && readCount > 0" :class="$style.read" @click="showReadUsers">{{ inRoom ? `既読 ${readCount}` : '既読' }}</span>
 				<span :title="chatDateTime(message.createdAt)">{{ isSearchResult ? chatDateTime(message.createdAt) : chatTime(message.createdAt) }}</span>
 			</div>
@@ -84,14 +85,14 @@ const props = defineProps<{
 	grouped?: boolean;
 	inRoom?: boolean;
 	showName?: boolean;
-	pinnedId?: string | null;
 }>();
 
 const emit = defineEmits<{
-	(ev: 'pin', messageId: string | null): void;
+	(ev: 'pin', messageId: string, pinned: boolean): void;
 }>();
 
 const isMe = computed(() => props.message.fromUserId === $i.id);
+const isPinned = computed(() => (props.message as any).isPinned === true);
 const meta = computed(() => (props.message as any).meta as Record<string, any> | null | undefined);
 const isStamp = computed(() => meta.value?.type === 'stamp');
 const card = computed(() => ['dice', 'janken', 'roulette', 'poll'].includes(meta.value?.type));
@@ -173,11 +174,10 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	});
 
 	if (props.inRoom && !props.isSearchResult && $i.policies.chatAvailability === 'available') {
-		const isPinned = props.pinnedId === props.message.id;
 		menu.push({
-			text: isPinned ? i18n.ts.unpin : i18n.ts.pin,
-			icon: isPinned ? 'ti ti-pinned-off' : 'ti ti-pin',
-			action: () => { emit('pin', isPinned ? null : props.message.id); },
+			text: isPinned.value ? i18n.ts._chat.unpinMessage : i18n.ts._chat.pinMessage,
+			icon: isPinned.value ? 'ti ti-pinned-off' : 'ti ti-pin',
+			action: () => { emit('pin', props.message.id, !isPinned.value); },
 		});
 	}
 
@@ -353,6 +353,11 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	height: 120px !important;
 	max-width: 200px;
 	object-fit: contain;
+}
+
+.pinIcon {
+	color: var(--MI_THEME-accent);
+	font-size: 12px;
 }
 
 .info {

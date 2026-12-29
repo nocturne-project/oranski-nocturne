@@ -1395,6 +1395,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "このユーザーは誰からのチャットも受け付けとらんみたいやわ。"
   chatAllowedUsers: "チャットしてもええ相手"
   chatAllowedUsers_note: "自分からチャットメッセージを送った相手やったらこの設定に関わらずチャットできるで。"
+  pinMessage: "ピン留めしとく"
+  unpinMessage: "ピン留めやめる"
+  pinnedMessage: "ピン留めしとるメッセージ"
+  showPinnedOnly: "ピン留めだけ見る"
+  showAllMessages: "ぜんぶ見る"
+  noPinnedMessages: "ピン留めしたメッセージはあらへん"
   _chatAllowedUsers:
     followers: "自分のフォロワーだけ"
     following: "自分がフォローしとるユーザーだけ"

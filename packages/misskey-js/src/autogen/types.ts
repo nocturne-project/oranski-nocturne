@@ -1787,15 +1787,6 @@ export type paths = {
          */
         post: operations['chat___rooms___pin'];
     };
-    '/chat/rooms/pinned-message': {
-        /**
-         * chat/rooms/pinned-message
-         * @description No description provided.
-         *
-         *     **Credential required**: *Yes* / **Permission**: *read:chat*
-         */
-        post: operations['chat___rooms___pinned-message'];
-    };
     '/chat/rooms/set-secret-mode': {
         /**
          * chat/rooms/set-secret-mode
@@ -6314,6 +6305,7 @@ export type components = {
             /** Format: date-time */
             expiresAt?: string | null;
             isSystemMessage?: boolean;
+            isPinned?: boolean;
             meta?: Record<string, never> | null;
         };
         ChatRoom: {
@@ -18997,6 +18989,8 @@ export interface operations {
                     untilDate?: number;
                     /** Format: misskey:id */
                     roomId: string;
+                    /** @default false */
+                    pinnedOnly?: boolean;
                 };
             };
         };
@@ -20526,7 +20520,9 @@ export interface operations {
                     /** Format: misskey:id */
                     roomId: string;
                     /** Format: misskey:id */
-                    messageId: string | null;
+                    messageId: string;
+                    /** @default true */
+                    pinned?: boolean;
                 };
             };
         };
@@ -20535,74 +20531,6 @@ export interface operations {
             204: {
                 headers: {
                     [name: string]: unknown;
-                };
-            };
-            /** @description Client error */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    'application/json': components['schemas']['Error'];
-                };
-            };
-            /** @description Authentication error */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    'application/json': components['schemas']['Error'];
-                };
-            };
-            /** @description Forbidden error */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    'application/json': components['schemas']['Error'];
-                };
-            };
-            /** @description I'm Ai */
-            418: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    'application/json': components['schemas']['Error'];
-                };
-            };
-            /** @description Internal server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    'application/json': components['schemas']['Error'];
-                };
-            };
-        };
-    };
-    'chat___rooms___pinned-message': {
-        requestBody: {
-            content: {
-                'application/json': {
-                    /** Format: misskey:id */
-                    roomId: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK (with results) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    'application/json': {
-                        message: components['schemas']['ChatMessageLiteForRoom'] | null;
-                    };
                 };
             };
             /** @description Client error */

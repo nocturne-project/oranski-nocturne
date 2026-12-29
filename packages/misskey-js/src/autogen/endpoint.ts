@@ -292,8 +292,6 @@ import type {
 	ChatRoomsOwnedRequest,
 	ChatRoomsOwnedResponse,
 	ChatRoomsPinRequest,
-	ChatRoomsPinnedMessageRequest,
-	ChatRoomsPinnedMessageResponse,
 	ChatRoomsSetSecretModeRequest,
 	ChatRoomsShowRequest,
 	ChatRoomsShowResponse,
@@ -957,7 +955,6 @@ export type Endpoints = {
 	'chat/rooms/mute': { req: ChatRoomsMuteRequest; res: EmptyResponse };
 	'chat/rooms/owned': { req: ChatRoomsOwnedRequest; res: ChatRoomsOwnedResponse };
 	'chat/rooms/pin': { req: ChatRoomsPinRequest; res: EmptyResponse };
-	'chat/rooms/pinned-message': { req: ChatRoomsPinnedMessageRequest; res: ChatRoomsPinnedMessageResponse };
 	'chat/rooms/set-secret-mode': { req: ChatRoomsSetSecretModeRequest; res: EmptyResponse };
 	'chat/rooms/show': { req: ChatRoomsShowRequest; res: ChatRoomsShowResponse };
 	'chat/rooms/update': { req: ChatRoomsUpdateRequest; res: ChatRoomsUpdateResponse };

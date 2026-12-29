@@ -524,19 +524,11 @@ export class ChatService {
 	}
 
 	@bindThis
-	public async getPinnedMessage(room: MiChatRoom): Promise<MiChatMessage | null> {
-		if (room.pinnedMessageId == null) return null;
-		const message = await this.chatMessagesRepository.findOneBy({ id: room.pinnedMessageId, toRoomId: room.id });
-		// 内緒の会話のメッセージは期限が過ぎたら出さない
-		if (message == null || (message.expiresAt != null && message.expiresAt.getTime() < Date.now())) return null;
-		return message;
-	}
-
-	@bindThis
-	public async setPinnedMessage(room: MiChatRoom, message: MiChatMessage | null) {
-		await this.chatRoomsRepository.update(room.id, { pinnedMessageId: message?.id ?? null });
-		this.globalEventService.publishChatRoomStream(room.id, 'pinned', {
-			message: message ? await this.chatEntityService.packMessageLiteForRoom(message) : null,
+	public async setMessagePinned(message: MiChatMessage, isPinned: boolean) {
+		await this.chatMessagesRepository.update(message.id, { isPinned });
+		this.globalEventService.publishChatRoomStream(message.toRoomId!, 'pinned', {
+			messageId: message.id,
+			isPinned,
 		});
 	}
 
@@ -565,11 +557,17 @@ export class ChatService {
 	}
 
 	@bindThis
-	public async roomTimeline(roomId: MiChatRoom['id'], limit: number, sinceId?: MiChatMessage['id'] | null, untilId?: MiChatMessage['id'] | null) {
+	public async roomTimeline(roomId: MiChatRoom['id'], limit: number, sinceId?: MiChatMessage['id'] | null, untilId?: MiChatMessage['id'] | null, pinnedOnly = false) {
 		const query = this.queryService.makePaginationQuery(this.chatMessagesRepository.createQueryBuilder('message'), sinceId, untilId)
 			.andWhere('message.toRoomId = :roomId', { roomId })
 			.leftJoinAndSelect('message.file', 'file')
 			.leftJoinAndSelect('message.fromUser', 'fromUser');
+
+		if (pinnedOnly) {
+			// 内緒の会話のメッセージは期限が過ぎたら出さない
+			query.andWhere('message.isPinned = TRUE')
+				.andWhere('(message.expiresAt IS NULL OR message.expiresAt > :now)', { now: new Date() });
+		}
 
 		const messages = await query.take(limit).getMany();
 

@@ -1,1 +1,8 @@
 ---
+_chat:
+  pinMessage: "I-pin ang mensahe"
+  unpinMessage: "I-unpin ang mensahe"
+  pinnedMessage: "Naka-pin na mensahe"
+  showPinnedOnly: "Ipakita ang naka-pin lang"
+  showAllMessages: "Ipakita lahat ng mensahe"
+  noPinnedMessages: "Walang naka-pin na mensahe"

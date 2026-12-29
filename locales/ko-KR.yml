@@ -1522,6 +1522,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "이 유저는 다른 사람의 채팅을 받지 않습니다."
   chatAllowedUsers: "채팅을 허용한 상대"
   chatAllowedUsers_note: "내가 채팅 메시지를 보낸 상대와는 이 설정과 상관없이 채팅이 가능합니다."
+  pinMessage: "메시지 고정"
+  unpinMessage: "메시지 고정 해제"
+  pinnedMessage: "고정된 메시지"
+  showPinnedOnly: "고정한 메시지만 보기"
+  showAllMessages: "모든 메시지 보기"
+  noPinnedMessages: "고정된 메시지가 없습니다"
   _chatAllowedUsers:
     everyone: "누구나"
     followers: "자신의 팔로워만"

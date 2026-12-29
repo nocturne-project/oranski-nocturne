@@ -931,6 +931,12 @@ _chat:
   members: "Členovia"
   home: "Domov"
   send: "Poslať"
+  pinMessage: "Pripnúť správu"
+  unpinMessage: "Odopnúť správu"
+  pinnedMessage: "Pripnutá správa"
+  showPinnedOnly: "Zobraziť len pripnuté"
+  showAllMessages: "Zobraziť všetky správy"
+  noPinnedMessages: "Žiadne pripnuté správy"
 _delivery:
   stop: "Zmrazené"
   _type:

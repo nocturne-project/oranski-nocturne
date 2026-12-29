@@ -93,6 +93,12 @@ export class MiChatMessage {
 	})
 	public isSystemMessage: boolean;
 
+	// グループのピン留め。ピン留めしたものだけに絞り込んで表示する
+	@Column('boolean', {
+		default: false,
+	})
+	public isPinned: boolean;
+
 	@Column('jsonb', {
 		nullable: true,
 	})

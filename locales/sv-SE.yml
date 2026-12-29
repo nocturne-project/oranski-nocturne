@@ -568,6 +568,12 @@ _chat:
   members: "Medlemmar"
   home: "Hem"
   send: "Skicka"
+  pinMessage: "Fäst meddelande"
+  unpinMessage: "Lossa meddelande"
+  pinnedMessage: "Fäst meddelande"
+  showPinnedOnly: "Visa bara fästa"
+  showAllMessages: "Visa alla meddelanden"
+  noPinnedMessages: "Inga fästa meddelanden"
 _delivery:
   stop: "Suspenderad"
   _type:

@@ -1525,6 +1525,12 @@ _chat:
   secretTalkConfirmOn: "Enable secret chat? Messages sent will be automatically deleted after 24 hours."
   secretTalkConfirmOff: "Disable secret chat?"
   secretMessage: "Type a secret message... (auto-deleted after 24 hours)"
+  pinMessage: "Pin message"
+  unpinMessage: "Unpin message"
+  pinnedMessage: "Pinned message"
+  showPinnedOnly: "Show pinned only"
+  showAllMessages: "Show all messages"
+  noPinnedMessages: "No pinned messages"
   _chatAllowedUsers:
     everyone: "Everyone"
     followers: "Only your followers"

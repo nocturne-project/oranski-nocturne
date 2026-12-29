@@ -16,3 +16,10 @@ _2fa:
   renewTOTPCancel: "Sispann"
 _widgets:
   profile: "pwofil"
+_chat:
+  pinMessage: "Zepeng mesaj la"
+  unpinMessage: "Retire zepeng sou mesaj la"
+  pinnedMessage: "Mesaj ki zepeng"
+  showPinnedOnly: "Montre sèlman sa ki zepeng yo"
+  showAllMessages: "Montre tout mesaj yo"
+  noPinnedMessages: "Pa gen mesaj ki zepeng"

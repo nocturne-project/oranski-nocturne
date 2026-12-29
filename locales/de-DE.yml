@@ -1502,6 +1502,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "Dieser Benutzer nimmt keine Chats von anderen Benutzern an."
   chatAllowedUsers: "Wem das Chatten erlaubt werden soll"
   chatAllowedUsers_note: "Du kannst unabhängig von dieser Einstellung mit allen Personen chatten, denen du eine Chat-Nachricht gesendet hast."
+  pinMessage: "Nachricht anheften"
+  unpinMessage: "Nachricht lösen"
+  pinnedMessage: "Angeheftete Nachricht"
+  showPinnedOnly: "Nur angeheftete anzeigen"
+  showAllMessages: "Alle Nachrichten anzeigen"
+  noPinnedMessages: "Keine angehefteten Nachrichten"
   _chatAllowedUsers:
     everyone: "Jeder"
     followers: "Nur deine Follower"

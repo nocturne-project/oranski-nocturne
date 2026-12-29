@@ -1029,6 +1029,12 @@ _chat:
   members: "الأعضاء"
   home: "الرئيسي"
   send: "أرسل"
+  pinMessage: "تثبيت الرسالة"
+  unpinMessage: "إلغاء تثبيت الرسالة"
+  pinnedMessage: "رسالة مثبتة"
+  showPinnedOnly: "عرض المثبتة فقط"
+  showAllMessages: "عرض كل الرسائل"
+  noPinnedMessages: "لا توجد رسائل مثبتة"
 _delivery:
   stop: "مُعلّق"
 _initialAccountSetting:

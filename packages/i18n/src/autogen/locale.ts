@@ -5518,6 +5518,10 @@ export interface Locale extends ILocale {
      */
     "chat": string;
     /**
+     * ノクターンゲームズ
+     */
+    "noctuneGames": string;
+    /**
      * ダイレクトメッセージ
      */
     "directMessage": string;
@@ -6152,6 +6156,30 @@ export interface Locale extends ILocale {
          * オンライン
          */
         "onlineMembers": string;
+        /**
+         * ピン留め
+         */
+        "pinMessage": string;
+        /**
+         * ピン留め解除
+         */
+        "unpinMessage": string;
+        /**
+         * ピン留めされたメッセージ
+         */
+        "pinnedMessage": string;
+        /**
+         * ピン留めだけ表示
+         */
+        "showPinnedOnly": string;
+        /**
+         * すべて表示
+         */
+        "showAllMessages": string;
+        /**
+         * ピン留めしたメッセージはありません
+         */
+        "noPinnedMessages": string;
         "_chatAllowedUsers": {
             /**
              * 誰でも
@@ -12330,48 +12358,6 @@ export interface Locale extends ILocale {
          */
         "summaryProxyDescription2": string;
     };
-    "_playlist": {
-        "title": string;
-        "create": string;
-        "name": string;
-        "empty": string;
-        "add": string;
-        "addTo": string;
-        "playAll": string;
-        "rename": string;
-        "moveUp": string;
-        "moveDown": string;
-        "removeItem": string;
-        "unavailable": string;
-        "whoCanSee": string;
-        "copyLink": string;
-        "notPublicNotice": string;
-        "shareFootnote": string;
-        "denied": string;
-        "deniedDescription": string;
-        "alreadyAdded": string;
-        "tooMany": string;
-        "cannotAdd": string;
-        "rateLimit": string;
-        "playFromHere": string;
-        "howToTitle": string;
-        "howToStep": string;
-        "howToNote": string;
-        "count": ParameterizedString<"n">;
-        "deleteConfirm": ParameterizedString<"name">;
-        "_visibility": {
-            "private": string;
-            "followers": string;
-            "mutual": string;
-            "public": string;
-        };
-        "_who": {
-            "private": string;
-            "followers": string;
-            "mutual": string;
-            "public": string;
-        };
-    };
     "_miniPlayer": {
         /**
          * ミニプレイヤーで再生
@@ -12430,13 +12416,163 @@ export interface Locale extends ILocale {
          */
         "loopOne": string;
         /**
-         * このファイルは再生できません
-         */
-        "failed": string;
-        /**
          * プレイヤーの大きさ: {size}(押すと切り替え)
          */
         "size": ParameterizedString<"size">;
+        /**
+         * このファイルは再生できません
+         */
+        "failed": string;
+    };
+    "_playlist": {
+        /**
+         * プレイリスト
+         */
+        "title": string;
+        /**
+         * プレイリストを作る
+         */
+        "create": string;
+        /**
+         * 名前
+         */
+        "name": string;
+        /**
+         * まだプレイリストがありません
+         */
+        "empty": string;
+        /**
+         * {n}件
+         */
+        "count": ParameterizedString<"n">;
+        /**
+         * プレイリストに追加
+         */
+        "add": string;
+        /**
+         * 追加するプレイリスト
+         */
+        "addTo": string;
+        /**
+         * 連続再生
+         */
+        "playAll": string;
+        /**
+         * 名前を変える
+         */
+        "rename": string;
+        /**
+         * 上へ移動
+         */
+        "moveUp": string;
+        /**
+         * 下へ移動
+         */
+        "moveDown": string;
+        /**
+         * このプレイリストから外す
+         */
+        "removeItem": string;
+        /**
+         * プレイリスト「{name}」を削除しますか?
+         */
+        "deleteConfirm": ParameterizedString<"name">;
+        /**
+         * この曲は表示できません
+         */
+        "unavailable": string;
+        /**
+         * 閲覧範囲
+         */
+        "whoCanSee": string;
+        /**
+         * リンクをコピー
+         */
+        "copyLink": string;
+        /**
+         * 公開範囲が「全員」でないと、URLを開いても見られない人がいます
+         */
+        "notPublicNotice": string;
+        /**
+         * ブロックした相手には、公開範囲にかかわらず表示しません。追加や編集ができるのは、あなただけです。
+         */
+        "shareFootnote": string;
+        /**
+         * このプレイリストは見られません
+         */
+        "denied": string;
+        /**
+         * 公開範囲が限られているか、削除されています。見られる人は、ログインしてから開いてください。
+         */
+        "deniedDescription": string;
+        /**
+         * すでに追加されています
+         */
+        "alreadyAdded": string;
+        /**
+         * これ以上は増やせません
+         */
+        "tooMany": string;
+        /**
+         * このファイルは追加できません
+         */
+        "cannotAdd": string;
+        /**
+         * 操作が多すぎます。時間をおいてください
+         */
+        "rateLimit": string;
+        /**
+         * この曲から再生
+         */
+        "playFromHere": string;
+        /**
+         * 曲の追加のしかた
+         */
+        "howToTitle": string;
+        /**
+         * 投稿の動画や音声の右下の「…」を押して、「プレイリストに追加」を選びます。
+         */
+        "howToStep": string;
+        /**
+         * 追加できるのは、パブリックかホームの投稿の動画・音声です。閲覧注意などで隠れているときは、表示してから「…」を押します。
+         */
+        "howToNote": string;
+        "_visibility": {
+            /**
+             * 自分のみ
+             */
+            "private": string;
+            /**
+             * フォローしている人のみ
+             */
+            "followers": string;
+            /**
+             * 相互フォローのみ
+             */
+            "mutual": string;
+            /**
+             * 全員
+             */
+            "public": string;
+        };
+        "_who": {
+            /**
+             * あなた以外は、このURLを開いても見られません。
+             */
+            "private": string;
+            /**
+             * あなたをフォローしている人が、ログインして開くと見られます。ほかの人は見られません。
+             */
+            "followers": string;
+            /**
+             * あなたと相互フォローの人が、ログインして開くと見られます。ほかの人は見られません。
+             */
+            "mutual": string;
+            /**
+             * このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている曲は除きます)。
+             */
+            "public": string;
+        };
     };
     "_mediaControls": {
         /**
@@ -14480,5 +14616,213 @@ export interface Locale extends ILocale {
              */
             "senderHasNoKey": string;
         };
+    };
+    "_termsPage": {
+        /**
+         * 利用規約
+         */
+        "terms": string;
+        /**
+         * ガイドライン
+         */
+        "guideline": string;
+        /**
+         * 更新履歴
+         */
+        "history": string;
+        /**
+         * 第{n}版
+         */
+        "versionN": ParameterizedString<"n">;
+        /**
+         * {date} 公開
+         */
+        "publishedAt": ParameterizedString<"date">;
+        /**
+         * 同意済み
+         */
+        "agreed": string;
+        /**
+         * 前の版との差分
+         */
+        "diffFromPrevious": string;
+        /**
+         * 細かなルールはガイドラインに定めています。本規約とあわせて、必ずご確認ください。
+         */
+        "guidelineLead": string;
+        /**
+         * ガイドラインを読む
+         */
+        "readGuideline": string;
+        /**
+         * まだ公開されていません
+         */
+        "notPublished": string;
+        /**
+         * 利用規約とガイドラインが更新されました
+         */
+        "updated": string;
+        /**
+         * 内容を確認して同意する
+         */
+        "reviewAndAgree": string;
+        /**
+         * 利用規約とガイドラインが
+         * 新しくなりました
+         */
+        "newTitle": string;
+        /**
+         * 追加
+         */
+        "added": string;
+        /**
+         * 変更
+         */
+        "changed": string;
+        /**
+         * 削除
+         */
+        "removed": string;
+        /**
+         * {n} か所
+         */
+        "places": ParameterizedString<"n">;
+        /**
+         * 差分を見る
+         */
+        "seeDiff": string;
+        /**
+         * 全文を読む
+         */
+        "readFull": string;
+        /**
+         * 利用規約とガイドラインを読み、
+         * 同意します
+         */
+        "iAgree": string;
+        /**
+         * 同意して続ける
+         */
+        "agreeAndContinue": string;
+        /**
+         * 同意せずにログアウトする
+         */
+        "logoutWithoutAgree": string;
+        /**
+         * 同意するまで、投稿やリアクションはできません
+         */
+        "blockedNote": string;
+        /**
+         * もどる
+         */
+        "back": string;
+        /**
+         * 現行版
+         */
+        "current": string;
+        /**
+         * あなたは {date} に同意しました
+         */
+        "youAgreedAt": ParameterizedString<"date">;
+        /**
+         * 第{n}版との差分を見る
+         */
+        "diffFrom": ParameterizedString<"n">;
+        /**
+         * この版を読む
+         */
+        "readThisVersion": string;
+        /**
+         * 版の差分
+         */
+        "diffTitle": string;
+        /**
+         * 前の版
+         */
+        "before": string;
+        /**
+         * 後の版
+         */
+        "after": string;
+        /**
+         * すべて
+         */
+        "all": string;
+        /**
+         * この版の要約
+         */
+        "summaryOfVersion": string;
+        /**
+         * 前
+         */
+        "beforeLabel": string;
+        /**
+         * 後
+         */
+        "afterLabel": string;
+        /**
+         * 違いはありません
+         */
+        "noDiff": string;
+        /**
+         * これは過去の版です
+         */
+        "pastVersion": string;
+        /**
+         * {from} から {to} まで
+         */
+        "effectivePeriod": ParameterizedString<"from" | "to">;
+        /**
+         * 現行版を読む
+         */
+        "readCurrent": string;
+        /**
+         * 第{n}版の下書き
+         */
+        "draftOfVersion": ParameterizedString<"n">;
+        /**
+         * 本文
+         */
+        "body": string;
+        /**
+         * 「## 見出し」「### 小見出し」「1. 番号つきの項目」「- 箇条書き」で書きます
+         */
+        "bodyCaption": string;
+        /**
+         * 要約（利用者に表示されます）
+         */
+        "summaryLabel": string;
+        /**
+         * 差分から要約の下書きを作る
+         */
+        "makeSummary": string;
+        /**
+         * 差分を確認する
+         */
+        "checkDiff": string;
+        /**
+         * 下書きを保存
+         */
+        "saveDraft": string;
+        /**
+         * 公開する
+         */
+        "publish": string;
+        /**
+         * 公開すると、全利用者に通知し、再同意を求めます。公開した版は編集できません。
+         */
+        "publishConfirm": string;
+        /**
+         * 公開して通知する
+         */
+        "publishAndNotify": string;
+        /**
+         * 再同意の対象外にするアカウント
+         */
+        "exemptUsers": string;
+        /**
+         * ボットなど、同意の操作ができないアカウントを公開の前に指定してください
+         */
+        "exemptUsersCaption": string;
     };
 }

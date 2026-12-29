@@ -94,3 +94,10 @@ _deck:
     tl: "ಸಮಯಸಾಲು"
     mentions: "ಹೆಸರಿಸಿದ"
     direct: "ನೇರ ಟಿಪ್ಪಣಿಗಳು"
+_chat:
+  pinMessage: "ಸಂದೇಶವನ್ನು ಅಂಟಿಸು"
+  unpinMessage: "ಸಂದೇಶದ ಅಂಟು ತೆಗೆ"
+  pinnedMessage: "ಅಂಟಿಸಿದ ಸಂದೇಶ"
+  showPinnedOnly: "ಅಂಟಿಸಿದವುಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸು"
+  showAllMessages: "ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ತೋರಿಸು"
+  noPinnedMessages: "ಅಂಟಿಸಿದ ಸಂದೇಶಗಳಿಲ್ಲ"

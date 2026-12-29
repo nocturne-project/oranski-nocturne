@@ -851,6 +851,12 @@ _chat:
   members: "A'zolar"
   home: "Bosh sahifa"
   send: "Yuborish"
+  pinMessage: "Xabarni qadash"
+  unpinMessage: "Xabarni qadashdan olib tashlash"
+  pinnedMessage: "Qadalgan xabar"
+  showPinnedOnly: "Faqat qadalganlarni ko‘rsatish"
+  showAllMessages: "Barcha xabarlarni ko‘rsatish"
+  noPinnedMessages: "Qadalgan xabarlar yo‘q"
 _delivery:
   stop: "To'xtatilgan"
   _type:

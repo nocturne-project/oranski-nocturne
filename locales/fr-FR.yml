@@ -1303,6 +1303,12 @@ _chat:
   members: "Membres"
   home: "Principal"
   send: "Envoyer"
+  pinMessage: "Épingler le message"
+  unpinMessage: "Désépingler le message"
+  pinnedMessage: "Message épinglé"
+  showPinnedOnly: "Afficher uniquement les épinglés"
+  showAllMessages: "Afficher tous les messages"
+  noPinnedMessages: "Aucun message épinglé"
 _abuseUserReport:
   forward: "Transférer"
   forwardDescription: "Transférer le signalement vers une instance distante en tant qu'anonyme."

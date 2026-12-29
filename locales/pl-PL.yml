@@ -1059,6 +1059,12 @@ _chat:
   members: "Członkowie"
   home: "Strona główna"
   send: "Wyślij"
+  pinMessage: "Przypnij wiadomość"
+  unpinMessage: "Odepnij wiadomość"
+  pinnedMessage: "Przypięta wiadomość"
+  showPinnedOnly: "Pokaż tylko przypięte"
+  showAllMessages: "Pokaż wszystkie wiadomości"
+  noPinnedMessages: "Brak przypiętych wiadomości"
 _delivery:
   stop: "Zawieszono"
   _type:

@@ -1,3 +1,10 @@
 ---
 _lang_: "la .lojban."
 headlineMisskey: "lo se tcana noi jorne fi loi notci"
+_chat:
+  pinMessage: "Pin message"
+  unpinMessage: "Unpin message"
+  pinnedMessage: "Pinned message"
+  showPinnedOnly: "Show pinned only"
+  showAllMessages: "Show all messages"
+  noPinnedMessages: "No pinned messages"

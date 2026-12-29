@@ -1503,6 +1503,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "Bu kullanıcı kimseyle sohbet etmiyor."
   chatAllowedUsers: "Sohbet etmesine izin verilecek kişiler"
   chatAllowedUsers_note: "Bu ayardan bağımsız olarak, sohbet mesajı gönderdiğin herkesle sohbet edebilirsin."
+  pinMessage: "Mesajı sabitle"
+  unpinMessage: "Mesajın sabitlemesini kaldır"
+  pinnedMessage: "Sabitlenmiş mesaj"
+  showPinnedOnly: "Yalnızca sabitlenenleri göster"
+  showAllMessages: "Tüm mesajları göster"
+  noPinnedMessages: "Sabitlenmiş mesaj yok"
   _chatAllowedUsers:
     everyone: "Herkes"
     followers: "Sadece takipçilerin"

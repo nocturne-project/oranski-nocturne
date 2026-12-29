@@ -1544,6 +1544,12 @@ _chat:
   secretTalkConfirmOff: "内緒の会話を無効にしますか？"
   secretMessage: "内緒のメッセージを入力... (24時間後に自動削除)"
   onlineMembers: "オンライン"
+  pinMessage: "ピン留め"
+  unpinMessage: "ピン留め解除"
+  pinnedMessage: "ピン留めされたメッセージ"
+  showPinnedOnly: "ピン留めだけ表示"
+  showAllMessages: "すべて表示"
+  noPinnedMessages: "ピン留めしたメッセージはありません"
   _chatAllowedUsers:
     everyone: "誰でも"
     followers: "自分のフォロワーのみ"

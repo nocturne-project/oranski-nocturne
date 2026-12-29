@@ -865,6 +865,12 @@ _chat:
   members: "সদস্যবৃন্দ"
   home: "মূল পাতা"
   send: "পাঠান"
+  pinMessage: "বার্তা পিন করুন"
+  unpinMessage: "বার্তার পিন সরান"
+  pinnedMessage: "পিন করা বার্তা"
+  showPinnedOnly: "শুধু পিন করা বার্তা দেখান"
+  showAllMessages: "সব বার্তা দেখান"
+  noPinnedMessages: "কোনো পিন করা বার্তা নেই"
 _delivery:
   stop: "স্থগিত করা হয়েছে"
   _type:

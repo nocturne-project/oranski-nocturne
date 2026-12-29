@@ -224,6 +224,7 @@ export class ChatEntityService {
 			reactions: reactions.filter((r): r is { user: Packed<'UserLite'>; reaction: string; } => r.user != null),
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
+			isPinned: message.isPinned,
 			meta: packMeta(message, options?.meId),
 		};
 	}

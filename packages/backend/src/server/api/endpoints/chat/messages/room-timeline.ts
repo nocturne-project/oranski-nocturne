@@ -46,6 +46,7 @@ export const paramDef = {
 		sinceDate: { type: 'integer' },
 		untilDate: { type: 'integer' },
 		roomId: { type: 'string', format: 'misskey:id' },
+		pinnedOnly: { type: 'boolean', default: false },
 	},
 	required: ['roomId'],
 } as const;
@@ -72,9 +73,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw new ApiError(meta.errors.noSuchRoom);
 			}
 
-			const messages = await this.chatService.roomTimeline(room.id, ps.limit, sinceId, untilId);
+			const messages = await this.chatService.roomTimeline(room.id, ps.limit, sinceId, untilId, ps.pinnedOnly);
 
-			this.chatService.readRoomChatMessage(me.id, room.id);
+			// ピン留めだけの表示では、ほかの新着を読んでいないので既読にしない
+			if (!ps.pinnedOnly) this.chatService.readRoomChatMessage(me.id, room.id);
 
 			return await this.chatEntityService.packMessagesLiteForRoom(messages, me.id);
 		});

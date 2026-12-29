@@ -367,7 +367,8 @@ export type Channels = {
 			message: (payload: ChatMessageLite) => void;
 			deleted: (payload: ChatMessageLite['id']) => void;
 			pinned: (payload: {
-				message: ChatMessageLite | null;
+				messageId: ChatMessageLite['id'];
+				isPinned: boolean;
 			}) => void;
 			react: (payload: {
 				reaction: string;

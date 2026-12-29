@@ -1503,6 +1503,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "ผู้ใช้นี้ไม่รับแชตจากใครเลย"
   chatAllowedUsers: "ผู้ที่อนุญาตให้แชตด้วย"
   chatAllowedUsers_note: "ไม่ว่าจะตั้งค่ายังไง คุณยังสามารถแชตกับคนที่คุณส่งข้อความไปหาได้"
+  pinMessage: "ปักหมุดข้อความ"
+  unpinMessage: "เลิกปักหมุดข้อความ"
+  pinnedMessage: "ข้อความที่ปักหมุด"
+  showPinnedOnly: "แสดงเฉพาะที่ปักหมุด"
+  showAllMessages: "แสดงข้อความทั้งหมด"
+  noPinnedMessages: "ไม่มีข้อความที่ปักหมุด"
   _chatAllowedUsers:
     everyone: "ใครก็ได้หมด"
     followers: "เฉพาะผู้ติดตามเท่านั้น"

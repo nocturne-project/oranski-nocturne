@@ -1519,6 +1519,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "Questa persona non permette di chattare a nessuno."
   chatAllowedUsers: "Persone ammesse alla chat"
   chatAllowedUsers_note: "Puoi chattare con le persone a cui hai già inviato un messaggio, indipendentemente da questa impostazione."
+  pinMessage: "Fissa il messaggio"
+  unpinMessage: "Non fissare più il messaggio"
+  pinnedMessage: "Messaggio fissato"
+  showPinnedOnly: "Mostra solo i fissati"
+  showAllMessages: "Mostra tutti i messaggi"
+  noPinnedMessages: "Nessun messaggio fissato"
   _chatAllowedUsers:
     everyone: "Chiunque"
     followers: "Solo i tuoi Follower"

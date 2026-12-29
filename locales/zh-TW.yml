@@ -1518,6 +1518,12 @@ _chat:
   thisUserNotAllowedChatAnyone: "此使用者不接受來自任何人的聊天訊息。"
   chatAllowedUsers: "允許聊天的對象"
   chatAllowedUsers_note: "無論此設定為何，您仍可與自己曾發送過聊天訊息的對象進行聊天。"
+  pinMessage: "置頂訊息"
+  unpinMessage: "取消置頂訊息"
+  pinnedMessage: "置頂的訊息"
+  showPinnedOnly: "僅顯示置頂訊息"
+  showAllMessages: "顯示全部訊息"
+  noPinnedMessages: "沒有置頂的訊息"
   _chatAllowedUsers:
     everyone: "任何人"
     followers: "追隨自己的使用者"

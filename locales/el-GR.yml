@@ -295,6 +295,12 @@ _imageEditing:
 _chat:
   members: "Μέλη"
   home: "Κεντρικό"
+  pinMessage: "Καρφίτσωμα μηνύματος"
+  unpinMessage: "Ξεκαρφίτσωμα μηνύματος"
+  pinnedMessage: "Καρφιτσωμένο μήνυμα"
+  showPinnedOnly: "Εμφάνιση μόνο καρφιτσωμένων"
+  showAllMessages: "Εμφάνιση όλων των μηνυμάτων"
+  noPinnedMessages: "Δεν υπάρχουν καρφιτσωμένα μηνύματα"
 _email:
   _follow:
     title: "Έχετε ένα νέο ακόλουθο"

@@ -980,6 +980,12 @@ _chat:
   members: "Leden"
   home: "Startpagina"
   send: "Stuur"
+  pinMessage: "Bericht vastmaken"
+  unpinMessage: "Bericht losmaken"
+  pinnedMessage: "Vastgemaakt bericht"
+  showPinnedOnly: "Alleen vastgemaakte tonen"
+  showAllMessages: "Alle berichten tonen"
+  noPinnedMessages: "Geen vastgemaakte berichten"
 _delivery:
   stop: "Opgeschort"
   _type:

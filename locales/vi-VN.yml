@@ -1240,6 +1240,12 @@ _chat:
   members: "Thành viên"
   home: "Trang chính"
   send: "Gửi"
+  pinMessage: "Ghim tin nhắn"
+  unpinMessage: "Bỏ ghim tin nhắn"
+  pinnedMessage: "Tin nhắn đã ghim"
+  showPinnedOnly: "Chỉ hiện tin đã ghim"
+  showAllMessages: "Hiện tất cả tin nhắn"
+  noPinnedMessages: "Không có tin nhắn đã ghim"
 _settings:
   preferencesBanner: "Bạn có thể cấu hình hành vi chung của máy khách theo sở thích của mình."
 _accountSettings:

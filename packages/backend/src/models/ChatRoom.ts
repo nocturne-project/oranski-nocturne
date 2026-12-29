@@ -44,7 +44,7 @@ export class MiChatRoom {
 	})
 	public isSecretMessageMode: boolean;
 
-	// グループ全員へのお知らせとしてピン留めしたメッセージ(1件だけ)。削除されたら読む側で無いものとして扱う
+	// 使っていない(ピン留めは chat_message.isPinned に移した)。以前の値を残すために列は置いておく
 	@Column({
 		...id(), nullable: true,
 	})

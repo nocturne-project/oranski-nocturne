@@ -661,6 +661,12 @@ _chat:
   noHistory: "기록이 없십니다"
   members: "구성원"
   home: "덜머리"
+  pinMessage: "메시지 붙이기"
+  unpinMessage: "메시지 띠기"
+  pinnedMessage: "붙인 메시지"
+  showPinnedOnly: "붙인 것만 보기"
+  showAllMessages: "죄다 보기"
+  noPinnedMessages: "붙인 메시지가 읎십니다"
 _delivery:
   stop: "고만 보내예"
   _type:
