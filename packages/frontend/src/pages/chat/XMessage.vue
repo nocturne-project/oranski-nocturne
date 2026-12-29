@@ -30,16 +30,16 @@ SPDX-License-Identifier: AGPL-3.0-only
 				/>
 				<MkMediaList v-if="message.file" :mediaList="[message.file]" :user="message.fromUser"/>
 			</div>
-			<!-- ホバーの無い端末でも必ず開けるように、メニューの入口は常に出す -->
-			<button class="_button" :class="$style.menuButton" :title="i18n.ts.menu" :aria-label="i18n.ts.menu" data-chat-message-menu @click="showMenu($event)" @contextmenu.stop.prevent="showMenu($event)"><i class="ti ti-dots"></i></button>
 			<div :class="$style.info">
 				<span v-if="isMe && readCount > 0" :class="$style.read" @click="showReadUsers">{{ inRoom ? `既読 ${readCount}` : '既読' }}</span>
 				<span :title="chatDateTime(message.createdAt)">{{ isSearchResult ? chatDateTime(message.createdAt) : chatTime(message.createdAt) }}</span>
 			</div>
+			<!-- ホバーの無い端末でも必ず開けるように、メニューの入口は常に出す -->
+			<button class="_button" :class="$style.menuButton" :title="i18n.ts.menu" :aria-label="i18n.ts.menu" data-chat-message-menu @click="showMenu($event)" @contextmenu.stop.prevent="showMenu($event)"><i class="ti ti-dots"></i></button>
 		</div>
 		<MkUrlPreview v-for="u in urls" :key="u" :url="u" :class="$style.preview"/>
 		<div v-if="reactionGroups.length > 0" :class="$style.reactions">
-			<button v-for="r in reactionGroups" :key="r.reaction" class="_button" :class="[$style.reaction, { [$style.reactionMy]: r.mine }]" @click="toggleReaction(r)">
+			<button v-for="r in reactionGroups" :key="r.reaction" data-chat-reaction class="_button" :class="[$style.reaction, { [$style.reactionMy]: r.mine }]" @click="toggleReaction(r)">
 				<MkReactionIcon :withTooltip="true" :reaction="r.reaction.replace(/^:(\w+):$/, ':$1@.:')" :noStyle="true" :class="$style.reactionIcon"/>
 				<span>{{ r.count }}</span>
 			</button>
@@ -367,14 +367,14 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 	align-items: flex-end;
 }
 
-// 「…」の押す領域は時刻の列に重なるので、既読は上に置いて押せるままにする
+// 「…」の押す領域と近いので、既読は上に置いて押せるままにする
 .read {
 	position: relative;
 	z-index: 2;
 	cursor: pointer;
 }
 
-// 吹き出しのすぐ横、時刻の行と同じ高さに置く。見た目は小さいまま、押す領域 44x44 は吹き出しと反対側(時刻の上)へ広げる
+// 時刻をはさんで吹き出しの反対側、時刻の行と同じ高さに置く。見た目は小さいまま、押す領域 44x44 は外側へ広げる
 .menuButton {
 	position: relative;
 	z-index: 1;
@@ -394,7 +394,7 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 		content: '';
 		position: absolute;
 		bottom: -4px;
-		left: 0;
+		left: -4px; // 時刻との隙間まで使う。0 だと長い受信メッセージで 390px 幅の外へはみ出す
 		width: 44px;
 		height: 44px;
 	}

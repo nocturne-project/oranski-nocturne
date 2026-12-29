@@ -765,8 +765,9 @@ function onReact(ctx: Parameters<Misskey.Channels['chatUser']['events']['react']
 		return;
 	}
 
-	// リアクションIDを記録
+	// リアクションIDを記録(外したあとの付け直しを重複扱いしないよう、反対側の記録は消す)
 	processedReactionIds.add(reactionId);
+	processedReactionIds.delete(`${ctx.messageId}-${ctx.reaction}-${ctx.user?.id || 'self'}-unreact`);
 
 	// 古いリアクションIDを削除（メモリリーク防止）
 	if (processedReactionIds.size > 1000) {
@@ -802,8 +803,9 @@ function onUnreact(ctx: Parameters<Misskey.Channels['chatUser']['events']['unrea
 		return;
 	}
 
-	// リアクションIDを記録
+	// リアクションIDを記録(付け直したあとの取り外しを重複扱いしないよう、反対側の記録は消す)
 	processedReactionIds.add(unreactionId);
+	processedReactionIds.delete(`${ctx.messageId}-${ctx.reaction}-${ctx.user?.id || 'self'}-react`);
 
 	// 古いリアクションIDを削除（メモリリーク防止）
 	if (processedReactionIds.size > 1000) {
@@ -815,10 +817,10 @@ function onUnreact(ctx: Parameters<Misskey.Channels['chatUser']['events']['unrea
 
 	const message = messages.value.find(m => m.id === ctx.messageId);
 	if (message) {
-		const index = message.reactions.findIndex(r => r.reaction === ctx.reaction && r.user.id === ctx.user!.id);
-		if (index !== -1) {
-			message.reactions.splice(index, 1);
-		}
+		// 1対1の配信は user を省略する。リアクションできるのは送り主でない側だけなので、そちらとみなす
+		const reactorId = ctx.user?.id ?? (message.fromUserId === $i.id ? user.value!.id : $i.id);
+		// サーバーは同じ人の同じリアクションをまとめて外す
+		message.reactions = message.reactions.filter(r => !(r.reaction === ctx.reaction && r.user.id === reactorId));
 	}
 }
 
