@@ -381,6 +381,11 @@ if ($i.isSilenced && visibility.value === 'public') {
 	visibility.value = 'home';
 }
 
+// 公開ノートへの返信は、ローカルタイムラインが返信で埋まらないように初期値をホームにする(手で変えられる)
+if (replyTargetNote.value?.visibility === 'public' && visibility.value === 'public') {
+	visibility.value = 'home';
+}
+
 if (targetChannel.value) {
 	visibility.value = 'public';
 	localOnly.value = true; // TODO: チャンネルが連合するようになった折には消す
