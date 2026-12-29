@@ -56,12 +56,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 	<div v-if="look === 'full'" :class="$style.titleRow" data-mini-title-row>
 		<div :class="$style.meta">
-			<MkA v-if="track?.noteId" :class="[$style.titleText, $style.ellipsis]" :to="`/notes/${track.noteId}`">{{ title }}</MkA>
-			<span v-else :class="[$style.titleText, $style.ellipsis]">{{ title }}</span>
-			<span v-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]">{{ track.subtitle }}</span>
+			<MkA v-if="track?.noteId" :class="[$style.titleText, $style.ellipsis]" :to="`/notes/${track.noteId}`"><Mfm :text="title" :plain="true" :author="track?.author"/></MkA>
+			<span v-else :class="[$style.titleText, $style.ellipsis]"><Mfm :text="title" :plain="true" :author="track?.author"/></span>
+			<span v-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]" data-mini-subtitle><MkUserName v-if="track.author" :user="track.author"/><template v-else>{{ track.subtitle }}</template></span>
 			<MkA v-if="track?.playlist" :class="$style.playlist" :to="`/playlists/${track.playlist.id}`" data-mini-playlist>
 				<i class="ti ti-playlist" aria-hidden="true"></i>
-				<span :class="$style.ellipsis">{{ track.playlist.name }}</span>
+				<span :class="$style.ellipsis"><Mfm :text="track.playlist.name" :plain="true" :author="track.playlist.author"/></span>
 				<span :class="$style.position">{{ queuePosition }}</span>
 			</MkA>
 		</div>
@@ -74,9 +74,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-else class="ti" :class="isVideo ? 'ti-movie' : 'ti-music'" aria-hidden="true"></i>
 		</span>
 		<div :class="$style.meta" data-mini-title>
-			<span :class="[$style.foldTitle, $style.ellipsis]">{{ title }}</span>
-			<span v-if="track?.playlist" :class="[$style.subtitle, $style.ellipsis]">{{ track.playlist.name }} {{ queuePosition }}</span>
-			<span v-else-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]">{{ track.subtitle }}</span>
+			<span :class="[$style.foldTitle, $style.ellipsis]"><Mfm :text="title" :plain="true" :author="track?.author"/></span>
+			<span v-if="track?.playlist" :class="[$style.subtitle, $style.ellipsis]"><Mfm :text="track.playlist.name" :plain="true" :author="track.playlist.author"/> {{ queuePosition }}</span>
+			<span v-else-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]"><MkUserName v-if="track.author" :user="track.author"/><template v-else>{{ track.subtitle }}</template></span>
 		</div>
 		<template v-if="look === 'foldMedium'">
 			<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
