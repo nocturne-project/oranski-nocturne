@@ -32,23 +32,33 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<!-- 曲が無いうちは、閲覧範囲の設定より先に追加のしかたを見せる -->
 			<MkPlaylistHowTo v-if="playlist.isOwner && playlist.items.length === 0" prominent/>
 
-			<div v-if="playlist.isOwner" class="_panel" :class="$style.share">
-				<div>{{ i18n.ts._playlist.whoCanSee }}</div>
-				<div :class="$style.visibilities" role="radiogroup">
-					<button v-for="v in playlistVisibilities" :key="v" class="_button" :class="$style.radio" role="radio" :aria-checked="playlist.visibility === v" :data-playlist-visibility="v" @click="setVisibility(v)">
-						<i class="ti" :class="playlist.visibility === v ? 'ti-circle-check-filled' : 'ti-circle'"></i> {{ visibilityLabel(v) }}
-					</button>
-				</div>
-				<div :class="$style.url">{{ shareUrl }}</div>
-				<MkButton primary rounded data-playlist-copy @click="copyToClipboard(shareUrl)"><i class="ti ti-copy"></i> {{ i18n.ts._playlist.copyLink }}</MkButton>
-				<MkInfo :warn="playlist.visibility !== 'public'" data-playlist-notice>
-					<b v-if="playlist.visibility !== 'public'">{{ i18n.ts._playlist.notPublicNotice }}</b>
-					<div>{{ i18n.ts._playlist._who[playlist.visibility] }}</div>
-				</MkInfo>
-				<div :class="$style.meta">{{ i18n.ts._playlist.shareFootnote }}</div>
+			<!-- 閲覧範囲の設定は折りたたむ(今の範囲は閉じていても見える)。リンクのコピーは常に出す -->
+			<div v-if="playlist.isOwner" class="_gaps_s">
+				<MkFolder :canPage="false" data-playlist-share>
+					<template #icon><i class="ti ti-eye"></i></template>
+					<template #label>{{ i18n.ts._playlist.whoCanSee }}</template>
+					<template #suffix>{{ visibilityLabel(playlist.visibility) }}</template>
+
+					<div :class="$style.share">
+						<div :class="$style.visibilities" role="radiogroup">
+							<button v-for="v in playlistVisibilities" :key="v" class="_button" :class="$style.radio" role="radio" :aria-checked="playlist.visibility === v" :data-playlist-visibility="v" @click="setVisibility(v)">
+								<i class="ti" :class="playlist.visibility === v ? 'ti-circle-check-filled' : 'ti-circle'"></i> {{ visibilityLabel(v) }}
+							</button>
+						</div>
+						<div :class="$style.url">{{ shareUrl }}</div>
+						<MkInfo :warn="playlist.visibility !== 'public'" data-playlist-notice>
+							<b v-if="playlist.visibility !== 'public'">{{ i18n.ts._playlist.notPublicNotice }}</b>
+							<div>{{ i18n.ts._playlist._who[playlist.visibility] }}</div>
+						</MkInfo>
+						<div :class="$style.meta">{{ i18n.ts._playlist.shareFootnote }}</div>
+						<div :class="$style.buttons">
+							<MkButton rounded data-playlist-rename @click="rename"><i class="ti ti-pencil"></i> {{ i18n.ts._playlist.rename }}</MkButton>
+							<MkButton rounded danger data-playlist-delete @click="remove"><i class="ti ti-trash"></i> {{ i18n.ts.delete }}</MkButton>
+						</div>
+					</div>
+				</MkFolder>
 				<div :class="$style.buttons">
-					<MkButton rounded data-playlist-rename @click="rename"><i class="ti ti-pencil"></i> {{ i18n.ts._playlist.rename }}</MkButton>
-					<MkButton rounded danger data-playlist-delete @click="remove"><i class="ti ti-trash"></i> {{ i18n.ts.delete }}</MkButton>
+					<MkButton primary rounded data-playlist-copy @click="copyToClipboard(shareUrl)"><i class="ti ti-copy"></i> {{ i18n.ts._playlist.copyLink }}</MkButton>
 				</div>
 			</div>
 
@@ -83,6 +93,7 @@ import { computed, onActivated, onDeactivated, ref, watch } from 'vue';
 import { url } from '@@/js/config.js';
 import type { PlaylistDetail, PlaylistItem, PlaylistVisibility } from '@/utility/playlist.js';
 import MkButton from '@/components/MkButton.vue';
+import MkFolder from '@/components/MkFolder.vue';
 import MkInfo from '@/components/MkInfo.vue';
 import MkPlaylistCover from '@/components/MkPlaylistCover.vue';
 import MkPlaylistHowTo from '@/components/MkPlaylistHowTo.vue';
@@ -289,7 +300,6 @@ definePage(() => ({
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 10px;
-	padding: 12px;
 }
 
 .visibilities {
