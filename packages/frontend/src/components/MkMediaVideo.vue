@@ -305,9 +305,14 @@ defineExpose<MediaComponentExposes>({
 	-webkit-touch-callout: none;
 }
 
-// 2 列以上に並んだ小さい枠では、音量と時間を出さない
+// 狭い枠ではボタンがはみ出さないように、音量の棒(消音は残る)、次に時間を出さない
+@container (max-width: 420px) {
+	.controls :global([data-controls-volume]) {
+		display: none;
+	}
+}
+
 @container (max-width: 279px) {
-	.controls :global([data-controls-volume]),
 	.controls :global([data-controls-time]) {
 		display: none;
 	}
