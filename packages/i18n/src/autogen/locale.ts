@@ -12440,6 +12440,10 @@ export interface Locale extends ILocale {
          * ループ再生
          */
         "loop": string;
+        /**
+         * 全画面表示
+         */
+        "fullscreen": string;
     };
     "_contextMenu": {
         /**

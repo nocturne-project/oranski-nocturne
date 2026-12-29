@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<template #right>
 					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="playFileInMiniPlayer(video, true)"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
 					<button class="_button" :class="$style.barButton" aria-label="menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
-					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts.fullscreen" :title="i18n.ts.fullscreen" data-video-fullscreen @click="toggleFullscreen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
+					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._mediaControls.fullscreen" :title="i18n.ts._mediaControls.fullscreen" data-video-fullscreen @click="toggleFullscreen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
 				</template>
 			</XControls>
 		</div>
