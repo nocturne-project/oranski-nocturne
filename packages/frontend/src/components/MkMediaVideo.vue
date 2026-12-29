@@ -48,7 +48,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
 	</div>
 
-	<div v-else :class="[$style.videoRoot, $style.player, { [$style.native]: useNative }]" data-video-inline @click.stop @keydown.stop @pointermove="showControls">
+	<div v-else :class="[$style.videoRoot, $style.player, { [$style.native]: useNative }]" data-video-inline @click.stop @keydown.stop="showControls" @pointermove="showControls">
 		<video
 			ref="videoEl"
 			:class="$style.video"
@@ -60,22 +60,22 @@ SPDX-License-Identifier: AGPL-3.0-only
 			playsinline
 			webkit-playsinline
 			@click="onVideoClick"
-			@play="showControls"
+			@play="onPlay"
 			@pause="showControls"
 		></video>
 		<div v-if="!useNative" :class="[$style.controls, { [$style.controlsHidden]: !controlsShowing }]" @pointerdown="showControls">
 			<XControls v-if="videoEl != null" v-model:volume="volume" skipAudioCheck>
 				<template #right>
-					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
-					<button class="_button" :class="$style.barButton" aria-label="menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
+					<button class="_button" :class="[$style.barButton, $style.outsideFullscreen]" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
+					<button class="_button" :class="[$style.barButton, $style.outsideFullscreen]" :aria-label="i18n.ts.menu" :title="i18n.ts.menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
 					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._mediaControls.fullscreen" :title="i18n.ts._mediaControls.fullscreen" data-video-fullscreen @click="toggleFullscreen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
 				</template>
 			</XControls>
 		</div>
 		<!-- ブラウザの操作部を使う設定: 全画面はそのボタンから。重ならないように下に並べる -->
 		<div v-else :class="$style.nativeBar">
-			<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
-			<button class="_button" :class="$style.barButton" aria-label="menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
+			<button class="_button" :class="[$style.barButton, $style.outsideFullscreen]" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
+			<button class="_button" :class="[$style.barButton, $style.outsideFullscreen]" :aria-label="i18n.ts.menu" :title="i18n.ts.menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
 		</div>
 		<button v-if="useNative || controlsShowing" :class="[$style.menu, $style.menuTop]" class="_button" @click="hideVideo"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
 	</div>
@@ -140,6 +140,14 @@ async function startInline() {
 	active.value = true;
 	await nextTick();
 	play();
+}
+
+// ノート内で同時に鳴る動画は 1 つ
+function onPlay() {
+	for (const other of window.document.querySelectorAll<HTMLVideoElement>('[data-video-inline] video')) {
+		if (other !== videoEl.value) other.pause();
+	}
+	showControls();
 }
 
 function onVideoClick() {
@@ -266,9 +274,9 @@ defineExpose<MediaComponentExposes>({
 	object-fit: contain;
 }
 
-.player:fullscreen {
-	display: flex;
-	align-items: center;
+// メニューやミニプレイヤーは全画面の要素の外に描かれて見えないので、全画面中は出さない
+.root:fullscreen .outsideFullscreen {
+	display: none;
 }
 
 .native {
