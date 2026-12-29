@@ -12382,7 +12382,7 @@ export interface Locale extends ILocale {
     };
     "_miniPlayer": {
         /**
-         * ミニプレイヤーで再生
+         * メディアプレイヤーで再生
          */
         "open": string;
         /**
@@ -12445,6 +12445,10 @@ export interface Locale extends ILocale {
          * プレイヤーの大きさ: {size}(押すと切り替え)
          */
         "size": ParameterizedString<"size">;
+        /**
+         * 全画面表示
+         */
+        "fullscreen": string;
     };
     "_mediaControls": {
         /**

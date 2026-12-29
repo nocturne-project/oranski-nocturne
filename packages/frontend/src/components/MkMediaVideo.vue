@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</div>
 	</button>
 
-	<div v-else :class="$style.videoRoot" @click="emit('mediaClick', $event)">
+	<div v-else :class="$style.videoRoot" data-video-poster @click="play">
 		<img
 			v-if="video.thumbnailUrl"
 			:class="$style.video"
@@ -36,11 +36,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 		>
 			<source :src="video.url">
 		</video>
-		<div :class="$style.playIconWrapper">
-			<div :class="$style.playIcon">
-				<i class="ti ti-player-play"></i>
-			</div>
-		</div>
+		<button class="_button" :class="$style.playIconWrapper" :title="i18n.ts._miniPlayer.play" :aria-label="i18n.ts._miniPlayer.play" data-video-play @keydown.stop>
+			<span :class="$style.playIcon"><i class="ti ti-player-play" aria-hidden="true"></i></span>
+		</button>
 		<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><i class="ti ti-dots" style="vertical-align: middle;" aria-hidden="true"></i></button>
 		<button :class="[$style.menu, $style.miniButton]" class="_button" :title="i18n.ts._miniPlayer.open" :aria-label="i18n.ts._miniPlayer.open" data-mini-open @click.stop="playFileInMiniPlayer(video, true)" @keydown.stop><i class="ti ti-picture-in-picture-top" style="vertical-align: middle;" aria-hidden="true"></i></button>
 		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
@@ -65,10 +63,6 @@ const props = defineProps<{
 	video: Misskey.entities.DriveFile;
 }>();
 
-const emit = defineEmits<{
-	(event: 'mediaClick', ev: PointerEvent): void;
-}>();
-
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const mediaNote = inject(mediaNoteKey, null);
 const hide = ref(shouldHideFileByDefault(props.video));
@@ -79,6 +73,11 @@ async function reveal() {
 	}
 
 	hide.value = false;
+}
+
+// 再生はメディアプレイヤーで行う(全画面はプレイヤーの全画面ボタンだけ)
+function play() {
+	playFileInMiniPlayer(props.video, true);
 }
 
 function showMenu(ev: PointerEvent) {
@@ -154,6 +153,7 @@ defineExpose<MediaComponentExposes>({
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
+	cursor: pointer;
 }
 
 .video {

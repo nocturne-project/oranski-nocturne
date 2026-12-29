@@ -33,7 +33,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 					:ref="(comp) => { mediaComponents.set(media.id, comp as InstanceType<typeof XVideo> | null); }"
 					:class="$style.media"
 					:video="media"
-					@mediaClick="onMediaClick(media)"
 				/>
 				<XImage
 					v-else-if="media.type.startsWith('image')"

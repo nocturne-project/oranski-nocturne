@@ -3283,7 +3283,7 @@ _urlPreviewSetting:
   summaryProxyDescription2: "プロキシには下記パラメータがクエリ文字列として連携されます。プロキシ側がこれらをサポートしない場合、設定値は無視されます。"
 
 _miniPlayer:
-  open: "ミニプレイヤーで再生"
+  open: "メディアプレイヤーで再生"
   shrink: "小さくする"
   expand: "大きくする"
   play: "再生"
@@ -3299,6 +3299,7 @@ _miniPlayer:
   loopOne: "1曲をループ再生"
   size: "プレイヤーの大きさ: {size}(押すと切り替え)"
   failed: "このファイルは再生できません"
+  fullscreen: "全画面表示"
 
 _playlist:
   title: "プレイリスト"
