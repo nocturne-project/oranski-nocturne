@@ -66,7 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-if="!useNative" :class="[$style.controls, { [$style.controlsHidden]: !controlsShowing }]" @pointerdown="showControls">
 			<XControls v-if="videoEl != null" v-model:volume="volume">
 				<template #right>
-					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="playFileInMiniPlayer(video, true)"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
+					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
 					<button class="_button" :class="$style.barButton" aria-label="menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
 					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._mediaControls.fullscreen" :title="i18n.ts._mediaControls.fullscreen" data-video-fullscreen @click="toggleFullscreen"><i class="ti ti-arrows-maximize" aria-hidden="true"></i></button>
 				</template>
@@ -74,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</div>
 		<!-- ブラウザの操作部を使う設定: 全画面はそのボタンから。重ならないように下に並べる -->
 		<div v-else :class="$style.nativeBar">
-			<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="playFileInMiniPlayer(video, true)"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
+			<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
 			<button class="_button" :class="$style.barButton" aria-label="menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
 		</div>
 		<button v-if="useNative || controlsShowing" :class="[$style.menu, $style.menuTop]" class="_button" @click="hideVideo"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
@@ -159,6 +159,12 @@ function toggleFullscreen() {
 	} else {
 		requestFullscreen({ videoEl: videoEl.value, playerEl: playerEl.value });
 	}
+}
+
+// 位置を引き継いでから、ノート内は止める
+function moveToMiniPlayer() {
+	playFileInMiniPlayer(props.video, true);
+	videoEl.value?.pause();
 }
 
 function hideVideo() {
