@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					:data-kind="p.kind ?? 'empty'"
 				/>
 				<span :class="$style.text">
-					<span>{{ p.name }}</span>
+					<span><Mfm :text="p.name" :plain="true"/></span>
 					<span :class="$style.meta">{{ i18n.tsx._playlist.count({ n: p.itemCount }) }}・{{ visibilityLabel(p.visibility) }}</span>
 				</span>
 			</MkA>
