@@ -9,6 +9,7 @@
 import * as Misskey from 'misskey-js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
+import { shouldHideFileByDefault } from '@/utility/sensitive-file.js';
 import * as os from '@/os.js';
 
 export type PlaylistVisibility = 'private' | 'followers' | 'mutual' | 'public';
@@ -22,6 +23,14 @@ export type Playlist = {
 	itemCount: number;
 	/** 一覧だけ。中身の多い方 */
 	kind?: 'audio' | 'video' | null;
+	/** 一覧だけ。サムネイルのある曲 */
+	covers?: CoverSource[];
+};
+
+export type CoverSource = {
+	id: string;
+	thumbnailUrl: string;
+	isSensitive: boolean;
 };
 
 export type PlaylistItem = {
@@ -50,6 +59,20 @@ export function visibilityLabel(visibility: PlaylistVisibility): string {
 export function playableFiles(note: Misskey.entities.Note): Misskey.entities.DriveFile[] {
 	if (note.visibility !== 'public' && note.visibility !== 'home') return [];
 	return (note.files ?? []).filter(f => f.type.startsWith('audio/') || f.type.startsWith('video/'));
+}
+
+/**
+ * 曲のサムネイル。動画だけが持つ(音声の thumbnailUrl は画像でないことがある)。
+ * CW の付いた曲は出さない。閲覧注意は hidden にして、画像を読み込ませない
+ */
+export function thumbnailOf(item: PlaylistItem): { url: string | null; hidden: boolean } {
+	if (!item.available || item.file == null) return { url: null, hidden: false };
+	if (item.cw != null || shouldHideFileByDefault(item.file)) return { url: null, hidden: true };
+	return { url: item.file.type.startsWith('video/') ? item.file.thumbnailUrl : null, hidden: false };
+}
+
+export function isHiddenCover(cover: CoverSource): boolean {
+	return shouldHideFileByDefault(cover as unknown as Misskey.entities.DriveFile);
 }
 
 function errorText(err: unknown): string {

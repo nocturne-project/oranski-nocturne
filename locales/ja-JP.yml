@@ -3294,6 +3294,7 @@ _miniPlayer:
   loopOff: "ループ再生なし"
   loopAll: "全体をループ再生"
   loopOne: "1曲をループ再生"
+  size: "プレイヤーの大きさ: {size}(押すと切り替え)"
   failed: "このファイルは再生できません"
 
 _playlist:
@@ -3304,7 +3305,6 @@ _playlist:
   count: "{n}件"
   add: "プレイリストに追加"
   addTo: "追加するプレイリスト"
-  howToAdd: "投稿の動画や音声のメニューから追加できます。追加できるのは、パブリックかホームの投稿だけです。"
   playAll: "連続再生"
   rename: "名前を変える"
   moveUp: "上へ移動"
@@ -3322,6 +3322,10 @@ _playlist:
   tooMany: "これ以上は増やせません"
   cannotAdd: "このファイルは追加できません"
   rateLimit: "操作が多すぎます。時間をおいてください"
+  playFromHere: "この曲から再生"
+  howToTitle: "曲の追加のしかた"
+  howToStep: "投稿の動画や音声の右下の「…」を押して、「プレイリストに追加」を選びます。"
+  howToNote: "追加できるのは、パブリックかホームの投稿の動画・音声です。閲覧注意などで隠れているときは、表示してから「…」を押します。"
   _visibility:
     private: "自分のみ"
     followers: "フォローしている人のみ"

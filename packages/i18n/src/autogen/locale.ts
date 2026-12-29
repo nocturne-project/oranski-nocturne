@@ -12333,7 +12333,6 @@ export interface Locale extends ILocale {
         "empty": string;
         "add": string;
         "addTo": string;
-        "howToAdd": string;
         "playAll": string;
         "rename": string;
         "moveUp": string;
@@ -12350,6 +12349,10 @@ export interface Locale extends ILocale {
         "tooMany": string;
         "cannotAdd": string;
         "rateLimit": string;
+        "playFromHere": string;
+        "howToTitle": string;
+        "howToStep": string;
+        "howToNote": string;
         "count": ParameterizedString<"n">;
         "deleteConfirm": ParameterizedString<"name">;
         "_visibility": {
@@ -12426,6 +12429,10 @@ export interface Locale extends ILocale {
          * このファイルは再生できません
          */
         "failed": string;
+        /**
+         * プレイヤーの大きさ: {size}(押すと切り替え)
+         */
+        "size": ParameterizedString<"size">;
     };
     "_mediaControls": {
         /**

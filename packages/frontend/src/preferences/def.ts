@@ -189,11 +189,11 @@ export const PREF_DEF = definePreferences({
 		default: [
 			'notifications',
 			'clips',
-			'playlists',
 			'drive',
 			'followRequests',
 			'chat',
 			'noctuneGames',
+			'playlists',
 			'-',
 			'explore',
 			'announcements',
@@ -205,6 +205,10 @@ export const PREF_DEF = definePreferences({
 	},
 	// 左ナビへ「ノクターンゲームズ」を足す移行を済ませたか（utility/noctune-games-nav.ts）
 	noctuneGamesNavAdded: {
+		default: false,
+	},
+	// 左ナビの「プレイリスト」を「ノクターンゲームズ」の下に置く移行を済ませたか（utility/playlists-nav.ts）
+	playlistsNavAdded: {
 		default: false,
 	},
 	statusbars: {
