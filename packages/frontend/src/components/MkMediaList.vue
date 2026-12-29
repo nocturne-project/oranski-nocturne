@@ -33,7 +33,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 					:ref="(comp) => { mediaComponents.set(media.id, comp as InstanceType<typeof XVideo> | null); }"
 					:class="$style.media"
 					:video="media"
-					@mediaClick="onMediaClick(media)"
 				/>
 				<XImage
 					v-else-if="media.type.startsWith('image')"
@@ -143,6 +142,9 @@ function onMediaClick(file: Misskey.entities.DriveFile) {
 }
 
 async function openGallery(id?: string) {
+	// ノート内で再生中の動画は止める(全画面表示と音が重ならないように)
+	gallery.value?.querySelectorAll('video').forEach(v => v.pause());
+
 	if (id == null) {
 		const firstImage = medias.value.previewable[0];
 		if (firstImage == null) return;
