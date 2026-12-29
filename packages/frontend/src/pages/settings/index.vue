@@ -49,7 +49,7 @@ import * as os from '@/os.js';
 import { useRouter } from '@/router.js';
 import { enableAutoBackup, getPreferencesProfileMenu } from '@/preferences/utility.js';
 import { store } from '@/store.js';
-import { signout } from '@/signout.js';
+import { signout, getOtherAccountTokens } from '@/signout.js';
 import { genSearchIndexes } from '@/utility/inapp-search.js';
 import { enableStoragePersistence, getStoragePersistenceStatusRef, storagePersistenceSupported, skipStoragePersistence } from '@/utility/storage.js';
 
@@ -188,6 +188,29 @@ const menuDef = computed<SuperMenuDef[]>(() => [{
 		icon: 'ti ti-power',
 		text: i18n.ts.logout,
 		action: async () => {
+			if (getOtherAccountTokens().length > 0) {
+				const { canceled, result } = await os.actions({
+					type: 'warning',
+					title: i18n.ts.logoutConfirm,
+					text: i18n.ts.logoutMultipleAccountsDescription,
+					actions: [{
+						value: 'current' as const,
+						text: i18n.ts.logoutThisAccountOnly,
+						primary: true,
+					}, {
+						value: 'all' as const,
+						text: i18n.ts.logoutAllAccounts,
+						danger: true,
+					}, {
+						value: 'cancel' as const,
+						text: i18n.ts.cancel,
+					}],
+				});
+				if (canceled || result === 'cancel') return;
+				signout({ all: result === 'all' });
+				return;
+			}
+
 			const { canceled } = await os.confirm({
 				type: 'warning',
 				title: i18n.ts.logoutConfirm,

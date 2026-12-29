@@ -11,7 +11,7 @@ import { customRef, ref, watch, onScopeDispose } from 'vue';
 import type { Ref } from 'vue';
 import { $i } from '@/i.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
-import { get, set } from '@/utility/idb-proxy.js';
+import { del, get, set } from '@/utility/idb-proxy.js';
 import { store } from '@/store.js';
 import { TypedBroadcastChannel as BroadcastChannel } from '@/utility/typed-broadcast-channel.js';
 import { deepClone } from '@/utility/clone.js';
@@ -214,6 +214,17 @@ export class Pizzax<T extends StateDef> {
 					break;
 				}
 			}
+		});
+	}
+
+	/**
+	 * 今のアカウントの、この端末に保存した状態を消す(ログアウト用)
+	 */
+	public clearAccountData(): Promise<void> {
+		return this.addIdbSetJob(async () => {
+			if ($i == null) return;
+			await del(this.deviceAccountStateKeyName);
+			await del(this.registryCacheKeyName);
 		});
 	}
 

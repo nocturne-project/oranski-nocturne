@@ -4025,6 +4025,18 @@ export interface Locale extends ILocale {
      */
     "logoutConfirm": string;
     /**
+     * このアカウントだけ
+     */
+    "logoutThisAccountOnly": string;
+    /**
+     * すべてのアカウント
+     */
+    "logoutAllAccounts": string;
+    /**
+     * このアカウントだけをログアウトすると、ほかのアカウントはログインしたまま残ります。すべてのアカウントからログアウトすると、クライアントの設定情報もブラウザから消去されます。
+     */
+    "logoutMultipleAccountsDescription": string;
+    /**
      * ログアウトするとクライアントの設定情報がブラウザから消去されます。再ログイン時に設定情報を復元できるようにするためには、設定の自動バックアップを有効にしてください。
      */
     "logoutWillClearClientData": string;
