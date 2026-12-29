@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<span :class="$style.dots"><i class="ti ti-dots"></i></span>
 			<span :class="[$style.step, $style.step1]">1</span>
 		</div>
-		<i class="ti ti-arrow-right" :class="$style.arrow"></i>
+		<i class="ti ti-arrow-down" :class="$style.arrow"></i>
 		<div :class="$style.menu">
 			<div :class="$style.menuItem"><i class="ti ti-picture-in-picture-top"></i>{{ i18n.ts._miniPlayer.open }}</div>
 			<div :class="[$style.menuItem, $style.chosen]"><i class="ti ti-playlist-add"></i>{{ i18n.ts._playlist.add }}<span :class="$style.step">2</span></div>
@@ -51,7 +51,7 @@ defineProps<{
 
 .figure {
 	display: flex;
-	flex-wrap: wrap;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	gap: 10px;

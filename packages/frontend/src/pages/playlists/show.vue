@@ -29,6 +29,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<MkButton rounded data-playlist-loop @click="cycleLoop"><i class="ti" :class="miniPlayer.loop === 'one' ? 'ti-repeat-once' : 'ti-repeat'"></i> {{ loopLabel }}</MkButton>
 			</div>
 
+			<!-- 曲が無いうちは、閲覧範囲の設定より先に追加のしかたを見せる -->
+			<MkPlaylistHowTo v-if="playlist.isOwner && playlist.items.length === 0" prominent/>
+
 			<div v-if="playlist.isOwner" class="_panel" :class="$style.share">
 				<div>{{ i18n.ts._playlist.whoCanSee }}</div>
 				<div :class="$style.visibilities" role="radiogroup">
@@ -49,7 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</div>
 			</div>
 
-			<MkPlaylistHowTo v-if="playlist.isOwner && playlist.items.length === 0" prominent/>
 			<div v-for="(item, i) in playlist.items" :key="item.id" class="_panel" :class="$style.item" data-playlist-item :data-available="item.available">
 				<button class="_button" :class="[$style.main, { [$style.current]: item.id === currentItemId }]" :disabled="!item.available" :aria-current="item.id === currentItemId ? 'true' : undefined" @click="play(available.indexOf(item))">
 					<span :class="$style.thumb">
@@ -315,7 +317,7 @@ definePage(() => ({
 	display: grid;
 	place-items: center;
 	border-radius: 8px;
-	background: rgb(0 0 0 / 0.55);
+	background: rgb(0 0 0 / 0.75);
 }
 
 .bars {
