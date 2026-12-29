@@ -17,12 +17,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 	@contextmenu.prevent.stop
 >
 	<div v-if="look === 'full'" :class="$style.header">
-		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
+		<div :class="$style.headerLeft">
+			<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
+			<button class="_button" :class="$style.button" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><i class="ti ti-resize" aria-hidden="true"></i></button>
+		</div>
 		<span :class="$style.handle"></span>
 		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
 	</div>
 	<div v-else-if="look === 'foldLarge'" :class="$style.header">
-		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.expand" :aria-label="i18n.ts._miniPlayer.expand" data-mini-expand @click="miniPlayer.compact = false"><i class="ti ti-arrows-maximize"></i></button>
+		<div :class="$style.headerLeft">
+			<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.expand" :aria-label="i18n.ts._miniPlayer.expand" data-mini-expand @click="miniPlayer.compact = false"><i class="ti ti-arrows-maximize"></i></button>
+			<button class="_button" :class="$style.button" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><i class="ti ti-resize" aria-hidden="true"></i></button>
+		</div>
 		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
 	</div>
 
@@ -59,7 +65,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<span :class="$style.position">{{ queuePosition }}</span>
 			</MkA>
 		</div>
-		<button v-if="miniPlayer.queue.length > 1" class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
 		<button v-if="isVideo && track != null && !needsReveal(track)" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.fullscreen" :aria-label="i18n.ts._miniPlayer.fullscreen" data-mini-fullscreen @click="enterFullscreen"><i class="ti ti-maximize" aria-hidden="true"></i></button>
 	</div>
 
@@ -95,7 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		/>
 		<div :class="$style.times" data-mini-time><span>{{ format(miniPlayer.time) }}</span><span>{{ format(miniPlayer.duration) }}</span></div>
 		<div :class="$style.controls">
-			<button class="_button" :class="$style.button" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><i class="ti ti-resize" aria-hidden="true"></i></button>
+			<button class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.previous" :aria-label="i18n.ts._miniPlayer.previous" data-mini-prev @click="prev"><i class="ti ti-player-skip-back"></i></button>
 			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><svg :class="$style.seekIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5A8.5 8.5 0 1 1 3.5 12M4 3.5v5h5"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
 			<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
@@ -503,7 +508,13 @@ onBeforeUnmount(() => {
 	}
 }
 
+.headerLeft {
+	display: flex;
+	gap: 4px;
+}
+
 .header {
+	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -528,7 +539,9 @@ onBeforeUnmount(() => {
 }
 
 .handle {
-	align-self: center;
+	position: absolute;
+	left: calc(50% - 24px);
+	top: 20px;
 	width: 48px;
 	height: 4px;
 	border-radius: 999px;
