@@ -49,8 +49,11 @@ import MkMediaRange from '@/components/MkMediaRange.vue';
 const props = withDefaults(defineProps<{
 	/** 音量をメディア要素に適用しない（ビジュアライザー用） */
 	externalVolumeControl?: boolean;
+	/** 音声の有無を調べない（動画を複製して再生するため、ノート内の再生では使わない） */
+	skipAudioCheck?: boolean;
 }>(), {
 	externalVolumeControl: false,
+	skipAudioCheck: false,
 });
 
 const volume = defineModel<number>('volume', { required: true });
@@ -335,7 +338,7 @@ function init() {
 	}
 
 	// 音声トラックを持たない動画はGIFのように扱う
-	if (isVideo.value) {
+	if (isVideo.value && !props.skipAudioCheck) {
 		hasAudio(el).then(had => {
 			// 判定を待っている間に teardown / 再 init されている可能性があるので、世代が変わっていたら何もしない
 			if (signal.aborted) return;

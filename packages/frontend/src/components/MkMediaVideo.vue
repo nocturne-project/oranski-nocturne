@@ -64,7 +64,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@pause="showControls"
 		></video>
 		<div v-if="!useNative" :class="[$style.controls, { [$style.controlsHidden]: !controlsShowing }]" @pointerdown="showControls">
-			<XControls v-if="videoEl != null" v-model:volume="volume">
+			<XControls v-if="videoEl != null" v-model:volume="volume" skipAudioCheck>
 				<template #right>
 					<button class="_button" :class="$style.barButton" :aria-label="i18n.ts._miniPlayer.open" :title="i18n.ts._miniPlayer.open" data-mini-open @click="moveToMiniPlayer"><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></button>
 					<button class="_button" :class="$style.barButton" aria-label="menu" @click="showMenu"><i class="ti ti-dots" aria-hidden="true"></i></button>
