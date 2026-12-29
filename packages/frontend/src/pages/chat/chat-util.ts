@@ -4,6 +4,7 @@
  */
 
 import { i18n } from '@/i18n.js';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 
