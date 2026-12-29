@@ -3337,6 +3337,7 @@ _mediaControls:
   pip: "ピクチャインピクチャ"
   playbackRate: "再生速度"
   loop: "ループ再生"
+  fullscreen: "全画面表示"
 
 _contextMenu:
   title: "コンテキストメニュー"

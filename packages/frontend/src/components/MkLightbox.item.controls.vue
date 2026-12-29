@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-else class="ti ti-player-play"></i>
 		</button>
 
-		<div :class="[$style.controlsChild, $style.controlsTime]">{{ hms(elapsedTimeMs) }} / {{ hms(durationMs) }}</div>
+		<div :class="[$style.controlsChild, $style.controlsTime]" data-controls-time>{{ hms(elapsedTimeMs) }} / {{ hms(durationMs) }}</div>
 	</div>
 	<div :class="[$style.controlsChild, $style.controlsCenter]">
 	</div>
@@ -27,10 +27,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<i v-if="volume === 0" class="ti ti-volume-3"></i>
 			<i v-else class="ti ti-volume"></i>
 		</button>
-		<MkMediaRange v-model="volume"/>
+		<MkMediaRange v-model="volume" data-controls-volume/>
 		<button class="_button" :class="$style.controlButton" @click="showMenu">
 			<i class="ti ti-settings"></i>
 		</button>
+		<slot name="right"></slot>
 	</div>
 </div>
 </template>
