@@ -260,6 +260,8 @@ defineExpose<MediaComponentExposes>({
 }
 
 .videoRoot {
+	// MkMediaList が付ける拡大(zoom-in)のカーソルは、動画では使わない
+	cursor: pointer;
 	background: #000;
 	position: relative;
 	width: 100%;
