@@ -304,14 +304,17 @@ onBeforeUnmount(() => {
 }
 
 .size_small {
-	--playerWidth: 280px;
+	--playerWidth: 270px;
 
 	.balance {
 		display: none;
 	}
 }
 
-.size_medium,
+.size_medium {
+	--playerWidth: 344px;
+}
+
 .size_large {
 	--playerWidth: 100vw;
 }
@@ -336,7 +339,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 699px) {
-	// スマホの幅は中で画面いっぱいになるので、大は映像の面を縦に広げる
+	// スマホは幅に余りが無いので、大は映像の面を縦にも広げる
 	.size_large .stage:not(.stageHidden) {
 		aspect-ratio: 1;
 		height: auto;
