@@ -102,7 +102,6 @@ const props = defineProps<{
 	video: Misskey.entities.DriveFile;
 }>();
 
-
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const mediaNote = inject(mediaNoteKey, null);
 const hide = ref(shouldHideFileByDefault(props.video));
