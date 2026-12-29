@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-export class Playlist1798400000000 {
-    name = 'Playlist1798400000000'
+export class Playlist1798500000000 {
+    name = 'Playlist1798500000000'
 
     async up(queryRunner) {
         await queryRunner.query(`CREATE TABLE "playlist" ("id" character varying(32) NOT NULL, "userId" character varying(32) NOT NULL, "name" character varying(100) NOT NULL, "visibility" character varying(16) NOT NULL DEFAULT 'private', CONSTRAINT "PK_playlist_id" PRIMARY KEY ("id"))`);
