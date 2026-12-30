@@ -583,6 +583,8 @@ import type {
 	NotesGlobalTimelineResponse,
 	NotesHighlightIllustrationsRequest,
 	NotesHighlightIllustrationsResponse,
+	NotesHighlightVideosRequest,
+	NotesHighlightVideosResponse,
 	NotesHybridTimelineRequest,
 	NotesHybridTimelineResponse,
 	NotesIllustrationRequest,
@@ -628,6 +630,10 @@ import type {
 	NotesUpdateVisibilityRequest,
 	NotesUserListTimelineRequest,
 	NotesUserListTimelineResponse,
+	NotesVideoRequest,
+	NotesVideoResponse,
+	NotesVideoRankingRequest,
+	NotesVideoRankingResponse,
 	NotificationsCreateRequest,
 	PagePushRequest,
 	PagesCreateRequest,
@@ -1144,6 +1150,7 @@ export type Endpoints = {
 	'notes/featured': { req: NotesFeaturedRequest; res: NotesFeaturedResponse };
 	'notes/global-timeline': { req: NotesGlobalTimelineRequest; res: NotesGlobalTimelineResponse };
 	'notes/highlight-illustrations': { req: NotesHighlightIllustrationsRequest; res: NotesHighlightIllustrationsResponse };
+	'notes/highlight-videos': { req: NotesHighlightVideosRequest; res: NotesHighlightVideosResponse };
 	'notes/hybrid-timeline': { req: NotesHybridTimelineRequest; res: NotesHybridTimelineResponse };
 	'notes/illustration': { req: NotesIllustrationRequest; res: NotesIllustrationResponse };
 	'notes/illustration-ranking': { req: NotesIllustrationRankingRequest; res: NotesIllustrationRankingResponse };
@@ -1170,6 +1177,8 @@ export type Endpoints = {
 	'notes/unrenote': { req: NotesUnrenoteRequest; res: EmptyResponse };
 	'notes/update-visibility': { req: NotesUpdateVisibilityRequest; res: EmptyResponse };
 	'notes/user-list-timeline': { req: NotesUserListTimelineRequest; res: NotesUserListTimelineResponse };
+	'notes/video': { req: NotesVideoRequest; res: NotesVideoResponse };
+	'notes/video-ranking': { req: NotesVideoRankingRequest; res: NotesVideoRankingResponse };
 	'notifications/create': { req: NotificationsCreateRequest; res: EmptyResponse };
 	'notifications/flush': { req: EmptyRequest; res: EmptyResponse };
 	'notifications/mark-all-as-read': { req: EmptyRequest; res: EmptyResponse };

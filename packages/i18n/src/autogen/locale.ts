@@ -1309,6 +1309,34 @@ export interface Locale extends ILocale {
      */
     "popularIllustrationHashtags": string;
     /**
+     * 人気の動画
+     */
+    "popularVideos": string;
+    /**
+     * おすすめの動画
+     */
+    "featuredVideos": string;
+    /**
+     * 新着の動画
+     */
+    "recentVideos": string;
+    /**
+     * 動画ランキング
+     */
+    "videoRanking": string;
+    /**
+     * ノートを開く
+     */
+    "openNote": string;
+    /**
+     * ハイライトから除外する
+     */
+    "excludeVideoFromHighlight": string;
+    /**
+     * このファイルをハイライトから除外しますか？
+     */
+    "excludeVideoFromHighlightConfirm": string;
+    /**
      * 既読
      */
     "messageRead": string;
@@ -6264,6 +6292,38 @@ export interface Locale extends ILocale {
          * {name}さんがピン留めを解除しました
          */
         "userUnpinnedMessage": ParameterizedString<"name">;
+        /**
+         * {name}さんへの返信
+         */
+        "replyingTo": ParameterizedString<"name">;
+        /**
+         * 自分への返信
+         */
+        "replyingToSelf": string;
+        /**
+         * 返信を取り消す
+         */
+        "cancelReply": string;
+        /**
+         * 自分
+         */
+        "repliedToSelf": string;
+        /**
+         * 削除されたメッセージ
+         */
+        "deletedReplyTarget": string;
+        /**
+         * 内緒のメッセージ
+         */
+        "secretReplyTarget": string;
+        /**
+         * 返信先のメッセージは、削除されたか期限が切れています。
+         */
+        "replyTargetGone": string;
+        /**
+         * スタンプ
+         */
+        "stamp": string;
         "_chatAllowedUsers": {
             /**
              * 誰でも

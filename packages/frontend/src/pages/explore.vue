@@ -14,6 +14,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<div v-else-if="tab === 'illustration'">
 		<XIllustration/>
 	</div>
+	<div v-else-if="tab === 'videos'">
+		<XVideos/>
+	</div>
 	<div v-else-if="tab === 'roles'">
 		<XRoles/>
 	</div>
@@ -26,6 +29,7 @@ import XFeatured from './explore.featured.vue';
 import XUsers from './explore.users.vue';
 import XRoles from './explore.roles.vue';
 import XIllustration from './explore.illustration.vue';
+import XVideos from './explore.videos.vue';
 import { definePage } from '@/page.js';
 import { i18n } from '@/i18n.js';
 
@@ -39,7 +43,7 @@ const props = withDefaults(defineProps<{
 const getInitialTab = () => {
 	if (typeof window !== 'undefined' && window.location.hash && window.location.hash.startsWith('#')) {
 		const hashTab = window.location.hash.substring(1);
-		if (['featured', 'users', 'illustration', 'roles'].includes(hashTab)) {
+		if (['featured', 'users', 'illustration', 'videos', 'roles'].includes(hashTab)) {
 			return hashTab;
 		}
 	}
@@ -69,6 +73,10 @@ const headerTabs = computed(() => [{
 	key: 'illustration',
 	icon: 'ti ti-paint',
 	title: i18n.ts.illustrations as string,
+}, {
+	key: 'videos',
+	icon: 'ti ti-movie',
+	title: i18n.ts.videos,
 }, {
 	key: 'roles',
 	icon: 'ti ti-badges',
