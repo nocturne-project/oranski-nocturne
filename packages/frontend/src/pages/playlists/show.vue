@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<PageWithHeader>
+<PageWithHeader :actions="headerActions">
 	<div class="_spacer" style="--MI_SPACER-w: 700px;">
 		<MkLoading v-if="playlist == null && !denied"/>
 		<div v-else-if="playlist == null" :class="$style.denied" data-playlist-denied>
@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div :class="$style.head">
 				<MkPlaylistCover :class="$style.headCover" :images="headImages" icon="ti-playlist" :seed="playlist.id" data-playlist-head-cover/>
 				<div :class="$style.headText">
-					<b :class="$style.name">{{ playlist.name }}</b>
+					<b :class="$style.name"><Mfm :text="playlist.name" :plain="true" :author="playlist.user"/></b>
 					<div :class="$style.meta">
 						<MkA :to="userPage(playlist.user)"><MkUserName :user="playlist.user"/></MkA>・{{ i18n.tsx._playlist.count({ n: playlist.items.length }) }}・{{ visibilityLabel(playlist.visibility) }}
 					</div>
@@ -32,23 +32,33 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<!-- 曲が無いうちは、閲覧範囲の設定より先に追加のしかたを見せる -->
 			<MkPlaylistHowTo v-if="playlist.isOwner && playlist.items.length === 0" prominent/>
 
-			<div v-if="playlist.isOwner" class="_panel" :class="$style.share">
-				<div>{{ i18n.ts._playlist.whoCanSee }}</div>
-				<div :class="$style.visibilities" role="radiogroup">
-					<button v-for="v in playlistVisibilities" :key="v" class="_button" :class="$style.radio" role="radio" :aria-checked="playlist.visibility === v" :data-playlist-visibility="v" @click="setVisibility(v)">
-						<i class="ti" :class="playlist.visibility === v ? 'ti-circle-check-filled' : 'ti-circle'"></i> {{ visibilityLabel(v) }}
-					</button>
-				</div>
-				<div :class="$style.url">{{ shareUrl }}</div>
-				<MkButton primary rounded data-playlist-copy @click="copyToClipboard(shareUrl)"><i class="ti ti-copy"></i> {{ i18n.ts._playlist.copyLink }}</MkButton>
-				<MkInfo :warn="playlist.visibility !== 'public'" data-playlist-notice>
-					<b v-if="playlist.visibility !== 'public'">{{ i18n.ts._playlist.notPublicNotice }}</b>
-					<div>{{ i18n.ts._playlist._who[playlist.visibility] }}</div>
-				</MkInfo>
-				<div :class="$style.meta">{{ i18n.ts._playlist.shareFootnote }}</div>
+			<!-- 閲覧範囲の設定は折りたたむ(今の範囲は閉じていても見える)。リンクのコピーは常に出す -->
+			<div v-if="playlist.isOwner" class="_gaps_s">
+				<MkFolder :canPage="false" data-playlist-share>
+					<template #icon><i class="ti ti-eye"></i></template>
+					<template #label>{{ i18n.ts._playlist.whoCanSee }}</template>
+					<template #suffix>{{ visibilityLabel(playlist.visibility) }}</template>
+
+					<div :class="$style.share">
+						<div :class="$style.visibilities" role="radiogroup">
+							<button v-for="v in playlistVisibilities" :key="v" class="_button" :class="$style.radio" role="radio" :aria-checked="playlist.visibility === v" :data-playlist-visibility="v" @click="setVisibility(v)">
+								<i class="ti" :class="playlist.visibility === v ? 'ti-circle-check-filled' : 'ti-circle'"></i> {{ visibilityLabel(v) }}
+							</button>
+						</div>
+						<div :class="$style.url">{{ shareUrl }}</div>
+						<MkInfo :warn="playlist.visibility !== 'public'" data-playlist-notice>
+							<b v-if="playlist.visibility !== 'public'">{{ i18n.ts._playlist.notPublicNotice }}</b>
+							<div>{{ i18n.ts._playlist._who[playlist.visibility] }}</div>
+						</MkInfo>
+						<div :class="$style.meta">{{ i18n.ts._playlist.shareFootnote }}</div>
+						<div :class="$style.buttons">
+							<MkButton rounded data-playlist-rename @click="rename"><i class="ti ti-pencil"></i> {{ i18n.ts._playlist.rename }}</MkButton>
+							<MkButton rounded danger data-playlist-delete @click="remove"><i class="ti ti-trash"></i> {{ i18n.ts.delete }}</MkButton>
+						</div>
+					</div>
+				</MkFolder>
 				<div :class="$style.buttons">
-					<MkButton rounded data-playlist-rename @click="rename"><i class="ti ti-pencil"></i> {{ i18n.ts._playlist.rename }}</MkButton>
-					<MkButton rounded danger data-playlist-delete @click="remove"><i class="ti ti-trash"></i> {{ i18n.ts.delete }}</MkButton>
+					<MkButton primary rounded data-playlist-copy @click="copyToClipboard(shareUrl)"><i class="ti ti-copy"></i> {{ i18n.ts._playlist.copyLink }}</MkButton>
 				</div>
 			</div>
 
@@ -63,8 +73,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</span>
 					<span :class="$style.text">
 						<template v-if="item.available">
-							<span>{{ titleOf(item) }}</span>
-							<span :class="$style.meta">{{ item.user?.name ?? item.user?.username }}</span>
+							<span data-playlist-item-title><Mfm :text="titleOf(item)" :plain="true" :author="item.user"/></span>
+							<span :class="$style.meta" data-playlist-item-user><MkUserName v-if="item.user" :user="item.user" :nowrap="false"/></span>
 						</template>
 						<span v-else>{{ i18n.ts._playlist.unavailable }}</span>
 					</span>
@@ -79,10 +89,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onActivated, onDeactivated, ref, watch } from 'vue';
 import { url } from '@@/js/config.js';
 import type { PlaylistDetail, PlaylistItem, PlaylistVisibility } from '@/utility/playlist.js';
 import MkButton from '@/components/MkButton.vue';
+import MkFolder from '@/components/MkFolder.vue';
 import MkInfo from '@/components/MkInfo.vue';
 import MkPlaylistCover from '@/components/MkPlaylistCover.vue';
 import MkPlaylistHowTo from '@/components/MkPlaylistHowTo.vue';
@@ -91,6 +102,7 @@ import * as os from '@/os.js';
 import { definePage } from '@/page.js';
 import { useRouter } from '@/router.js';
 import { userPage } from '@@/js/user.js';
+import { useDocumentVisibility } from '@@/js/use-document-visibility.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { displayFileName, miniPlayer, currentTrack, cycleLoop, playInMiniPlayer } from '@/utility/mini-player.js';
 import { playlistApi, playlistVisibilities, runPlaylistAction, thumbnailOf, visibilityLabel } from '@/utility/playlist.js';
@@ -103,17 +115,52 @@ const router = useRouter();
 const playlist = ref<PlaylistDetail | null>(null);
 const denied = ref(false);
 
+let latestLoad = 0;
+
 async function load() {
+	const seq = ++latestLoad;
 	try {
-		playlist.value = await playlistApi<PlaylistDetail>('show', { playlistId: props.playlistId });
+		const res = await playlistApi<PlaylistDetail>('show', { playlistId: props.playlistId });
+		if (seq !== latestLoad) return;
+		playlist.value = res;
 		denied.value = false;
-	} catch {
-		playlist.value = null;
-		denied.value = true;
+	} catch (err) {
+		if (seq !== latestLoad) return;
+		// 取り直しが通信などで失敗しても、出ている一覧は消さない。見られなくなったときだけ消す
+		if (playlist.value == null || (err as { code?: string }).code === 'NO_SUCH_PLAYLIST') {
+			playlist.value = null;
+			denied.value = true;
+		}
+		throw err;
 	}
 }
 
-watch(() => props.playlistId, load, { immediate: true });
+/** 画面の操作なしで取り直すとき。失敗は知らせない */
+function refresh() {
+	load().catch(() => {});
+}
+
+watch(() => props.playlistId, refresh, { immediate: true });
+
+// この画面は KeepAlive で残るので、開き直したときと、アプリに戻ってきたときに取り直す。
+// 一覧を入れ替えるだけなので、スクロール位置と再生中のプレイヤーは変わらない
+let active = true;
+let activatedOnce = false;
+const visibility = useDocumentVisibility();
+
+onActivated(() => {
+	active = true;
+	if (activatedOnce) refresh(); // 最初の表示は上の watch が取る
+	activatedOnce = true;
+});
+
+onDeactivated(() => {
+	active = false;
+});
+
+watch(visibility, v => {
+	if (v === 'visible' && active) refresh();
+});
 
 const shareUrl = computed(() => `${url}/playlists/${props.playlistId}`);
 const available = computed(() => playlist.value?.items.filter(x => x.available) ?? []);
@@ -139,16 +186,17 @@ function play(index: number, shuffle = false) {
 		file: item.file!,
 		title: titleOf(item),
 		subtitle: item.user?.name ?? item.user?.username,
+		author: item.user ?? undefined,
 		noteId: item.noteId,
 		playlistItemId: item.id,
-		playlist: { id: playlistId, name: playlist.value!.name },
+		playlist: { id: playlistId, name: playlist.value!.name, author: playlist.value!.user },
 		verify: () => playlistApi<{ available: boolean }>('check-item', { playlistId, itemId: item.id }).then(r => r.available, err => (err as { code?: string }).code === 'RATE_LIMIT_EXCEEDED'),
 	})), index, { shuffle });
 }
 
 async function act(action: () => Promise<unknown>) {
 	await runPlaylistAction(action);
-	await load();
+	refresh();
 }
 
 function setVisibility(visibility: PlaylistVisibility) {
@@ -167,8 +215,11 @@ async function remove() {
 	if (await runPlaylistAction(() => playlistApi('delete', { playlistId: props.playlistId }))) router.push('/my/playlists' as any);
 }
 
-function move(index: number, delta: number) {
-	const itemIds = playlist.value!.items.map(x => x.id);
+// メニューを開いている間に一覧を取り直すことがあるので、曲は番号でなく ID で探す
+function move(itemId: string, delta: number) {
+	const itemIds = playlist.value?.items.map(x => x.id) ?? [];
+	const index = itemIds.indexOf(itemId);
+	if (index < 0) return;
 	const [id] = itemIds.splice(index, 1);
 	itemIds.splice(index + delta, 0, id);
 	act(() => playlistApi('reorder', { playlistId: props.playlistId, itemIds }));
@@ -177,15 +228,23 @@ function move(index: number, delta: number) {
 function itemMenu(ev: MouseEvent, index: number) {
 	const item = playlist.value!.items[index];
 	os.popupMenu([
-		...(item.available ? [{ text: i18n.ts._playlist.playFromHere, icon: 'ti ti-player-play', action: () => play(available.value.indexOf(item)) }] : []),
-		...(index > 0 ? [{ text: i18n.ts._playlist.moveUp, icon: 'ti ti-arrow-up', action: () => move(index, -1) }] : []),
-		...(index < playlist.value!.items.length - 1 ? [{ text: i18n.ts._playlist.moveDown, icon: 'ti ti-arrow-down', action: () => move(index, 1) }] : []),
+		...(item.available ? [{ text: i18n.ts._playlist.playFromHere, icon: 'ti ti-player-play', action: () => play(available.value.findIndex(x => x.id === item.id)) }] : []),
+		...(index > 0 ? [{ text: i18n.ts._playlist.moveUp, icon: 'ti ti-arrow-up', action: () => move(item.id, -1) }] : []),
+		...(index < playlist.value!.items.length - 1 ? [{ text: i18n.ts._playlist.moveDown, icon: 'ti ti-arrow-down', action: () => move(item.id, 1) }] : []),
 		{ text: i18n.ts._playlist.removeItem, icon: 'ti ti-x', danger: true, action: () => act(() => playlistApi('remove-item', { playlistId: props.playlistId, itemId: item.id })) },
 	], (ev.currentTarget ?? undefined) as HTMLElement | undefined);
 }
 
+const headerActions = computed(() => [{
+	icon: 'ti ti-refresh',
+	text: i18n.ts.reload,
+	handler: () => { os.promiseDialog(load()); },
+}]);
+
 definePage(() => ({
 	title: playlist.value?.name ?? i18n.ts._playlist.title,
+	// 見出しの絵文字は userName の欄を使って画像にする(持ち主はローカルの利用者)
+	userName: playlist.value != null ? { ...playlist.value.user, name: playlist.value.name } : null,
 	icon: 'ti ti-playlist',
 }));
 </script>
@@ -244,7 +303,6 @@ definePage(() => ({
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 10px;
-	padding: 12px;
 }
 
 .visibilities {

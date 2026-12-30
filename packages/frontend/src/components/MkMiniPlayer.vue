@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div
 	v-show="track != null"
 	ref="rootEl"
-	:class="[$style.root, miniPlayer.compact ? $style.compact : $style[`size_${size}`]]"
+	:class="[$style.root, look === 'pill' ? $style.compact : $style.card, look === 'full' ? $style[`size_${size}`] : look === 'pill' ? null : $style.fold]"
 	:style="{ left: `${position.left}px`, top: `${position.top}px` }"
 	data-mini-player
 	:data-compact="miniPlayer.compact"
@@ -16,22 +16,24 @@ SPDX-License-Identifier: AGPL-3.0-only
 	@click.capture="onClickCapture"
 	@contextmenu.prevent.stop
 >
-	<div v-if="!miniPlayer.compact" :class="$style.header">
-		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
-		<button class="_button" :class="[$style.button, $style.sizeButton]" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><span :class="$style.sizeMark">{{ sizeName }}</span></button>
-		<div :class="$style.source">
-			<MkA v-if="track?.playlist" :class="$style.playlist" :to="`/playlists/${track.playlist.id}`" data-mini-playlist>
-				<span :class="$style.playlistName"><i class="ti ti-playlist"></i><span :class="$style.ellipsis">{{ track.playlist.name }}</span></span>
-				<span :class="$style.position">{{ i18n.ts._playlist.title }}・{{ miniPlayer.index + 1 }} / {{ miniPlayer.queue.length }}</span>
-			</MkA>
-			<span v-else :class="$style.handle"></span>
+	<div v-if="look === 'full'" :class="$style.header">
+		<div :class="$style.headerLeft">
+			<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.shrink" :aria-label="i18n.ts._miniPlayer.shrink" @click="miniPlayer.compact = true"><i class="ti ti-arrows-minimize"></i></button>
+			<button class="_button" :class="$style.button" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><i class="ti ti-resize" aria-hidden="true"></i></button>
 		</div>
-		<span :class="$style.balance"></span>
+		<span :class="$style.handle"></span>
+		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
+	</div>
+	<div v-else-if="look === 'foldLarge'" :class="$style.header">
+		<div :class="$style.headerLeft">
+			<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.expand" :aria-label="i18n.ts._miniPlayer.expand" data-mini-expand @click="miniPlayer.compact = false"><i class="ti ti-arrows-maximize"></i></button>
+			<button class="_button" :class="$style.button" :title="sizeText" :aria-label="sizeText" data-mini-size @click="cycleSize"><i class="ti ti-resize" aria-hidden="true"></i></button>
+		</div>
 		<button class="_button" :class="$style.button" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
 	</div>
 
 	<!-- video 要素は音声にも使う。小さい表示でも DOM に残し、見えなくするだけにする -->
-	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: coverArt }]" @click="togglePlay">
+	<div :class="[$style.stage, { [$style.stageHidden]: miniPlayer.compact, [$style.stageAudio]: coverArt }]" @click="onStageClick">
 		<video
 			ref="videoEl"
 			:class="$style.video"
@@ -52,13 +54,39 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</button>
 	</div>
 
-	<div v-if="!miniPlayer.compact" :class="$style.meta">
-		<MkA v-if="track?.noteId" :class="[$style.titleText, $style.ellipsis]" :to="`/notes/${track.noteId}`">{{ title }}</MkA>
-		<span v-else :class="[$style.titleText, $style.ellipsis]">{{ title }}</span>
-		<span v-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]">{{ track.subtitle }}</span>
+	<div v-if="look === 'full'" :class="$style.titleRow" data-mini-title-row>
+		<div :class="$style.meta">
+			<MkA v-if="track?.noteId" :class="[$style.titleText, $style.ellipsis]" :to="`/notes/${track.noteId}`"><Mfm :text="title" :plain="true" :nowrap="true" :author="track?.author"/></MkA>
+			<span v-else :class="[$style.titleText, $style.ellipsis]"><Mfm :text="title" :plain="true" :nowrap="true" :author="track?.author"/></span>
+			<span v-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]" data-mini-subtitle><MkUserName v-if="track.author" :user="track.author"/><template v-else>{{ track.subtitle }}</template></span>
+			<MkA v-if="track?.playlist" :class="$style.playlist" :to="`/playlists/${track.playlist.id}`" data-mini-playlist>
+				<i class="ti ti-playlist" aria-hidden="true"></i>
+				<span :class="$style.ellipsis"><Mfm :text="track.playlist.name" :plain="true" :nowrap="true" :author="track.playlist.author"/></span>
+				<span :class="$style.position">{{ queuePosition }}</span>
+			</MkA>
+		</div>
+		<button v-if="isVideo && track != null && !needsReveal(track)" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.fullscreen" :aria-label="i18n.ts._miniPlayer.fullscreen" data-mini-fullscreen @click="enterFullscreen"><i class="ti ti-maximize" aria-hidden="true"></i></button>
 	</div>
 
-	<div v-if="!miniPlayer.compact" :class="$style.body">
+	<div v-if="look === 'foldLarge' || look === 'foldMedium'" :class="$style.foldRow">
+		<span :class="$style.thumb">
+			<img v-if="thumbnail" :src="thumbnail" alt="" draggable="false"/>
+			<i v-else class="ti" :class="isVideo ? 'ti-movie' : 'ti-music'" aria-hidden="true"></i>
+		</span>
+		<div :class="$style.meta" data-mini-title>
+			<span :class="[$style.foldTitle, $style.ellipsis]"><Mfm :text="title" :plain="true" :nowrap="true" :author="track?.author"/></span>
+			<span v-if="track?.playlist" :class="[$style.subtitle, $style.ellipsis]"><Mfm :text="track.playlist.name" :plain="true" :nowrap="true" :author="track.playlist.author"/> {{ queuePosition }}</span>
+			<span v-else-if="track?.subtitle" :class="[$style.subtitle, $style.ellipsis]"><MkUserName v-if="track.author" :user="track.author"/><template v-else>{{ track.subtitle }}</template></span>
+		</div>
+		<template v-if="look === 'foldMedium'">
+			<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
+			<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.expand" :aria-label="i18n.ts._miniPlayer.expand" data-mini-expand @click="miniPlayer.compact = false"><i class="ti ti-arrows-maximize"></i></button>
+			<button class="_button" :class="[$style.button, $style.closeApart]" :title="i18n.ts.close" :aria-label="i18n.ts.close" data-mini-close @click="closeMiniPlayer"><i class="ti ti-x"></i></button>
+		</template>
+	</div>
+	<div v-if="look === 'foldMedium'" :class="$style.progress" data-mini-progress><div :style="{ width: `${progress}%` }"></div></div>
+
+	<div v-if="look === 'full' || look === 'foldLarge'" :class="$style.body">
 		<div v-if="miniPlayer.failed" :class="$style.failed">{{ i18n.ts._miniPlayer.failed }}</div>
 		<input
 			:class="$style.seek"
@@ -72,17 +100,17 @@ SPDX-License-Identifier: AGPL-3.0-only
 		/>
 		<div :class="$style.times" data-mini-time><span>{{ format(miniPlayer.time) }}</span><span>{{ format(miniPlayer.duration) }}</span></div>
 		<div :class="$style.controls">
-			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
+			<button class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.previous" :aria-label="i18n.ts._miniPlayer.previous" data-mini-prev @click="prev"><i class="ti ti-player-skip-back"></i></button>
-			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><i class="ti ti-rotate"></i><span :class="$style.seekLabel">10</span></button>
+			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><svg :class="$style.seekIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5A8.5 8.5 0 1 1 3.5 12M4 3.5v5h5"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
 			<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.next" :aria-label="i18n.ts._miniPlayer.next" data-mini-next @click="next"><i class="ti ti-player-skip-forward"></i></button>
-			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.forward10" :aria-label="i18n.ts._miniPlayer.forward10" @click="seek(miniPlayer.time + 10)"><i class="ti ti-rotate-clockwise"></i><span :class="$style.seekLabel">10</span></button>
+			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.forward10" :aria-label="i18n.ts._miniPlayer.forward10" @click="seek(miniPlayer.time + 10)"><svg :class="$style.seekIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 8.5A8.5 8.5 0 1 0 20.5 12M20 3.5v5h-5"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
 			<button class="_button" :class="[$style.button, { [$style.on]: miniPlayer.loop !== 'off' }]" :title="loopLabel" :aria-label="loopLabel" data-mini-loop @click="cycleLoop"><i class="ti" :class="miniPlayer.loop === 'one' ? 'ti-repeat-once' : 'ti-repeat'"></i></button>
 		</div>
 	</div>
 
-	<div v-else :class="$style.pill">
+	<div v-if="look === 'pill'" :class="$style.pill">
 		<button class="_button" :class="[$style.button, $style.playButton]" :title="playLabel" :aria-label="playLabel" data-mini-play @click="togglePlay"><i class="ti" :class="miniPlayer.playing ? 'ti-player-pause' : 'ti-player-play'"></i></button>
 		<div :class="$style.time" data-mini-time>{{ format(miniPlayer.time) }} / {{ format(miniPlayer.duration) }}</div>
 		<button class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.expand" :aria-label="i18n.ts._miniPlayer.expand" data-mini-expand @click="miniPlayer.compact = false"><i class="ti ti-arrows-maximize"></i></button>
@@ -118,9 +146,15 @@ miniPlayer.compact = saved?.compact ?? false;
 
 // 大きい表示の大きさ(端末に保存)
 const SIZES = ['small', 'medium', 'large'] as const;
-const size = ref<typeof SIZES[number]>(SIZES.find(x => x === saved?.size) ?? 'medium');
+const size = ref<typeof SIZES[number]>(SIZES.find(x => x === saved?.size) ?? 'large');
 const sizeName = computed(() => ({ small: i18n.ts.small, medium: i18n.ts.medium, large: i18n.ts.large })[size.value]);
 const sizeText = computed(() => i18n.tsx._miniPlayer.size({ size: sizeName.value }));
+
+// 折りたたみ(compact)は、大きさの設定に合わせて 3 通り。小は丸い帯
+const look = computed(() => !miniPlayer.compact ? 'full' : size.value === 'large' ? 'foldLarge' : size.value === 'medium' ? 'foldMedium' : 'pill');
+const queuePosition = computed(() => `${miniPlayer.index + 1} / ${miniPlayer.queue.length}`);
+const thumbnail = computed(() => track.value != null && !needsReveal(track.value) ? track.value.file.thumbnailUrl : null);
+const progress = computed(() => miniPlayer.duration > 0 ? Math.min(100, miniPlayer.time / miniPlayer.duration * 100) : 0);
 
 function cycleSize(): void {
 	size.value = SIZES[(SIZES.indexOf(size.value) + 1) % SIZES.length];
@@ -224,6 +258,24 @@ function onClickCapture(ev: MouseEvent): void {
 	}
 }
 
+// 全画面の間だけブラウザの操作部を出す(iPhone は webkitEnterFullscreen が自前の操作部を持つ)
+function enterFullscreen(): void {
+	const video = videoEl.value as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+	if (video == null) return;
+	if (typeof video.requestFullscreen === 'function') video.requestFullscreen().catch(() => {});
+	else video.webkitEnterFullscreen?.();
+}
+
+function onFullscreenChange(): void {
+	if (videoEl.value) videoEl.value.controls = window.document.fullscreenElement === videoEl.value;
+}
+
+// 全画面の間の操作はブラウザに任せる(二重に切り替わらないようにする)
+function onStageClick(): void {
+	if (window.document.fullscreenElement === videoEl.value && videoEl.value != null) return;
+	togglePlay();
+}
+
 async function reveal(): Promise<void> {
 	const target = track.value;
 	if (target == null || !(await canRevealFile(target.file))) return;
@@ -264,6 +316,7 @@ watch(() => track.value != null, (showing) => {
 
 onMounted(() => {
 	registerMiniPlayerElement(videoEl.value);
+	window.document.addEventListener('fullscreenchange', onFullscreenChange);
 	window.document.body.appendChild(probe);
 	window.addEventListener('resize', place);
 	window.visualViewport?.addEventListener('resize', place);
@@ -274,6 +327,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	registerMiniPlayerElement(null);
+	window.document.removeEventListener('fullscreenchange', onFullscreenChange);
 	probe.remove();
 	stopDrag();
 	if (timer != null) window.clearInterval(timer);
@@ -290,8 +344,8 @@ onBeforeUnmount(() => {
 	// ページより上、モーダルやメニュー(1000000〜)より下
 	z-index: 900000;
 	// 大きさごとの幅。画面の幅と、横向きで映像が縦にはみ出さない幅で抑える
-	width: min(var(--playerWidth, 360px), calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), max(280px, calc((100dvh - 290px) * 16 / 9)));
-	border-radius: 14px;
+	width: min(var(--playerWidth, 360px), calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), max(304px, calc((100dvh - 300px) * 16 / 9 + 34px)));
+	border-radius: 16px;
 	overflow: clip;
 	background: var(--MI_THEME-panel);
 	color: var(--MI_THEME-fg);
@@ -305,10 +359,22 @@ onBeforeUnmount(() => {
 }
 
 .size_small {
-	--playerWidth: 270px;
+	--playerWidth: 304px;
 
-	.balance {
-		display: none;
+	.controls .button {
+		width: 44px;
+		height: 44px;
+	}
+
+	.controls .playButton {
+		width: 48px;
+		height: 48px;
+		font-size: 24px;
+	}
+
+	.controls .seekIcon {
+		width: 28px;
+		height: 28px;
 	}
 }
 
@@ -320,67 +386,31 @@ onBeforeUnmount(() => {
 	--playerWidth: 100vw;
 }
 
-// 中と大は、操作と文字も大きくする
-.size_large {
-	.titleText {
-		font-size: 19px;
-	}
-
+// とても狭い画面は、隣のボタンと重ならない大きさにする
+@media (max-width: 359px) {
 	.controls .button {
-		width: 52px;
-		height: 52px;
-		font-size: 22px;
+		width: 44px;
+		height: 44px;
 	}
 
 	.controls .playButton {
-		width: 64px;
-		height: 64px;
-		font-size: 30px;
-	}
-}
-
-@media (max-width: 699px) {
-	// スマホは幅に余りが無いので、大は映像の面を縦にも広げる
-	.size_large .stage:not(.stageHidden) {
-		aspect-ratio: 1;
-		height: auto;
-		max-height: max(150px, calc(100dvh - 380px));
+		width: 56px;
+		height: 56px;
 	}
 }
 
 @media (min-width: 700px) {
 	.size_small {
-		--playerWidth: 320px;
+		--playerWidth: 344px;
 	}
 
 	.size_medium {
-		--playerWidth: 480px;
+		--playerWidth: 448px;
 	}
 
 	.size_large {
-		--playerWidth: 720px;
+		--playerWidth: 576px;
 	}
-
-	.size_large .stageAudio {
-		height: min(260px, 30vh);
-	}
-}
-
-.sizeMark {
-	display: grid;
-	place-items: center;
-	width: 26px;
-	height: 26px;
-	border: solid 2px currentcolor;
-	border-radius: 6px;
-	font-size: 12px;
-	font-weight: bold;
-}
-
-// 見出しを中央に保つための、右側の空き
-.balance {
-	flex: none;
-	width: 44px;
 }
 
 .compact {
@@ -388,47 +418,131 @@ onBeforeUnmount(() => {
 	border-radius: 999px;
 }
 
-.header {
+.card {
 	display: flex;
-	align-items: center;
-	gap: 4px;
-	padding: 2px 4px;
+	flex-direction: column;
+	gap: 10px;
+	box-sizing: border-box;
+	padding: 8px 16px 12px;
 }
 
-.source {
-	flex: 1;
-	min-width: 0;
+// 折りたたみ(大・中)の幅は大きさの設定によらない
+.fold {
+	--playerWidth: 100vw;
+}
+
+@media (min-width: 700px) {
+	.fold {
+		--playerWidth: 360px;
+	}
+}
+
+.foldRow {
 	display: flex;
-	justify-content: center;
+	align-items: center;
+	gap: 12px;
+}
+
+.thumb {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 96px;
+	height: 54px;
+	border-radius: 8px;
+	overflow: clip;
+	font-size: 22px;
+	color: #fff;
+	background: linear-gradient(135deg, color-mix(in srgb, var(--MI_THEME-accent) 40%, #1b2233), #1b2233);
+
+	> img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background: #000;
+	}
+}
+
+.foldTitle {
+	font-size: 15px;
+	font-weight: bold;
+}
+
+// 中は 1 行のバー。下端に進み具合の線
+.card:has(> .progress) {
+	gap: 0;
+	padding: 0;
+	border-radius: 14px;
+
+	.foldRow {
+		gap: 8px;
+		padding: 8px;
+	}
+
+	.thumb {
+		width: 60px;
+		height: 34px;
+		font-size: 18px;
+	}
+
+	.playButton {
+		width: 44px;
+		height: 44px;
+		font-size: 20px;
+	}
+}
+
+.progress {
+	height: 3px;
+	background: var(--MI_THEME-divider);
+
+	> div {
+		height: 100%;
+		background: var(--MI_THEME-accent);
+	}
+}
+
+@media (max-width: 359px) {
+	.card:has(> .progress) .thumb {
+		display: none;
+	}
+}
+
+.headerLeft {
+	display: flex;
+	gap: 4px;
+}
+
+.header {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
 }
 
 .playlist {
 	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	min-width: 0;
-	min-height: 44px;
-	line-height: 1.35;
-}
-
-.playlistName {
-	display: flex;
 	align-items: center;
 	gap: 6px;
-	max-width: 100%;
+	min-width: 0;
+	min-height: 24px;
 	font-size: 13px;
-	font-weight: bold;
+	color: var(--MI_THEME-accent);
 }
 
 .position {
-	font-size: 11px;
+	flex: none;
+	color: var(--MI_THEME-fg);
 	font-variant-numeric: tabular-nums;
 	opacity: 0.7;
 }
 
 .handle {
-	width: 36px;
+	position: absolute;
+	left: calc(50% - 24px);
+	top: 20px;
+	width: 48px;
 	height: 4px;
 	border-radius: 999px;
 	background: var(--MI_THEME-divider);
@@ -440,21 +554,22 @@ onBeforeUnmount(() => {
 	text-overflow: ellipsis;
 }
 
+// アートワークと映像の面は 16:9(ほかの比の動画は切り抜かず、余白を付けて収める)。画面がとても低いときだけ、高さを抑える
 .stage {
 	position: relative;
 	display: grid;
 	place-items: center;
-	margin: 0 12px;
-	border-radius: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	max-height: max(80px, calc(100dvh - 300px));
+	aspect-ratio: 16 / 9;
+	border-radius: 12px;
 	overflow: clip;
 	background: #000;
-	aspect-ratio: 16 / 9;
 	cursor: pointer;
 }
 
 .stageAudio {
-	aspect-ratio: auto;
-	height: min(150px, 25vh);
 	background: linear-gradient(135deg, color-mix(in srgb, var(--MI_THEME-accent) 40%, #1b2233), #1b2233);
 
 	> video {
@@ -462,16 +577,23 @@ onBeforeUnmount(() => {
 	}
 }
 
+.titleRow {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+}
+
 .meta {
+	flex: 1;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	padding: 12px 16px 0;
 	line-height: 1.4;
 }
 
 .titleText {
-	font-size: 17px;
+	font-size: 18px;
 	font-weight: bold;
 }
 
@@ -498,7 +620,7 @@ onBeforeUnmount(() => {
 
 .audioIcon {
 	position: relative;
-	font-size: 48px;
+	font-size: 56px;
 	color: #fff;
 }
 
@@ -515,7 +637,9 @@ onBeforeUnmount(() => {
 }
 
 .body {
-	padding: 6px 12px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
 }
 
 .failed {
@@ -542,16 +666,31 @@ onBeforeUnmount(() => {
 .times {
 	display: flex;
 	justify-content: space-between;
-	margin-top: -4px;
+	margin-top: -10px;
 	font-size: 0.75em;
 	font-variant-numeric: tabular-nums;
 	opacity: 0.7;
 }
 
+// 等幅の 5 列にして、再生・一時停止を真ん中に置く
 .controls {
-	display: flex;
-	justify-content: space-between;
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
 	align-items: center;
+	justify-items: center;
+	min-height: 68px;
+
+	.button {
+		width: 52px;
+		height: 52px;
+		font-size: 22px;
+	}
+
+	.playButton {
+		width: 68px;
+		height: 68px;
+		font-size: 30px;
+	}
 }
 
 .button {
@@ -564,11 +703,10 @@ onBeforeUnmount(() => {
 	font-size: 18px;
 }
 
-// 10 秒の戻し・送りの専用アイコンは文字コードが WebKit で漢字に置き換わる範囲にあるので使わない
-.seekLabel {
-	font-size: 11px;
-	font-weight: bold;
-	margin-left: 2px;
+// 10 秒の戻し・送りのアイコン文字は WebKit で漢字に置き換わる範囲にあるので、SVG で描く
+.seekIcon {
+	width: 34px;
+	height: 34px;
 }
 
 .playButton {

@@ -1496,6 +1496,9 @@ _order:
   oldest: "古い順"
 
 _chat:
+  pinMessage: "ピン留め"
+  unpinMessage: "ピン留め解除"
+  pinnedMessage: "ピン留めされたメッセージ"
   messages: "メッセージ"
   noMessagesYet: "まだメッセージはありません"
   newMessage: "新しいメッセージ"
@@ -1544,14 +1547,13 @@ _chat:
   secretTalkConfirmOff: "内緒の会話を無効にしますか？"
   secretMessage: "内緒のメッセージを入力... (24時間後に自動削除)"
   onlineMembers: "オンライン"
-  pinMessage: "ピン留め"
-  unpinMessage: "ピン留め解除"
-  pinnedMessage: "ピン留めされたメッセージ"
   showPinnedOnly: "ピン留めだけ表示"
   showAllMessages: "すべて表示"
   noPinnedMessages: "ピン留めしたメッセージはありません"
   userPinnedMessage: "{name}さんがメッセージをピン留めしました"
   userUnpinnedMessage: "{name}さんがピン留めを解除しました"
+  onlineMembersHiddenExcluded: "状態を隠している人は出ません"
+  onlineMembersYouAreHidden: "自分は状態を非公開中（設定）"
   _chatAllowedUsers:
     everyone: "誰でも"
     followers: "自分のフォロワーのみ"
@@ -3289,7 +3291,7 @@ _urlPreviewSetting:
   summaryProxyDescription2: "プロキシには下記パラメータがクエリ文字列として連携されます。プロキシ側がこれらをサポートしない場合、設定値は無視されます。"
 
 _miniPlayer:
-  open: "ミニプレイヤーで再生"
+  open: "メディアプレイヤーで再生"
   shrink: "小さくする"
   expand: "大きくする"
   play: "再生"
@@ -3302,9 +3304,10 @@ _miniPlayer:
   shuffle: "ランダム再生"
   loopOff: "ループ再生なし"
   loopAll: "全体をループ再生"
-  loopOne: "1曲をループ再生"
+  loopOne: "1件をループ再生"
   size: "プレイヤーの大きさ: {size}(押すと切り替え)"
   failed: "このファイルは再生できません"
+  fullscreen: "全画面表示"
 
 _playlist:
   title: "プレイリスト"
@@ -3320,7 +3323,7 @@ _playlist:
   moveDown: "下へ移動"
   removeItem: "このプレイリストから外す"
   deleteConfirm: "プレイリスト「{name}」を削除しますか?"
-  unavailable: "この曲は表示できません"
+  unavailable: "この項目は表示できません"
   whoCanSee: "閲覧範囲"
   copyLink: "リンクをコピー"
   notPublicNotice: "公開範囲が「全員」でないと、URLを開いても見られない人がいます"
@@ -3331,8 +3334,8 @@ _playlist:
   tooMany: "これ以上は増やせません"
   cannotAdd: "このファイルは追加できません"
   rateLimit: "操作が多すぎます。時間をおいてください"
-  playFromHere: "この曲から再生"
-  howToTitle: "曲の追加のしかた"
+  playFromHere: "ここから再生"
+  howToTitle: "動画・音声の追加のしかた"
   howToStep: "投稿の動画や音声の右下の「…」を押して、「プレイリストに追加」を選びます。"
   howToNote: "追加できるのは、パブリックかホームの投稿の動画・音声です。閲覧注意などで隠れているときは、表示してから「…」を押します。"
   _visibility:
@@ -3344,7 +3347,7 @@ _playlist:
     private: "あなた以外は、このURLを開いても見られません。"
     followers: "あなたをフォローしている人が、ログインして開くと見られます。ほかの人は見られません。"
     mutual: "あなたと相互フォローの人が、ログインして開くと見られます。ほかの人は見られません。"
-    public: "このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている曲は除きます)。"
+    public: "このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている動画・音声は除きます)。"
 
 _mediaControls:
   pip: "ピクチャインピクチャ"

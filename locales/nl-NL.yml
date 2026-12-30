@@ -975,14 +975,14 @@ _imageEditing:
   _vars:
     filename: "Bestandsnaam"
 _chat:
+  pinMessage: "Bericht vastmaken"
+  unpinMessage: "Bericht losmaken"
+  pinnedMessage: "Vastgemaakt bericht"
   invitations: "Uitnodigen"
   noHistory: "Geen geschiedenis gevonden"
   members: "Leden"
   home: "Startpagina"
   send: "Stuur"
-  pinMessage: "Bericht vastmaken"
-  unpinMessage: "Bericht losmaken"
-  pinnedMessage: "Vastgemaakt bericht"
   showPinnedOnly: "Alleen vastgemaakte tonen"
   showAllMessages: "Alle berichten tonen"
   noPinnedMessages: "Geen vastgemaakte berichten"

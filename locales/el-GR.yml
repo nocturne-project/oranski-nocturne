@@ -293,11 +293,11 @@ _imageEditing:
   _vars:
     filename: "Όνομα αρχείου"
 _chat:
-  members: "Μέλη"
-  home: "Κεντρικό"
   pinMessage: "Καρφίτσωμα μηνύματος"
   unpinMessage: "Ξεκαρφίτσωμα μηνύματος"
   pinnedMessage: "Καρφιτσωμένο μήνυμα"
+  members: "Μέλη"
+  home: "Κεντρικό"
   showPinnedOnly: "Εμφάνιση μόνο καρφιτσωμένων"
   showAllMessages: "Εμφάνιση όλων των μηνυμάτων"
   noPinnedMessages: "Δεν υπάρχουν καρφιτσωμένα μηνύματα"

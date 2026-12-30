@@ -5964,6 +5964,18 @@ export interface Locale extends ILocale {
     };
     "_chat": {
         /**
+         * ピン留め
+         */
+        "pinMessage": string;
+        /**
+         * ピン留め解除
+         */
+        "unpinMessage": string;
+        /**
+         * ピン留めされたメッセージ
+         */
+        "pinnedMessage": string;
+        /**
          * メッセージ
          */
         "messages": string;
@@ -6157,18 +6169,6 @@ export interface Locale extends ILocale {
          */
         "onlineMembers": string;
         /**
-         * ピン留め
-         */
-        "pinMessage": string;
-        /**
-         * ピン留め解除
-         */
-        "unpinMessage": string;
-        /**
-         * ピン留めされたメッセージ
-         */
-        "pinnedMessage": string;
-        /**
          * ピン留めだけ表示
          */
         "showPinnedOnly": string;
@@ -6188,6 +6188,14 @@ export interface Locale extends ILocale {
          * {name}さんがピン留めを解除しました
          */
         "userUnpinnedMessage": ParameterizedString<"name">;
+        /**
+         * 状態を隠している人は出ません
+         */
+        "onlineMembersHiddenExcluded": string;
+        /**
+         * 自分は状態を非公開中（設定）
+         */
+        "onlineMembersYouAreHidden": string;
         "_chatAllowedUsers": {
             /**
              * 誰でも
@@ -12368,7 +12376,7 @@ export interface Locale extends ILocale {
     };
     "_miniPlayer": {
         /**
-         * ミニプレイヤーで再生
+         * メディアプレイヤーで再生
          */
         "open": string;
         /**
@@ -12420,7 +12428,7 @@ export interface Locale extends ILocale {
          */
         "loopAll": string;
         /**
-         * 1曲をループ再生
+         * 1件をループ再生
          */
         "loopOne": string;
         /**
@@ -12431,6 +12439,10 @@ export interface Locale extends ILocale {
          * このファイルは再生できません
          */
         "failed": string;
+        /**
+         * 全画面表示
+         */
+        "fullscreen": string;
     };
     "_playlist": {
         /**
@@ -12486,7 +12498,7 @@ export interface Locale extends ILocale {
          */
         "deleteConfirm": ParameterizedString<"name">;
         /**
-         * この曲は表示できません
+         * この項目は表示できません
          */
         "unavailable": string;
         /**
@@ -12530,11 +12542,11 @@ export interface Locale extends ILocale {
          */
         "rateLimit": string;
         /**
-         * この曲から再生
+         * ここから再生
          */
         "playFromHere": string;
         /**
-         * 曲の追加のしかた
+         * 動画・音声の追加のしかた
          */
         "howToTitle": string;
         /**
@@ -12577,7 +12589,7 @@ export interface Locale extends ILocale {
              */
             "mutual": string;
             /**
-             * このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている曲は除きます)。
+             * このURLを開いた人は、ログインしていなくても見られます(投稿者がログインを必要にしている動画・音声は除きます)。
              */
             "public": string;
         };

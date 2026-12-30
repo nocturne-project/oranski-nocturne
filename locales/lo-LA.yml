@@ -398,13 +398,13 @@ _imageEditing:
   _vars:
     filename: "ຊື່ໄຟລ໌"
 _chat:
+  pinMessage: "ປັກໝຸດຂໍ້ຄວາມ"
+  unpinMessage: "ຖອດປັກໝຸດຂໍ້ຄວາມ"
+  pinnedMessage: "ຂໍ້ຄວາມທີ່ປັກໝຸດ"
   invitations: "ເຊີນ"
   noHistory: "​ບໍ່​ມີປະຫວັດ"
   members: "ສະມາຊິກ"
   home: "ໜ້າຫຼັກ"
-  pinMessage: "ປັກໝຸດຂໍ້ຄວາມ"
-  unpinMessage: "ຖອດປັກໝຸດຂໍ້ຄວາມ"
-  pinnedMessage: "ຂໍ້ຄວາມທີ່ປັກໝຸດ"
   showPinnedOnly: "ສະແດງສະເພາະທີ່ປັກໝຸດ"
   showAllMessages: "ສະແດງຂໍ້ຄວາມທັງໝົດ"
   noPinnedMessages: "ບໍ່ມີຂໍ້ຄວາມທີ່ປັກໝຸດ"

@@ -1222,14 +1222,14 @@ _imageEditing:
   _vars:
     filename: "Nume fișier"
 _chat:
+  pinMessage: "Fixează mesajul"
+  unpinMessage: "Anulează fixarea mesajului"
+  pinnedMessage: "Mesaj fixat"
   invitations: "Invită"
   noHistory: "Nu există istoric"
   members: "Membri"
   home: "Acasă"
   send: "Trimite"
-  pinMessage: "Fixează mesajul"
-  unpinMessage: "Anulează fixarea mesajului"
-  pinnedMessage: "Mesaj fixat"
   showPinnedOnly: "Arată doar mesajele fixate"
   showAllMessages: "Arată toate mesajele"
   noPinnedMessages: "Niciun mesaj fixat"
