@@ -51,12 +51,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</template>
 			</div>
 
-			<MkTextarea v-if="!isSystem" v-model="moderationNote" manualSave>
+			<MkTextarea v-if="!isSystem" v-model="moderationNote" manualSave :validate="moderationTextError">
 				<template #label>{{ i18n.ts.moderationNote }}</template>
 				<template #caption>{{ i18n.ts.moderationNoteDescription }}</template>
 			</MkTextarea>
 
-			<MkTextarea v-if="!isSystem" v-model="suspendedReason" manualSave>
+			<MkTextarea v-if="!isSystem" v-model="suspendedReason" manualSave :validate="moderationTextError">
 				<template #label>{{ i18n.ts.suspendedReason || 'Suspended Reason' }}</template>
 				<template #caption>{{ i18n.ts.suspendedReasonDescription || 'The reason why this user was suspended' }}</template>
 			</MkTextarea>
@@ -235,6 +235,7 @@ import { misskeyApi } from '@/utility/misskey-api.js';
 import { acct } from '@@/js/user.js';
 import { definePage } from '@/page.js';
 import { i18n } from '@/i18n.js';
+import { moderationTextError } from '@/utility/moderation-text.js';
 import { useMkSelect } from '@/composables/use-mkselect.js';
 import { ensureSignin, iAmAdmin, iAmModerator } from '@/i.js';
 import MkRolePreview from '@/components/MkRolePreview.vue';
@@ -374,13 +375,16 @@ async function unsetMfa() {
 }
 
 async function toggleSuspend(v: boolean) {
-	if (v && (!suspendedReason.value || suspendedReason.value.trim() === '')) {
-		suspended.value = !v;
-		os.alert({
-			type: 'error',
-			text: 'Suspend reason is required before suspending a user.',
-		});
-		return;
+	if (v) {
+		// 凍結の前に、相手に表示する理由がきちんと書かれていることを求める
+		if (suspendedReason.value === '' || moderationTextError(suspendedReason.value) != null) {
+			suspended.value = !v;
+			os.alert({
+				type: 'error',
+				text: i18n.ts._moderationText.suspendedReasonRequired,
+			});
+			return;
+		}
 	}
 
 	const confirm = await os.confirm({

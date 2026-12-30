@@ -7,6 +7,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { UserProfilesRepository, UsersRepository } from '@/models/_.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { DI } from '@/di-symbols.js';
+import { findModerationTextProblem } from 'misskey-js';
+import { ApiError } from '@/server/api/error.js';
 
 export const meta = {
 	tags: ['admin'],
@@ -14,6 +16,14 @@ export const meta = {
 	requireCredential: true,
 	requireModerator: true,
 	kind: 'write:admin:account',
+
+	errors: {
+		invalidModerationText: {
+			message: 'The text is blank, too short, or only repeated characters. Write it properly, or send an empty string to erase it.',
+			code: 'INVALID_MODERATION_TEXT',
+			id: '6e0a3f0e-5a1c-4a57-9a0e-2a4f3a8d1c02',
+		},
+	},
 } as const;
 
 export const paramDef = {
@@ -39,6 +49,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> {
 
 			if (user == null) {
 				throw new Error('user not found');
+			}
+
+			const currentProfile = await this.userProfilesRepository.findOneByOrFail({ userId: user.id });
+
+			// 変えていない値(過去の登録)は、そのまま通す
+			if (ps.text !== (currentProfile.suspendedReason ?? '') && findModerationTextProblem(ps.text) != null) {
+				throw new ApiError(meta.errors.invalidModerationText);
 			}
 
 			await this.userProfilesRepository.update({ userId: user.id }, {

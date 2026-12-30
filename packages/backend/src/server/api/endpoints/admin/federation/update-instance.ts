@@ -8,6 +8,8 @@ import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { InstancesRepository } from '@/models/_.js';
 import { UtilityService } from '@/core/UtilityService.js';
 import { DI } from '@/di-symbols.js';
+import { findModerationTextProblem } from 'misskey-js';
+import { ApiError } from '@/server/api/error.js';
 import { FederatedInstanceService } from '@/core/FederatedInstanceService.js';
 import { ModerationLogService } from '@/core/ModerationLogService.js';
 
@@ -17,6 +19,14 @@ export const meta = {
 	requireCredential: true,
 	requireModerator: true,
 	kind: 'write:admin:federation',
+
+	errors: {
+		invalidModerationText: {
+			message: 'The text is blank, too short, or only repeated characters. Write it properly, or send an empty string to erase it.',
+			code: 'INVALID_MODERATION_TEXT',
+			id: '6e0a3f0e-5a1c-4a57-9a0e-2a4f3a8d1c04',
+		},
+	},
 } as const;
 
 export const paramDef = {
@@ -44,6 +54,11 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (instance == null) {
 				throw new Error('instance not found');
+			}
+
+			// 変えていない値(過去の登録)は、そのまま通す
+			if (ps.moderationNote != null && ps.moderationNote !== instance.moderationNote && findModerationTextProblem(ps.moderationNote) != null) {
+				throw new ApiError(meta.errors.invalidModerationText);
 			}
 
 			const isSuspendedBefore = instance.suspensionState !== 'none';
