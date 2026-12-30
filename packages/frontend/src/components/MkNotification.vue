@@ -124,8 +124,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 				{{ notification.role.name }}
 			</div>
 			<div v-else-if="notification.type === 'chatRoomInvitationReceived'" :class="$style.text">
-				<img v-if="notification.invitation.room.iconUrl" :src="notification.invitation.room.iconUrl" :class="$style.chatRoomIcon" alt="">
-				{{ notification.invitation.room.name }}
+				<div>
+					<img v-if="notification.invitation.room.iconUrl" :src="notification.invitation.room.iconUrl" :class="$style.chatRoomIcon" alt="">
+					{{ notification.invitation.room.name }}
+				</div>
 				<div v-if="full && !chatInvitationDone" :class="$style.followRequestCommands">
 					<MkButton :class="$style.followRequestCommandButton" rounded primary @click="acceptChatInvitation()"><i class="ti ti-check"></i> {{ i18n.ts.accept }}</MkButton>
 					<MkButton :class="$style.followRequestCommandButton" rounded danger @click="rejectChatInvitation()"><i class="ti ti-x"></i> {{ i18n.ts.reject }}</MkButton>
