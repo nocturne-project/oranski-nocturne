@@ -76,6 +76,7 @@ import { ClipService } from './ClipService.js';
 import { PlaylistService } from './PlaylistService.js';
 import { TermsService } from './TermsService.js';
 import { FeaturedService } from './FeaturedService.js';
+import { RecapService } from './RecapService.js';
 import { FanoutTimelineService } from './FanoutTimelineService.js';
 import { ChannelFollowingService } from './ChannelFollowingService.js';
 import { ChatService } from './ChatService.js';
@@ -230,6 +231,7 @@ const $ClipService: Provider = { provide: 'ClipService', useExisting: ClipServic
 const $PlaylistService: Provider = { provide: 'PlaylistService', useExisting: PlaylistService };
 const $TermsService: Provider = { provide: 'TermsService', useExisting: TermsService };
 const $FeaturedService: Provider = { provide: 'FeaturedService', useExisting: FeaturedService };
+const $RecapService: Provider = { provide: 'RecapService', useExisting: RecapService };
 const $FanoutTimelineService: Provider = { provide: 'FanoutTimelineService', useExisting: FanoutTimelineService };
 const $FanoutTimelineEndpointService: Provider = { provide: 'FanoutTimelineEndpointService', useExisting: FanoutTimelineEndpointService };
 const $ChannelFollowingService: Provider = { provide: 'ChannelFollowingService', useExisting: ChannelFollowingService };
@@ -387,6 +389,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		PlaylistService,
 		TermsService,
 		FeaturedService,
+		RecapService,
 		FanoutTimelineService,
 		FanoutTimelineEndpointService,
 		ChannelFollowingService,
@@ -542,6 +545,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$PlaylistService,
 		$TermsService,
 		$FeaturedService,
+		$RecapService,
 		$FanoutTimelineService,
 		$FanoutTimelineEndpointService,
 		$ChannelFollowingService,
@@ -697,6 +701,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		PlaylistService,
 		TermsService,
 		FeaturedService,
+		RecapService,
 		FanoutTimelineService,
 		FanoutTimelineEndpointService,
 		ChannelFollowingService,
@@ -850,6 +855,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$PlaylistService,
 		$TermsService,
 		$FeaturedService,
+		$RecapService,
 		$FanoutTimelineService,
 		$FanoutTimelineEndpointService,
 		$ChannelFollowingService,

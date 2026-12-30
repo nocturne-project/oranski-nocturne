@@ -6,10 +6,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { RegistryApiService } from '@/core/RegistryApiService.js';
+import { ApiError } from '../../../error.js';
 
 export const meta = {
 	requireCredential: true,
 	kind: 'write:account',
+
+	errors: {
+		reservedDomain: { message: 'This domain is reserved.', code: 'RESERVED_DOMAIN', id: '3f0d6c1e-8a7b-4f52-9d0a-5b1c2e7a9d41' },
+	},
 } as const;
 
 export const paramDef = {
@@ -31,6 +36,8 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private registryApiService: RegistryApiService,
 	) {
 		super(meta, paramDef, async (ps, me, accessToken) => {
+			// sys: はサーバーが使う領域(ふりかえりの共有 URL など)。利用者には書かせない
+			if (ps.domain?.startsWith('sys:')) throw new ApiError(meta.errors.reservedDomain);
 			await this.registryApiService.set(me.id, accessToken ? accessToken.id : (ps.domain ?? null), ps.scope, ps.key, ps.value);
 		});
 	}

@@ -10,6 +10,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<button v-click-anime :class="[$style.item, $style.instance]" class="_button" @click="openInstanceMenu">
 				<img :class="$style.instanceIcon" :src="instance.iconUrl ?? '/favicon.ico'" draggable="false"/>
 			</button>
+			<!-- ふりかえりは、各自のメニュー設定に関係なく、全員の一番上に出す -->
+			<MkA v-if="$i != null" v-click-anime v-tooltip="i18n.ts._recap.title" :class="$style.item" :activeClass="$style.active" to="/2026">
+				<i :class="$style.itemIcon" class="ti ti-sparkles ti-fw"></i>
+			</MkA>
 			<MkA v-click-anime v-tooltip="i18n.ts.timeline" :class="$style.item" :activeClass="$style.active" to="/" exact>
 				<i :class="$style.itemIcon" class="ti ti-home ti-fw"></i>
 			</MkA>

@@ -258,6 +258,15 @@ export const ROUTE_DEF = [{
 	path: '/user-tags/:tag',
 	component: page(() => import('@/pages/user-tag.vue')),
 }, {
+	path: '/2026',
+	component: page(() => import('@/pages/recap/index.vue')),
+}, {
+	path: '/2026/vs/:slug',
+	component: page(() => import('@/pages/recap/battle.vue')),
+}, {
+	path: '/2026/:slug',
+	component: page(() => import('@/pages/recap/show.vue')),
+}, {
 	path: '/explore',
 	component: page(() => import('@/pages/explore.vue')),
 	hash: 'initialTab',
