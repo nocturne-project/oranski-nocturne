@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</button>
 	<MkA v-for="f in withStatus" :key="f.user.id" :class="$style.item" :to="`/chat/profile/${f.user.id}`">
 		<span :class="$style.bubble">{{ f.status }}</span>
-		<MkAvatar :class="$style.avatar" :user="f.user" :link="false" :preview="false"/>
+		<MkAvatar :class="$style.avatar" :user="f.user" indicator :link="false" :preview="false"/>
 		<span :class="$style.name">{{ f.user.name ?? f.user.username }}</span>
 	</MkA>
 </div>

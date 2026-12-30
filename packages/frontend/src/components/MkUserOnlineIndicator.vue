@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <div
 	v-tooltip="text"
+	:data-online-status="user.onlineStatus"
 	:class="[$style.root, {
 		[$style.status_online]: user.onlineStatus === 'online',
 		[$style.status_active]: user.onlineStatus === 'active',
