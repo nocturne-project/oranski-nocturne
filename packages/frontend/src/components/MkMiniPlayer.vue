@@ -659,10 +659,10 @@ onBeforeUnmount(() => {
 	opacity: 0.7;
 }
 
-// 等幅の 5 列にして、再生・一時停止を真ん中に置く
+// 左右 2 列ずつを等幅にして再生・一時停止を真ん中に置く(中央は自分の幅にして、円がつぶれないようにする)
 .controls {
 	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr));
 	align-items: center;
 	justify-items: center;
 	min-height: 68px;
