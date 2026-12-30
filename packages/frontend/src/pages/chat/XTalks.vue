@@ -5,47 +5,163 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <div>
-	<MkA v-for="item in history" :key="item.id" :class="$style.item" :to="item.message.toRoomId ? `/chat/room/${item.message.toRoomId}` : `/chat/user/${item.other!.id}`">
-		<span v-if="item.message.toRoomId" :class="$style.roomIcon"><i class="ti ti-users-group"></i></span>
-		<MkAvatar v-else-if="item.other" :class="$style.avatar" :user="item.other" indicator :link="false" :preview="false"/>
-		<div :class="$style.body">
-			<div :class="$style.name">
-				<span v-if="item.message.toRoom">{{ item.message.toRoom.name }}</span>
-				<MkUserName v-else :user="item.other!"/>
+	<div
+		v-for="item in visibleHistory" :key="item.key" :class="$style.row" data-chat-talk-row
+		@touchstart.stop.passive="touchStart($event, item)"
+		@touchmove.stop.passive="touchMove($event)"
+		@touchend.stop.passive="touchEnd"
+		@touchcancel.stop.passive="touchEnd"
+		@click.capture="onRowClick"
+	>
+		<button v-if="offsetOf(item) < 0" class="_button" :class="$style.hide" data-chat-talk-hide @click.stop="hide(item)"><i class="ti ti-eye-off"></i>非表示</button>
+		<MkA :class="[$style.item, { [$style.dragging]: drag?.key === item.key }]" :style="{ transform: offsetOf(item) < 0 ? `translateX(${offsetOf(item)}px)` : undefined }" :to="item.message.toRoomId ? `/chat/room/${item.message.toRoomId}` : `/chat/user/${item.other!.id}`">
+			<span v-if="item.message.toRoomId" :class="$style.roomIcon"><i class="ti ti-users-group"></i></span>
+			<MkAvatar v-else-if="item.other" :class="$style.avatar" :user="item.other" indicator :link="false" :preview="false"/>
+			<div :class="$style.body">
+				<div :class="$style.name">
+					<span v-if="item.message.toRoom">{{ item.message.toRoom.name }}</span>
+					<MkUserName v-else :user="item.other!"/>
+				</div>
+				<div :class="$style.text"><span v-if="item.isMe">あなた: </span><span v-else-if="item.message.toRoomId">{{ item.message.fromUser.name ?? item.message.fromUser.username }}: </span>{{ preview(item.message) }}</div>
 			</div>
-			<div :class="$style.text"><span v-if="item.isMe">あなた: </span><span v-else-if="item.message.toRoomId">{{ item.message.fromUser.name ?? item.message.fromUser.username }}: </span>{{ preview(item.message) }}</div>
-		</div>
-		<div :class="$style.side">
-			<MkTime :time="item.message.createdAt" mode="relative"/>
-			<span v-if="counts[item.key]" :class="$style.badge">{{ counts[item.key] > 99 ? '99+' : counts[item.key] }}</span>
-		</div>
-	</MkA>
-	<MkResult v-if="!initializing && history.length === 0" type="empty" :text="i18n.ts._chat.noHistory"/>
+			<div :class="$style.side">
+				<MkTime :time="item.message.createdAt" mode="relative"/>
+				<span v-if="counts[item.key]" :class="$style.badge">{{ counts[item.key] > 99 ? '99+' : counts[item.key] }}</span>
+			</div>
+		</MkA>
+	</div>
+	<MkResult v-if="!initializing && visibleHistory.length === 0" type="empty" :text="i18n.ts._chat.noHistory"/>
 	<MkLoading v-if="initializing"/>
+	<Teleport to="body">
+		<div v-if="toast" role="status" :class="$style.toast">
+			<span>「{{ toast }}」を非表示にしました</span>
+			<span :class="$style.toastSub">新しいメッセージが届くとまた表示します</span>
+		</div>
+	</Teleport>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { onActivated, onDeactivated, onMounted, ref } from 'vue';
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue';
 import * as Misskey from 'misskey-js';
 import { useInterval } from '@@/js/use-interval.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
 import { ensureSignin } from '@/i.js';
+import * as os from '@/os.js';
 
 const $i = ensureSignin();
 
-const history = ref<{
+type Talk = {
 	id: string;
 	key: string;
 	message: Misskey.entities.ChatMessage;
 	other: Misskey.entities.ChatMessage['fromUser'] | Misskey.entities.ChatMessage['toUser'] | null;
 	isMe: boolean;
-}[]>([]);
+};
+
+const history = ref<Talk[]>([]);
 const counts = ref<Record<string, number>>({});
 const initializing = ref(true);
 let fetching = false;
 let isActivated = true;
+
+// 非表示にしたトーク。値は非表示にしたときの最新メッセージの ID で、それより新しいメッセージが来たらまた出す。
+// 自分のレジストリに持つので、端末をまたいで効き、相手には影響しない
+const HIDDEN = { scope: ['client', 'chat'], key: 'hiddenTalks' };
+const hidden = ref<Record<string, string>>({});
+let saving = 0;
+const visibleHistory = computed(() => history.value.filter(item => !(hidden.value[item.key] != null && item.id <= hidden.value[item.key])));
+
+async function fetchHidden(): Promise<Record<string, string>> {
+	try {
+		return await misskeyApi('i/registry/get', HIDDEN) as Record<string, string>;
+	} catch (err: any) {
+		if (err.code === 'NO_SUCH_KEY') return {};
+		throw err;
+	}
+}
+
+// 行を左にスワイプすると「非表示」が出る
+const BUTTON_WIDTH = 88;
+const EDGE = 24; // 画面の端から始まる操作は、端末の「戻る・進む」に譲る
+const openKey = ref<string | null>(null);
+const drag = ref<{ key: string; x: number } | null>(null);
+let start: { key: string; x: number; y: number; base: number; axis: 'x' | 'y' | null } | null = null;
+let swiped = false;
+
+function offsetOf(item: Talk): number {
+	if (drag.value?.key === item.key) return drag.value.x;
+	return openKey.value === item.key ? -BUTTON_WIDTH : 0;
+}
+
+function touchStart(ev: TouchEvent, item: Talk) {
+	swiped = false;
+	start = null;
+	if (ev.touches.length !== 1) return;
+	const { clientX, clientY } = ev.touches[0];
+	if (clientX < EDGE || clientX > window.innerWidth - EDGE) return;
+	start = { key: item.key, x: clientX, y: clientY, base: openKey.value === item.key ? -BUTTON_WIDTH : 0, axis: null };
+}
+
+function touchMove(ev: TouchEvent) {
+	if (start == null || ev.touches.length !== 1) return;
+	const dx = ev.touches[0].clientX - start.x;
+	const dy = ev.touches[0].clientY - start.y;
+	if (start.axis == null) {
+		if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+		start.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+	}
+	if (start.axis === 'y') return;
+	swiped = true;
+	if (openKey.value !== start.key) openKey.value = null;
+	drag.value = { key: start.key, x: Math.max(-BUTTON_WIDTH, Math.min(0, start.base + dx)) };
+}
+
+function touchEnd() {
+	if (drag.value != null) openKey.value = drag.value.x < -BUTTON_WIDTH / 2 ? drag.value.key : null;
+	drag.value = null;
+	start = null;
+}
+
+// スワイプの直後と、ボタンが出ている間のタップは、トークを開かずに閉じるだけにする
+function onRowClick(ev: MouseEvent) {
+	if ((ev.target as HTMLElement).closest('[data-chat-talk-hide]')) return;
+	if (!swiped && openKey.value == null) return;
+	ev.preventDefault();
+	ev.stopPropagation();
+	if (!swiped) openKey.value = null;
+	swiped = false;
+}
+
+const toast = ref<string | null>(null);
+let toastTimer: number | null = null;
+
+async function hide(item: Talk) {
+	openKey.value = null;
+	const before = hidden.value;
+	hidden.value = { ...before, [item.key]: item.id };
+	saving++;
+	try {
+		// 別の端末で非表示にした分を消さないように、読み直してから書く
+		const value = { ...await fetchHidden(), [item.key]: item.id };
+		await misskeyApi('i/registry/set', { ...HIDDEN, value });
+		hidden.value = value;
+	} catch {
+		hidden.value = before;
+		os.alert({ type: 'error', text: i18n.ts.somethingHappened });
+		return;
+	} finally {
+		saving--;
+	}
+	toast.value = item.message.toRoom?.name ?? item.other!.name ?? item.other!.username;
+	if (toastTimer != null) window.clearTimeout(toastTimer);
+	toastTimer = window.setTimeout(() => { toast.value = null; }, 3000);
+}
+
+onUnmounted(() => {
+	if (toastTimer != null) window.clearTimeout(toastTimer);
+});
 
 function preview(m: Misskey.entities.ChatMessage): string {
 	if ((m as any).meta?.type === 'stamp') return 'スタンプ';
@@ -56,12 +172,14 @@ async function fetchHistory() {
 	if (fetching) return;
 	fetching = true;
 	try {
-		const [userMessages, roomMessages, unread] = await Promise.all([
+		const [userMessages, roomMessages, unread, hiddenTalks] = await Promise.all([
 			misskeyApi('chat/history', { room: false, limit: 30 }),
 			misskeyApi('chat/history', { room: true, limit: 30 }),
 			misskeyApi('chat/unread-counts' as any, {} as any) as Promise<any>,
+			fetchHidden(),
 		]);
 		counts.value = unread;
+		if (saving === 0) hidden.value = hiddenTalks;
 		history.value = [...userMessages, ...roomMessages]
 			.toSorted((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 			.map(m => {
@@ -81,6 +199,8 @@ onActivated(() => {
 
 onDeactivated(() => {
 	isActivated = false;
+	openKey.value = null;
+	toast.value = null;
 });
 
 useInterval(() => {
@@ -94,7 +214,65 @@ onMounted(fetchHistory);
 </script>
 
 <style lang="scss" module>
+.row {
+	position: relative;
+	overflow: clip;
+	touch-action: pan-y;
+}
+
+.hide {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: 88px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: #6d5a8f;
+	color: #fff;
+	font-size: 13px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+
+	> i {
+		font-size: 22px;
+	}
+}
+
+.toast {
+	position: fixed;
+	z-index: 2000000;
+	left: 14px;
+	right: 14px;
+	bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+	max-width: 460px;
+	margin: 0 auto;
+	box-sizing: border-box;
+	padding: 12px 16px;
+	border-radius: 14px;
+	background: var(--MI_THEME-panel);
+	color: var(--MI_THEME-fg);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 14px;
+	pointer-events: none;
+}
+
+.toastSub {
+	font-size: 13px;
+	opacity: 0.75;
+}
+
 .item {
+	position: relative;
+	background: var(--MI_THEME-bg);
+	transition: transform .2s ease;
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -107,6 +285,10 @@ onMounted(fetchHistory);
 	&:hover {
 		text-decoration: none;
 	}
+}
+
+.dragging {
+	transition: none;
 }
 
 .avatar, .roomIcon {
