@@ -21,6 +21,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 				<div class="_nowrap" :class="$style.title">
 					<MkUserName v-if="pageMetadata.userName" :user="pageMetadata.userName" :nowrap="true"/>
+					<div v-else-if="pageMetadata.titleSuffix && pageMetadata.title.endsWith(pageMetadata.titleSuffix)" :class="$style.titleSplit">
+						<span class="_nowrap" :class="$style.titleMain">{{ pageMetadata.title.slice(0, -pageMetadata.titleSuffix.length).trimEnd() }}</span>
+						{{ ' ' }}
+						<span :class="$style.titleSuffix">{{ pageMetadata.titleSuffix }}</span>
+					</div>
 					<div v-else-if="pageMetadata.title" class="_nowrap">{{ pageMetadata.title }}</div>
 					<div v-if="pageMetadata.subtitle" :class="$style.subtitle">
 						{{ pageMetadata.subtitle }}
@@ -32,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-if="(!thin_ && narrow && !hideTitle) || (actions && actions.length > 0)" :class="$style.buttons">
 			<template v-for="action in actions">
 				<button v-tooltip.noDelay="action.text" class="_button" :class="[$style.button, { [$style.highlighted]: action.highlighted, [$style.hasLabel]: action.label != null }]" :aria-label="action.label != null ? action.text : undefined" @click.stop="action.handler" @touchstart="preventDrag">
-					<span v-if="action.label" :class="$style.label"><span :class="[$style.labelDot, { [$style.active]: action.label.active }]"></span>{{ action.label.value }}</span>
+					<span v-if="action.label" :class="[$style.label, { [$style.inactive]: !action.label.active }]"><span :class="[$style.labelDot, { [$style.active]: action.label.active }]"></span>{{ action.label.value }}</span>
 					<i v-else :class="action.icon"></i>
 				</button>
 			</template>
@@ -300,12 +305,27 @@ onUnmounted(() => {
 	}
 }
 
+/* 0 人は文字を薄くし、丸は白抜きにする */
+.label.inactive {
+	color: var(--MI_THEME-fgTransparentWeak);
+
+	> .labelDot {
+		box-sizing: border-box;
+		background: transparent;
+		border: 1.5px solid currentColor;
+	}
+}
+
 /* 数の付くボタンがある狭い画面では、題名の場所を空けるためアイコンを出さない */
 .upper.slim:has(.hasLabel) .titleIcon {
 	display: none;
 }
 
-// 320px でも題名が読めるよう、ほかのボタンの幅を詰める
+// 320px でも題名が読めるよう、ほかのボタンの幅と間隔を詰める
+.upper.slim:has(.hasLabel) {
+	gap: 4px;
+}
+
 .upper.slim:has(.hasLabel) .button:not(.hasLabel) {
 	width: 38px;
 }
@@ -348,6 +368,22 @@ onUnmounted(() => {
 .title {
 	min-width: 0;
 	line-height: 1.1;
+}
+
+/* 長い名前は名前だけを省略し、後ろの数は残す */
+.titleSplit {
+	display: flex;
+	justify-content: center;
+	gap: 0.3em;
+	min-width: 0;
+}
+
+.titleMain {
+	min-width: 0;
+}
+
+.titleSuffix {
+	flex-shrink: 0;
 }
 
 .subtitle {
