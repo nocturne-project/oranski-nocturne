@@ -16,6 +16,7 @@ import { ChatEntityService } from '@/core/entities/ChatEntityService.js';
 import { ApRendererService } from '@/core/activitypub/ApRendererService.js';
 import { PushNotificationService } from '@/core/PushNotificationService.js';
 import { isJankenFinished, isPollClosed, publicChatMeta, type ChatMeta } from '@/misc/chat-game.js';
+import { canReplyTo } from '@/misc/chat-reply.js';
 import { bindThis } from '@/decorators.js';
 import type { ChatApprovalsRepository, ChatMessagesRepository, ChatRoomInvitationsRepository, ChatRoomMembershipsRepository, ChatRoomsRepository, ChatSecretSettingsRepository, MiChatMessage, MiChatRoom, MiChatRoomMembership, MiDriveFile, MiUser, MutingsRepository, UsersRepository } from '@/models/_.js';
 import { UserBlockingService } from '@/core/UserBlockingService.js';
@@ -140,6 +141,7 @@ export class ChatService {
 		file?: MiDriveFile | null;
 		uri?: string | null;
 		meta?: ChatMeta | null;
+		replyId?: string | null;
 	}): Promise<Packed<'ChatMessageLiteFor1on1'>> {
 		console.log('🚀 [DEBUG] ChatService.createMessageToUser called', {
 			fromUserId: fromUser.id,
@@ -222,7 +224,8 @@ export class ChatService {
 			uri: params.uri ?? null,
 			expiresAt: expiresAt,
 			isSystemMessage: false,
-			meta: (params.meta ?? null) as any,
+			// 返信は ID だけを保存する(本文は写さない)
+			meta: (params.replyId != null ? { ...params.meta, replyId: params.replyId } : params.meta ?? null) as any,
 		} satisfies Partial<MiChatMessage>;
 
 		console.log('💾 [DEBUG] ChatService: Inserting message into database...', {
@@ -291,6 +294,7 @@ export class ChatService {
 		file?: MiDriveFile | null;
 		uri?: string | null;
 		meta?: ChatMeta | null;
+		replyId?: string | null;
 	}): Promise<Packed<'ChatMessageLiteForRoom'>> {
 		const memberships = (await this.chatRoomMembershipsRepository.findBy({ roomId: toRoom.id })).map(m => ({
 			userId: m.userId,
@@ -319,7 +323,8 @@ export class ChatService {
 			uri: params.uri ?? null,
 			expiresAt: expiresAt,
 			isSystemMessage: false,
-			meta: (params.meta ?? null) as any,
+			// 返信は ID だけを保存する(本文は写さない)
+			meta: (params.replyId != null ? { ...params.meta, replyId: params.replyId } : params.meta ?? null) as any,
 		} satisfies Partial<MiChatMessage>;
 
 		const inserted = await this.chatMessagesRepository.insertOne(message);
@@ -480,6 +485,18 @@ export class ChatService {
 	@bindThis
 	public findMessageById(messageId: MiChatMessage['id']) {
 		return this.chatMessagesRepository.findOneBy({ id: messageId });
+	}
+
+	/** 返信先が同じ会話の生きたメッセージかを確かめる */
+	@bindThis
+	public async isReplyTarget(replyId: MiChatMessage['id'], meId: MiUser['id'], dest: { toUserId: MiUser['id'] } | { toRoomId: MiChatRoom['id'] }) {
+		// 参加していないルームのメッセージは、有る無しも区別させない
+		if ('toRoomId' in dest) {
+			const room = await this.findRoomById(dest.toRoomId);
+			if (room == null || !(await this.isRoomMember(room, meId))) return false;
+		}
+		const target = await this.findMessageById(replyId);
+		return target != null && canReplyTo(target, meId, dest);
 	}
 
 	@bindThis

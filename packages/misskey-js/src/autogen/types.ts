@@ -18574,6 +18574,8 @@ export interface operations {
                     fileId?: string;
                     /** Format: misskey:id */
                     toRoomId: string;
+                    /** Format: misskey:id */
+                    replyId?: string;
                 };
             };
         };
@@ -18652,6 +18654,8 @@ export interface operations {
                     fileId?: string;
                     /** Format: misskey:id */
                     toUserId: string;
+                    /** Format: misskey:id */
+                    replyId?: string;
                 };
             };
         };
@@ -19132,6 +19136,8 @@ export interface operations {
                     toUserId?: string;
                     /** Format: misskey:id */
                     toRoomId?: string;
+                    /** Format: misskey:id */
+                    replyId?: string;
                     /** @enum {string} */
                     kind: 'stamp' | 'dice' | 'janken' | 'roulette' | 'poll';
                     emoji?: string;

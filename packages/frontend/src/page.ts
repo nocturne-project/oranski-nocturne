@@ -11,6 +11,8 @@ import type { MaybeRefOrGetter, Ref } from 'vue';
 export type PageMetadata = {
 	title: string;
 	subtitle?: string;
+	/** title の末尾のうち、幅が足りなくても省略しない部分(参加者数など) */
+	titleSuffix?: string;
 	icon?: string | null;
 	avatar?: Misskey.entities.User | null;
 	/** 利用者以外の丸いアイコン(グループチャットなど) */

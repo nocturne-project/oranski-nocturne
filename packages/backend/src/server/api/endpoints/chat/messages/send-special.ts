@@ -44,6 +44,11 @@ export const meta = {
 			code: 'NO_SUCH_EMOJI',
 			id: '7b1c6f1e-2f0a-4d0c-9a55-0c2c1f0a9d03',
 		},
+		noSuchReplyTarget: {
+			message: 'No such message to reply to.',
+			code: 'NO_SUCH_REPLY_TARGET',
+			id: 'e5d2a9f7-4b18-4c63-a0e5-7f91c3b6d842',
+		},
 	},
 } as const;
 
@@ -52,6 +57,7 @@ export const paramDef = {
 	properties: {
 		toUserId: { type: 'string', format: 'misskey:id' },
 		toRoomId: { type: 'string', format: 'misskey:id' },
+		replyId: { type: 'string', format: 'misskey:id' },
 		kind: { type: 'string', enum: ['stamp', 'dice', 'janken', 'roulette', 'poll'] },
 		emoji: { type: 'string', maxLength: 128 },
 		count: { type: 'integer', minimum: 1, maximum: DICE_MAX_COUNT },
@@ -112,9 +118,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				chatMeta = { type: 'poll', question: ps.question, options: ps.options, closesAt: duration == null ? null : new Date(Date.now() + duration).toISOString(), choices: {} };
 			}
 
+			if (ps.replyId != null && !(await this.chatService.isReplyTarget(ps.replyId, me.id, room ? { toRoomId: room.id } : { toUserId: toUser!.id }))) {
+				throw new ApiError(meta.errors.noSuchReplyTarget);
+			}
+
 			const message = room
-				? await this.chatService.createMessageToRoom(me, room, { text, meta: chatMeta })
-				: await this.chatService.createMessageToUser(me, toUser!, { text, meta: chatMeta });
+				? await this.chatService.createMessageToRoom(me, room, { text, meta: chatMeta, replyId: ps.replyId })
+				: await this.chatService.createMessageToUser(me, toUser!, { text, meta: chatMeta, replyId: ps.replyId });
 
 			// 締切で結果を配り直す(再起動で失われても、次に読んだときに締切を判定する)
 			if (chatMeta.type === 'janken') {

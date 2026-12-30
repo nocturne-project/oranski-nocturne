@@ -9,6 +9,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 	@dragover.stop="onDragover"
 	@drop.stop="onDrop"
 >
+	<div v-if="replyTo" :class="$style.reply" data-chat-reply-preview>
+		<i class="ti ti-arrow-back-up" :class="$style.replyIcon" aria-hidden="true"></i>
+		<div :class="$style.replyBody">
+			<div :class="$style.replyName">{{ replyTo.fromUserId === $i.id ? i18n.ts._chat.replyingToSelf : i18n.tsx._chat.replyingTo({ name: replyTo.name ?? '' }) }}</div>
+			<div :class="$style.replyText">
+				<template v-if="replyFallbackText(replyTo) != null">{{ replyFallbackText(replyTo) }}</template>
+				<Mfm v-else :text="replyTo.text!" :plain="true" :nowrap="true"/>
+			</div>
+		</div>
+		<MkCustomEmoji v-if="replyTo.kind === 'stamp' && replyTo.emoji != null" :name="replyTo.emoji" :normal="true" :class="$style.replyThumb"/>
+		<img v-else-if="replyTo.thumbnailUrl != null" :src="replyTo.thumbnailUrl" alt="" :class="$style.replyThumb"/>
+		<button class="_button" :class="$style.replyCancel" :aria-label="i18n.ts._chat.cancelReply" @mousedown.prevent @click="emit('clearReply')"><i class="ti ti-x"></i></button>
+	</div>
 	<div v-if="file" :class="$style.file" @click="file = null"><i class="ti ti-paperclip"></i> {{ file.name }} <i class="ti ti-x"></i></div>
 	<div :class="$style.row">
 		<button class="_button" :class="$style.button" :aria-label="panel ? '閉じる' : '追加'" @click="panel = panel ? null : 'plus'"><i :class="panel ? 'ti ti-x' : 'ti ti-plus'"></i></button>
@@ -61,6 +74,9 @@ import { formatTimeString } from '@/utility/format-time-string.js';
 import { chooseDriveFile, selectFile } from '@/utility/drive.js';
 import XPicker from './XPicker.vue';
 import XTool from './XTool.vue';
+import { replyFallbackText } from './reply.js';
+import type { ChatReply } from './reply.js';
+import { ensureSignin } from '@/i.js';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
 import { miLocalStorage } from '@/local-storage.js';
@@ -76,7 +92,14 @@ const props = defineProps<{
 	onTyping?: () => void;
 	onTypingStop?: () => void;
 	onToggleSecret?: () => void;
+	replyTo?: ChatReply | null;
 }>();
+
+const emit = defineEmits<{
+	(ev: 'clearReply'): void;
+}>();
+
+const $i = ensureSignin();
 
 const textareaEl = shallowRef<HTMLTextAreaElement>();
 const fileEl = shallowRef<HTMLInputElement>();
@@ -301,12 +324,19 @@ const plusItems = computed(() => [
 async function sendSpecial(params: Record<string, unknown>) {
 	if (sending.value) return;
 	sending.value = true;
+	const replyId = props.replyTo?.id;
 	try {
 		await os.apiWithErrorDialog('chat/messages/send-special' as any, {
 			...params,
 			...(props.user ? { toUserId: props.user.id } : { toRoomId: props.room!.id }),
+			replyId,
 		} as any);
 		panel.value = null;
+		clearSentReply(replyId);
+	} catch (err) {
+		// エラーの表示は apiWithErrorDialog が済ませている
+		if ((err as { code?: string }).code === 'NO_SUCH_REPLY_TARGET') emit('clearReply');
+		throw err;
 	} finally {
 		sending.value = false;
 		recheckKeyboard?.();
@@ -319,17 +349,18 @@ function send() {
 	forceNotifyTypingStop();
 
 	sending.value = true;
+	const replyId = props.replyTo?.id;
 
 	if (props.user) {
 		misskeyApi('chat/messages/create-to-user', {
 			toUserId: props.user.id,
 			text: text.value ? text.value : undefined,
 			fileId: file.value ? file.value.id : undefined,
+			replyId,
 		}).then(message => {
 			clear();
-		}).catch(err => {
-			console.error(err);
-		}).then(() => {
+			clearSentReply(replyId);
+		}).catch(onSendError).then(() => {
 			sending.value = false;
 		});
 	} else if (props.room) {
@@ -337,13 +368,26 @@ function send() {
 			toRoomId: props.room.id,
 			text: text.value ? text.value : undefined,
 			fileId: file.value ? file.value.id : undefined,
+			replyId,
 		}).then(message => {
 			clear();
-		}).catch(err => {
-			console.error(err);
-		}).then(() => {
+			clearSentReply(replyId);
+		}).catch(onSendError).then(() => {
 			sending.value = false;
 		});
+	}
+}
+
+// 送っている間に別の返信先を選んでいたら、そちらは残す
+function clearSentReply(replyId: string | undefined) {
+	if (replyId != null && props.replyTo?.id === replyId) emit('clearReply');
+}
+
+function onSendError(err: { code?: string }) {
+	console.error(err);
+	if (err.code === 'NO_SUCH_REPLY_TARGET') {
+		emit('clearReply');
+		os.alert({ type: 'error', text: i18n.ts._chat.replyTargetGone });
 	}
 }
 
@@ -604,6 +648,76 @@ onBeforeUnmount(() => {
 	width: 44px;
 	height: 42px;
 	font-size: 18px;
+}
+
+// 返信先。入力欄のすぐ上に下から出る
+.reply {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 56px;
+	padding: 0 4px 0 16px;
+	border-bottom: solid 1px var(--MI_THEME-divider);
+	background: var(--MI_THEME-panel);
+	animation: replyUp 0.24s ease-out;
+}
+
+@keyframes replyUp {
+	from { transform: translateY(100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reply {
+		animation: none;
+	}
+}
+
+.replyIcon {
+	flex: none;
+	color: var(--MI_THEME-accent);
+	font-size: 22px;
+}
+
+.replyBody {
+	flex: 1;
+	min-width: 0;
+}
+
+.replyName {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--MI_THEME-accent);
+	font-size: 12px;
+	font-weight: bold;
+	line-height: 16px;
+}
+
+.replyText {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 13px;
+	line-height: 18px;
+	opacity: 0.75;
+}
+
+.replyThumb {
+	flex: none;
+	width: 40px !important;
+	height: 40px !important;
+	border-radius: 14px;
+	object-fit: cover;
+}
+
+.replyCancel {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	font-size: 18px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
 }
 
 .file {

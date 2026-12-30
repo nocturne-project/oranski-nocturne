@@ -58,6 +58,12 @@ export const meta = {
 			id: '25587321-b0e6-449c-9239-f8925092942c',
 		},
 
+		noSuchReplyTarget: {
+			message: 'No such message to reply to.',
+			code: 'NO_SUCH_REPLY_TARGET',
+			id: 'c1f0c5a2-6b0e-4d3a-9f54-2a7b8e1d4c90',
+		},
+
 		youHaveBeenBlocked: {
 			message: 'You cannot send a message because you have been blocked by this user.',
 			code: 'YOU_HAVE_BEEN_BLOCKED',
@@ -72,6 +78,7 @@ export const paramDef = {
 		text: { type: 'string', nullable: true, maxLength: 2000 },
 		fileId: { type: 'string', format: 'misskey:id' },
 		toUserId: { type: 'string', format: 'misskey:id' },
+		replyId: { type: 'string', format: 'misskey:id' },
 	},
 	required: ['toUserId'],
 } as const;
@@ -135,10 +142,15 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 				console.log('✅ [DEBUG] Target user found:', { id: toUser.id, username: toUser.username });
 
+				if (ps.replyId != null && !(await this.chatService.isReplyTarget(ps.replyId, me.id, { toUserId: toUser.id }))) {
+					throw new ApiError(meta.errors.noSuchReplyTarget);
+				}
+
 				console.log('🚀 [DEBUG] Creating chat message...');
 				const result = await this.chatService.createMessageToUser(me, toUser, {
 					text: ps.text,
 					file: file,
+					replyId: ps.replyId,
 				});
 
 				console.log('✅ [DEBUG] Chat message created successfully:', { messageId: result.id });
