@@ -54,7 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				>
 					<template v-for="row in rows" :key="row.key">
 						<div v-if="row.date" :class="$style.dateDivider">{{ row.date }}</div>
-						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']" @pin="setPinned"/>
+						<XMessage v-else :message="row.message!" :grouped="row.grouped" :inRoom="room != null" :showName="room != null && prefer.s['chat.showSenderName']" :canReply="canReply" @pin="setPinned" @reply="startReply"/>
 					</template>
 				</TransitionGroup>
 			</div>
@@ -107,7 +107,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</button>
 			</div>
 		</Transition>
-		<XForm v-if="initialized" :user="user" :room="room" :isSecretMessageMode="isSecretMessageMode" :onTyping="handleTyping" :onTypingStop="handleTypingStop" :onToggleSecret="toggleSecretMode" :class="$style.form"/>
+		<XForm v-if="initialized" :user="user" :room="room" :isSecretMessageMode="isSecretMessageMode" :onTyping="handleTyping" :onTypingStop="handleTypingStop" :onToggleSecret="toggleSecretMode" :replyTo="replyTo" :class="$style.form" @clearReply="replyTo = null"/>
 	</div>
 </div>
 </template>
@@ -121,6 +121,8 @@ import XForm from './room.form.vue';
 import XSearch from './room.search.vue';
 import XMembers from './room.members.vue';
 import XInfo from './room.info.vue';
+import { toChatReply } from './reply.js';
+import type { ChatReply } from './reply.js';
 import { chatDate } from './chat-util.js';
 import { refreshChatUnread } from '@/utility/chat-unread.js';
 import type { MenuItem } from '@/types/menu.js';
@@ -203,6 +205,15 @@ const rows = computed(() => {
 	return result;
 });
 const memberCount = ref<number | null>(null);
+
+// 返信先(スワイプかメニューで選んだメッセージ)
+const replyTo = ref<ChatReply | null>(null);
+const canReply = computed(() => room.value != null || (user.value != null && user.value.canChat && user.value.host === null));
+
+function startReply(message: NormalizedChatMessage) {
+	replyTo.value = toChatReply(message);
+}
+
 const pinnedOnly = ref(false);
 const switchingPinned = ref(false);
 let timelineId = 0; // 絞り込みを切り替えた後に、前の読み込みの結果が混ざらないようにする
@@ -441,6 +452,7 @@ function cleanup() {
 
 	// 状態をリセット
 	messages.value = [];
+	replyTo.value = null;
 	timelineId++;
 	pinnedOnly.value = false;
 	switchingPinned.value = false;
@@ -769,7 +781,10 @@ function onUpdate(ctx: { messageId: string; meta: Record<string, any> | null }) 
 	if (message == null) return;
 	// 配信には自分の選択が含まれないので、手元のものを残す
 	const myChoice = (message as any).meta?.myChoice;
-	(message as any).meta = ctx.meta && myChoice != null ? { ...ctx.meta, myChoice } : ctx.meta;
+	// 引用も配信には含まれないので、手元のものを残す
+	const { replyId, reply } = (message as any).meta ?? {};
+	const next = ctx.meta && myChoice != null ? { ...ctx.meta, myChoice } : ctx.meta;
+	(message as any).meta = replyId != null ? { ...next, replyId, reply } : next;
 }
 
 function onDeleted(id: string) {
@@ -794,6 +809,13 @@ function onDeleted(id: string) {
 	if (index !== -1) {
 		messages.value.splice(index, 1);
 	}
+
+	// 消えたメッセージを引用している表示と、選びかけの返信先
+	for (const message of messages.value) {
+		const meta = (message as any).meta;
+		if (meta?.replyId === id) (message as any).meta = { ...meta, reply: { id, deleted: true } };
+	}
+	if (replyTo.value?.id === id) replyTo.value = null;
 }
 
 function onReact(ctx: Parameters<Misskey.Channels['chatUser']['events']['react']>[0] | Parameters<Misskey.Channels['chatRoom']['events']['react']>[0]) {

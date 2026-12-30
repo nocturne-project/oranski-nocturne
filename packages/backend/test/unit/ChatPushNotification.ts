@@ -45,3 +45,13 @@ describe('チャットのプッシュ通知', () => {
 		expect(JSON.parse(payload as string)).toMatchObject({ type: 'newChatMessage', userId: 'me', body: { fromUserId: 'u', text: 'ないしょの話' } });
 	});
 });
+
+describe('返信したメッセージのプッシュ通知', () => {
+	test('引用の中身は通知に載せない', () => {
+		const body = truncateBody('newChatMessage', {
+			id: 'a', text: 'わかった', fromUserId: 'u', toUserId: 'me', fromUser: { id: 'u', username: 'koharu' },
+			meta: { replyId: 't', reply: { id: 't', deleted: false, name: 'こはる', text: '引用元の本文' } },
+		} as never);
+		expect(JSON.stringify(body)).not.toContain('引用元の本文');
+	});
+});

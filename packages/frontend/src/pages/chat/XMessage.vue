@@ -7,12 +7,42 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div v-if="(message as any).isSystemMessage" :class="[$style.system, { [$style.systemSecret]: (message as any).meta?.isSecretMessageMode }]">
 	<span :class="$style.systemText">{{ pinNoticeText(message) ?? ((message as any).meta?.isSecretMessageMode ? '内緒の会話を開始 · 24時間で消えます' : message.text) }}</span>
 </div>
-<div v-else :class="[$style.root, { [$style.isMe]: isMe, [$style.isSecret]: isSecretMessage, [$style.grouped]: grouped }]">
+<div
+	v-else
+	:class="[$style.swipeArea, { [$style.swipeable]: canReply, [$style.swiping]: dragging }]"
+	:data-chat-message-id="message.id"
+	@touchstart="onTouchStart"
+	@touchmove="onTouchMove"
+	@touchend="onTouchEnd"
+	@touchcancel="onTouchCancel"
+>
+<!-- 要素は出し入れしない(タイムラインの DOM の監視が一番下へ戻してしまう) -->
+<span v-show="offset !== 0" :class="[$style.indicator, offset < 0 ? $style.indicatorRight : $style.indicatorLeft]" aria-hidden="true" data-chat-reply-indicator>
+	<span v-show="!ready" :class="$style.partial" :style="{ opacity: 0.35 + progress * 0.65, transform: `scale(${0.6 + progress * 0.4})`, '--deg': `${Math.round(progress * 360)}deg` }">
+		<span :class="$style.partialInner"><i class="ti ti-arrow-back-up"></i></span>
+	</span>
+	<span v-show="ready" :class="$style.ready" data-chat-reply-ready>
+		<span :class="$style.ring"></span>
+		<i class="ti ti-arrow-back-up" :class="$style.readyIcon"></i>
+	</span>
+</span>
+<div :class="[$style.root, { [$style.isMe]: isMe, [$style.isSecret]: isSecretMessage, [$style.grouped]: grouped }]" :style="offset !== 0 ? { transform: `translateX(${offset}px)` } : undefined">
 	<div v-if="!isMe" :class="$style.avatarCol">
 		<MkAvatar v-if="!grouped && message.fromUser != null" :class="$style.avatar" :user="message.fromUser" :link="true" :preview="false"/>
 	</div>
 	<div :class="$style.col">
 		<MkUserName v-if="!isMe && !grouped && showName && message.fromUser != null" :class="$style.name" :user="message.fromUser"/>
+		<div v-if="reply != null" :class="$style.quote" data-chat-reply-quote>
+			<div :class="$style.quoteBody">
+				<b v-if="!reply.deleted" :class="$style.quoteName">{{ reply.fromUserId === $i.id ? i18n.ts._chat.repliedToSelf : reply.name }}</b>
+				<span :class="$style.quoteText">
+					<template v-if="replyFallbackText(reply) != null">{{ replyFallbackText(reply) }}</template>
+					<Mfm v-else :text="reply.text!" :plain="true" :nowrap="true"/>
+				</span>
+			</div>
+			<MkCustomEmoji v-if="reply.kind === 'stamp' && reply.emoji != null" :name="reply.emoji" :normal="true" :class="$style.quoteThumb"/>
+			<img v-else-if="reply.thumbnailUrl != null" :src="reply.thumbnailUrl" alt="" :class="$style.quoteThumb"/>
+		</div>
 		<div :class="$style.line">
 			<XCard v-if="card" :message="message" @contextmenu.stop="onContextmenu"/>
 			<div v-else-if="isStamp" :class="$style.stamp" @click="onBubbleClick" @contextmenu.stop="onContextmenu">
@@ -51,6 +81,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</div>
 	</div>
 </div>
+</div>
 </template>
 
 <script lang="ts" setup>
@@ -61,6 +92,9 @@ import { url } from '@@/js/config.js';
 import { isLink } from '@@/js/is-link.js';
 import XCard from './XCard.vue';
 import { chatDateTime, chatTime, pinNoticeText } from './chat-util.js';
+import { replyFallbackText } from './reply.js';
+import type { ChatReply } from './reply.js';
+import { useReplySwipe } from './use-reply-swipe.js';
 import type { MenuItem } from '@/types/menu.js';
 import type { NormalizedChatMessage } from './room.vue';
 import { extractUrlFromMfm } from '@/utility/extract-url-from-mfm.js';
@@ -85,10 +119,12 @@ const props = defineProps<{
 	grouped?: boolean;
 	inRoom?: boolean;
 	showName?: boolean;
+	canReply?: boolean;
 }>();
 
 const emit = defineEmits<{
 	(ev: 'pin', messageId: string, pinned: boolean): void;
+	(ev: 'reply', message: NormalizedChatMessage): void;
 }>();
 
 const isMe = computed(() => props.message.fromUserId === $i.id);
@@ -98,6 +134,19 @@ const isStamp = computed(() => meta.value?.type === 'stamp');
 const card = computed(() => ['dice', 'janken', 'roulette', 'poll'].includes(meta.value?.type));
 const urls = computed(() => !card.value && !isStamp.value && props.message.text ? extractUrlFromMfm(mfm.parse(props.message.text)) : []);
 const isSecretMessage = computed(() => (props.message as any).expiresAt != null || meta.value?.secret === true);
+const reply = computed(() => (meta.value?.reply ?? null) as ChatReply | null);
+const canReply = computed(() => props.canReply === true && $i.policies.chatAvailability === 'available');
+
+function startReply() {
+	emit('reply', props.message as NormalizedChatMessage);
+}
+
+const { offset, dragging, ready, progress, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel } = useReplySwipe({
+	enabled: () => canReply.value,
+	own: () => isMe.value,
+	onReply: startReply,
+});
+
 const readCount = computed(() => ((props.message as any).reads ?? []).filter((id: string) => id !== $i.id).length);
 
 const reactionGroups = computed(() => {
@@ -167,6 +216,14 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 		}, { type: 'divider' });
 	}
 
+	if (canReply.value) {
+		menu.push({
+			text: i18n.ts.reply,
+			icon: 'ti ti-arrow-back-up',
+			action: startReply,
+		});
+	}
+
 	menu.push({
 		text: i18n.ts.copyContent,
 		icon: 'ti ti-copy',
@@ -232,6 +289,175 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 .systemSecret .systemText {
 	color: var(--MI_THEME-warn);
 	background: color-mix(in srgb, var(--MI_THEME-warn) 14%, var(--MI_THEME-bg));
+}
+
+// 引いて返信(案A)。行が指についてきて、空いた側に丸い返信アイコンが出る
+.swipeArea {
+	position: relative;
+}
+
+// 縦のスクロールはブラウザに任せ、横の動きはこちらで受ける
+.swipeable {
+	touch-action: pan-y;
+
+	> .root {
+		transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+	}
+}
+
+.swiping {
+	// 引いている間に、画面の外へ出た分で横スクロールしないようにする
+	overflow-x: clip;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+
+	> .root {
+		transition: none;
+	}
+}
+
+.indicator {
+	position: absolute;
+	top: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin-top: -20px;
+	pointer-events: none;
+}
+
+.indicatorRight {
+	right: 14px;
+}
+
+.indicatorLeft {
+	left: 14px;
+}
+
+.partial {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 100%;
+	background: conic-gradient(var(--MI_THEME-accent) var(--deg), var(--MI_THEME-divider) 0);
+}
+
+.partialInner {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 31px;
+	height: 31px;
+	border-radius: 100%;
+	background: var(--MI_THEME-panel);
+	font-size: 18px;
+}
+
+.ready {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 100%;
+	background: var(--MI_THEME-accent);
+	color: var(--MI_THEME-fgOnAccent);
+	font-size: 22px;
+	animation: replyPop 0.42s ease-out;
+}
+
+.readyIcon {
+	animation: replyTurn 0.36s ease-out;
+}
+
+.ring {
+	position: absolute;
+	inset: 0;
+	border: solid 3px var(--MI_THEME-accent);
+	border-radius: 100%;
+	animation: replyRing 0.5s ease-out both;
+}
+
+@keyframes replyPop {
+	0% { transform: scale(0.55); }
+	55% { transform: scale(1.35); }
+	80% { transform: scale(0.92); }
+	100% { transform: scale(1); }
+}
+
+@keyframes replyRing {
+	from { transform: scale(1); opacity: 0.9; }
+	to { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes replyTurn {
+	0% { transform: rotate(45deg) scale(0.6); }
+	55% { transform: rotate(-14deg) scale(1.12); }
+	100% { transform: rotate(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.swipeable > .root {
+		transition: none;
+	}
+
+	.ready,
+	.readyIcon,
+	.ring {
+		animation: none;
+	}
+
+	.ring {
+		display: none;
+	}
+}
+
+.quote {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	max-width: min(240px, 100%);
+	padding: 5px 10px;
+	border-left: solid 3px var(--MI_THEME-accent);
+	border-radius: 10px;
+	background: var(--MI_THEME-panel);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+.quoteBody {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.quoteName {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--MI_THEME-accent);
+}
+
+.quoteText {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	opacity: 0.75;
+}
+
+.quoteThumb {
+	flex: none;
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: 8px;
+	object-fit: cover;
 }
 
 .root {

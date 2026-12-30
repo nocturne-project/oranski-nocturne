@@ -10,6 +10,7 @@ import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { Packed } from '@/misc/json-schema.js';
 import type { } from '@/models/Blocking.js';
 import { publicChatMeta } from '@/misc/chat-game.js';
+import { isSameConversation, replyIdOf, REPLY_TEXT_MAX, type ChatReplyPreview } from '@/misc/chat-reply.js';
 import { bindThis } from '@/decorators.js';
 import { IdService } from '@/core/IdService.js';
 import { UserEntityService } from './UserEntityService.js';
@@ -17,10 +18,20 @@ import { DriveFileEntityService } from './DriveFileEntityService.js';
 import { In } from 'typeorm';
 
 // 内緒の会話(24 時間で消える)のメッセージは secret を付けて、画面が背景色で見分けられるようにする
-function packMeta(message: { meta?: Record<string, any> | null; expiresAt?: Date | null; isSystemMessage?: boolean }, meId?: string) {
-	const meta = publicChatMeta(message.meta as any, meId);
+function packMeta(message: MiChatMessage, meId: string | undefined, replies: Map<string, MiChatMessage>, previews: Map<string, ChatReplyPreview>) {
+	const replyId = replyIdOf(message.meta);
+	const base = publicChatMeta(message.meta as any, meId);
+	let meta = base;
+	if (replyId != null) {
+		const target = replies.get(replyId);
+		const reply = target != null && isSameConversation(message, target) ? previews.get(replyId)! : { id: replyId, deleted: true };
+		// じゃんけん・アンケートは公開用の形に作り直されるので、返信先はここで付け直す
+		meta = { ...base, replyId, reply };
+	}
 	return message.expiresAt != null && !message.isSystemMessage ? { ...meta, secret: true } : meta;
 }
+
+type ReplyHint = { targets: Map<string, MiChatMessage>; previews: Map<string, ChatReplyPreview> };
 
 @Injectable()
 export class ChatEntityService {
@@ -43,6 +54,39 @@ export class ChatEntityService {
 	) {
 	}
 
+	/** 返信先と引用の中身をまとめて用意する。消えたメッセージは入らない */
+	@bindThis
+	private async packReplies(messages: MiChatMessage[]): Promise<ReplyHint> {
+		const ids = [...new Set(messages.map(m => replyIdOf(m.meta)).filter(x => x != null))];
+		if (ids.length === 0) return { targets: new Map(), previews: new Map() };
+
+		const targets = await this.chatMessagesRepository.find({
+			where: { id: In(ids) },
+			relations: { fromUser: true, file: true },
+		});
+
+		const previews = await Promise.all(targets.map(async (target): Promise<[string, ChatReplyPreview]> => {
+			const targetMeta = target.meta as Record<string, any> | null;
+			const secret = target.expiresAt != null;
+			const stamp = targetMeta?.type === 'stamp';
+			const file = !secret && target.file != null ? await this.driveFileEntityService.pack(target.file) : null;
+			const image = file?.type.startsWith('image/') === true;
+			return [target.id, {
+				id: target.id,
+				deleted: false,
+				secret,
+				fromUserId: target.fromUserId,
+				name: target.fromUser!.name ?? target.fromUser!.username,
+				kind: secret ? 'text' : stamp ? 'stamp' : image ? 'image' : file != null ? 'file' : 'text',
+				text: secret || stamp ? null : target.text != null ? Array.from(target.text).slice(0, REPLY_TEXT_MAX).join('') : (file != null && !image ? file.name : null),
+				emoji: !secret && stamp ? targetMeta!.emoji : null,
+				thumbnailUrl: image && !file.isSensitive ? file.thumbnailUrl : null,
+			}];
+		}));
+
+		return { targets: new Map(targets.map(t => [t.id, t])), previews: new Map(previews) };
+	}
+
 	@bindThis
 	public async packMessageDetailed(
 		src: MiChatMessage['id'] | MiChatMessage,
@@ -52,6 +96,7 @@ export class ChatEntityService {
 				packedFiles?: Map<MiChatMessage['fileId'], Packed<'DriveFile'> | null>;
 				packedUsers?: Map<MiChatMessage['id'], Packed<'UserLite'>>;
 				packedRooms?: Map<MiChatMessage['toRoomId'], Packed<'ChatRoom'> | null>;
+				replies?: ReplyHint;
 			};
 		},
 	): Promise<Packed<'ChatMessage'>> {
@@ -72,6 +117,8 @@ export class ChatEntityService {
 			});
 		}
 
+		const replies = options?._hint_?.replies ?? await this.packReplies([message]);
+
 		return {
 			id: message.id,
 			createdAt: this.idService.parse(message.id).date.toISOString(),
@@ -87,7 +134,7 @@ export class ChatEntityService {
 			reactions: reactions.filter((r): r is { user: Packed<'UserLite'>; reaction: string; } => r.user != null),
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
-			meta: packMeta(message, me?.id),
+			meta: packMeta(message, me?.id, replies.targets, replies.previews),
 		};
 	}
 
@@ -120,6 +167,7 @@ export class ChatEntityService {
 		}
 
 		// TODO: packedUsersに削除されたユーザーもnullとして含める
+		const replies = await this.packReplies(messages);
 		const [packedUsers, packedFiles, packedRooms] = await Promise.all([
 			this.userEntityService.packMany(users, me)
 				.then(users => new Map(users.map(u => [u.id, u]))),
@@ -129,7 +177,7 @@ export class ChatEntityService {
 				.then(rooms => new Map(rooms.map(r => [r.id, r]))),
 		]);
 
-		return Promise.all(messages.map(message => this.packMessageDetailed(message, me, { _hint_: { packedUsers, packedFiles, packedRooms } })));
+		return Promise.all(messages.map(message => this.packMessageDetailed(message, me, { _hint_: { packedUsers, packedFiles, packedRooms, replies } })));
 	}
 
 	@bindThis
@@ -139,6 +187,7 @@ export class ChatEntityService {
 			meId?: MiUser['id'];
 			_hint_?: {
 				packedFiles: Map<MiChatMessage['fileId'], Packed<'DriveFile'> | null>;
+				replies: ReplyHint;
 			};
 		},
 	): Promise<Packed<'ChatMessageLiteFor1on1'>> {
@@ -155,6 +204,8 @@ export class ChatEntityService {
 			});
 		}
 
+		const replies = options?._hint_?.replies ?? await this.packReplies([message]);
+
 		return {
 			id: message.id,
 			createdAt: this.idService.parse(message.id).date.toISOString(),
@@ -166,7 +217,7 @@ export class ChatEntityService {
 			reactions,
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
-			meta: packMeta(message, options?.meId),
+			meta: packMeta(message, options?.meId, replies.targets, replies.previews),
 		};
 	}
 
@@ -177,12 +228,13 @@ export class ChatEntityService {
 	) {
 		if (messages.length === 0) return [];
 
+		const replies = await this.packReplies(messages);
 		const [packedFiles] = await Promise.all([
 			this.driveFileEntityService.packMany(messages.map(m => m.file).filter(x => x != null))
 				.then(files => new Map(files.map(f => [f.id, f]))),
 		]);
 
-		return Promise.all(messages.map(message => this.packMessageLiteFor1on1(message, { meId, _hint_: { packedFiles } })));
+		return Promise.all(messages.map(message => this.packMessageLiteFor1on1(message, { meId, _hint_: { packedFiles, replies } })));
 	}
 
 	@bindThis
@@ -193,6 +245,7 @@ export class ChatEntityService {
 			_hint_?: {
 				packedFiles: Map<MiChatMessage['fileId'], Packed<'DriveFile'> | null>;
 				packedUsers: Map<MiUser['id'], Packed<'UserLite'>>;
+				replies: ReplyHint;
 			};
 		},
 	): Promise<Packed<'ChatMessageLiteForRoom'>> {
@@ -212,6 +265,8 @@ export class ChatEntityService {
 			});
 		}
 
+		const replies = options?._hint_?.replies ?? await this.packReplies([message]);
+
 		return {
 			id: message.id,
 			createdAt: this.idService.parse(message.id).date.toISOString(),
@@ -225,7 +280,7 @@ export class ChatEntityService {
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
 			isPinned: message.isPinned,
-			meta: packMeta(message, options?.meId),
+			meta: packMeta(message, options?.meId, replies.targets, replies.previews),
 		};
 	}
 
@@ -245,6 +300,7 @@ export class ChatEntityService {
 			}
 		}
 
+		const replies = await this.packReplies(messages);
 		const [packedUsers, packedFiles] = await Promise.all([
 			this.userEntityService.packMany(users)
 				.then(users => new Map(users.map(u => [u.id, u]))),
@@ -252,7 +308,7 @@ export class ChatEntityService {
 				.then(files => new Map(files.map(f => [f.id, f]))),
 		]);
 
-		return Promise.all(messages.map(message => this.packMessageLiteForRoom(message, { meId, _hint_: { packedFiles, packedUsers } })));
+		return Promise.all(messages.map(message => this.packMessageLiteForRoom(message, { meId, _hint_: { packedFiles, packedUsers, replies } })));
 	}
 
 	@bindThis

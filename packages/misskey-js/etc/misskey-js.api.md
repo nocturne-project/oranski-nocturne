@@ -1056,6 +1056,10 @@ export type Channels = {
         events: {
             message: (payload: ChatMessageLite) => void;
             deleted: (payload: ChatMessageLite['id']) => void;
+            pinned: (payload: {
+                messageId: ChatMessageLite['id'];
+                isPinned: boolean;
+            }) => void;
             react: (payload: {
                 reaction: string;
                 user?: UserLite;
@@ -1410,6 +1414,9 @@ type ChatRoomsOwnedRequest = operations['chat___rooms___owned']['requestBody']['
 
 // @public (undocumented)
 type ChatRoomsOwnedResponse = operations['chat___rooms___owned']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChatRoomsPinRequest = operations['chat___rooms___pin']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChatRoomsSetSecretModeRequest = operations['chat___rooms___set-secret-mode']['requestBody']['content']['application/json'];
@@ -2042,6 +2049,7 @@ declare namespace entities {
         ChatRoomsMuteRequest,
         ChatRoomsOwnedRequest,
         ChatRoomsOwnedResponse,
+        ChatRoomsPinRequest,
         ChatRoomsSetSecretModeRequest,
         ChatRoomsShowRequest,
         ChatRoomsShowResponse,

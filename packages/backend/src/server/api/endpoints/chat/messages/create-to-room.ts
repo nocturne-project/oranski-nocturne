@@ -50,6 +50,12 @@ export const meta = {
 			code: 'CONTENT_REQUIRED',
 			id: '340517b7-6d04-42c0-bac1-37ee804e3594',
 		},
+
+		noSuchReplyTarget: {
+			message: 'No such message to reply to.',
+			code: 'NO_SUCH_REPLY_TARGET',
+			id: '8a3b7e14-2c96-4f0d-b1a8-5d4e9c7f3a21',
+		},
 	},
 } as const;
 
@@ -59,6 +65,7 @@ export const paramDef = {
 		text: { type: 'string', nullable: true, maxLength: 2000 },
 		fileId: { type: 'string', format: 'misskey:id' },
 		toRoomId: { type: 'string', format: 'misskey:id' },
+		replyId: { type: 'string', format: 'misskey:id' },
 	},
 	required: ['toRoomId'],
 } as const;
@@ -97,9 +104,14 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw new ApiError(meta.errors.contentRequired);
 			}
 
+			if (ps.replyId != null && !(await this.chatService.isReplyTarget(ps.replyId, me.id, { toRoomId: room.id }))) {
+				throw new ApiError(meta.errors.noSuchReplyTarget);
+			}
+
 			return await this.chatService.createMessageToRoom(me, room, {
 				text: ps.text,
 				file: file,
+				replyId: ps.replyId,
 			});
 		});
 	}
