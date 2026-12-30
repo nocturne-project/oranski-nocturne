@@ -2660,6 +2660,9 @@ type FetchRssResponse = operations['fetch-rss']['responses']['200']['content']['
 // @public (undocumented)
 type Flash = components['schemas']['Flash'];
 
+// @public
+export function findModerationTextProblem(text: string): ModerationTextProblem | null;
+
 // @public (undocumented)
 type FlashCreateRequest = operations['flash___create']['requestBody']['content']['application/json'];
 
@@ -3217,6 +3220,12 @@ type ModerationLog = {
         info: ModerationLogPayloads[K];
     };
 }[keyof ModerationLogPayloads]);
+
+// @public (undocumented)
+export const moderationTextMinLength = 3;
+
+// @public (undocumented)
+export type ModerationTextProblem = 'blank' | 'tooShort' | 'repeated';
 
 // @public (undocumented)
 export const moderationLogTypes: readonly ["updateServerSettings", "suspend", "unsuspend", "updateUserNote", "addCustomEmoji", "updateCustomEmoji", "deleteCustomEmoji", "assignRole", "unassignRole", "createRole", "updateRole", "deleteRole", "clearQueue", "promoteQueue", "deleteDriveFile", "deleteNote", "createGlobalAnnouncement", "createUserAnnouncement", "updateGlobalAnnouncement", "updateUserAnnouncement", "deleteGlobalAnnouncement", "deleteUserAnnouncement", "resetPassword", "suspendRemoteInstance", "unsuspendRemoteInstance", "updateRemoteInstanceNote", "markSensitiveDriveFile", "unmarkSensitiveDriveFile", "resolveAbuseReport", "forwardAbuseReport", "updateAbuseReportNote", "createInvitation", "createAd", "updateAd", "deleteAd", "createAvatarDecoration", "updateAvatarDecoration", "deleteAvatarDecoration", "unsetMfa", "unsetUserAvatar", "unsetUserBanner", "createSystemWebhook", "updateSystemWebhook", "deleteSystemWebhook", "createAbuseReportNotificationRecipient", "updateAbuseReportNotificationRecipient", "deleteAbuseReportNotificationRecipient", "deleteAccount", "deletePage", "deleteFlash", "deleteGalleryPost", "deleteChatRoom", "updateProxyAccountDescription"];
