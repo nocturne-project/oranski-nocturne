@@ -6188,14 +6188,6 @@ export interface Locale extends ILocale {
          * {name}さんがピン留めを解除しました
          */
         "userUnpinnedMessage": ParameterizedString<"name">;
-        /**
-         * 状態を隠している人は出ません
-         */
-        "onlineMembersHiddenExcluded": string;
-        /**
-         * 自分は状態を非公開中（設定）
-         */
-        "onlineMembersYouAreHidden": string;
         "_chatAllowedUsers": {
             /**
              * 誰でも

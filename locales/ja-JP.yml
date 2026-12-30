@@ -1552,8 +1552,6 @@ _chat:
   noPinnedMessages: "ピン留めしたメッセージはありません"
   userPinnedMessage: "{name}さんがメッセージをピン留めしました"
   userUnpinnedMessage: "{name}さんがピン留めを解除しました"
-  onlineMembersHiddenExcluded: "状態を隠している人は出ません"
-  onlineMembersYouAreHidden: "自分は状態を非公開中（設定）"
   _chatAllowedUsers:
     everyone: "誰でも"
     followers: "自分のフォロワーのみ"

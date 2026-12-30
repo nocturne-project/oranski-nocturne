@@ -25,7 +25,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 					:key="`audio:${media.id}`"
 					:class="$style.media"
 					:audio="media"
-					@mediaClick="onMediaClick(media)"
 				/>
 				<XVideo
 					v-if="media.type.startsWith('video')"

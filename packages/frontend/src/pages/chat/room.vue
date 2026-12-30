@@ -6,10 +6,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <div :class="$style.chatContainer">
 <PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :back="goBack" :class="$style.scrollArea">
-	<template #headerBottom>
-		<XTop v-if="tab === 'chat' && room != null" :room="room"/>
-	</template>
-
 	<div v-if="tab === 'chat'" class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div class="_gaps">
 			<div v-if="initializing">
@@ -118,7 +114,6 @@ import * as Misskey from 'misskey-js';
 import { getScrollContainer } from '@@/js/scroll.js';
 import XMessage from './XMessage.vue';
 import XForm from './room.form.vue';
-import XTop from './room.top.vue';
 import XSearch from './room.search.vue';
 import XMembers from './room.members.vue';
 import XInfo from './room.info.vue';
@@ -128,6 +123,7 @@ import type { MenuItem } from '@/types/menu.js';
 import type { PageHeaderItem } from '@/types/page-header.js';
 import * as os from '@/os.js';
 import { useStream } from '@/stream.js';
+import { userPage } from '@@/js/user.js';
 import * as sound from '@/utility/sound.js';
 import { i18n } from '@/i18n.js';
 import { ensureSignin } from '@/i.js';
@@ -1232,12 +1228,78 @@ function goBack() {
 	}
 }
 
+// グループの持ち主と参加者。null は取得前
+const roomUsers = ref<Misskey.entities.UserDetailed[] | null>(null);
+const onlineCount = computed(() => roomUsers.value?.filter(u => u.onlineStatus === 'online').length ?? 0);
+
+async function fetchRoomUsers() {
+	const target = room.value;
+	if (target == null || window.document.hidden) return;
+	const memberships = await misskeyApi('chat/rooms/members', { roomId: target.id, limit: 100 });
+	// owner は members に含まれない。オンライン状態を隠している人は 'unknown' になるので数に入らない
+	const ids = [target.ownerId, ...memberships.map(m => m.userId)];
+	const users = await misskeyApi('users/show', { userIds: ids });
+	if (room.value?.id !== target.id) return;
+	roomUsers.value = users.toSorted((a, b) => {
+		if (a.id === target.ownerId) return -1;
+		if (b.id === target.ownerId) return 1;
+		return new Date(b.updatedAt ?? 0).getTime() - new Date(a.updatedAt ?? 0).getTime();
+	});
+}
+
+let roomUsersTimer: number | null = null;
+
+function startRoomUsers() {
+	if (roomUsersTimer != null) return;
+	fetchRoomUsers();
+	roomUsersTimer = window.setInterval(fetchRoomUsers, 60 * 1000);
+}
+
+function stopRoomUsers() {
+	if (roomUsersTimer == null) return;
+	window.clearInterval(roomUsersTimer);
+	roomUsersTimer = null;
+}
+
+watch(() => room.value?.id, () => {
+	roomUsers.value = null;
+	fetchRoomUsers();
+});
+onMounted(startRoomUsers);
+onActivated(startRoomUsers);
+onDeactivated(stopRoomUsers);
+onBeforeUnmount(stopRoomUsers);
+
+function showRoomUsers(ev: PointerEvent) {
+	const ownerId = room.value?.ownerId;
+	os.popupMenu([
+		{ type: 'label', text: i18n.tsx.onlineUsersCount({ n: onlineCount.value }) },
+		...(roomUsers.value ?? []).map(u => ({
+			type: 'user' as const,
+			user: u,
+			onlineIndicator: true,
+			prefix: u.id === ownerId ? '👑' : undefined,
+			action: () => { router.pushByPath(userPage(u)); },
+		})),
+	], ev.currentTarget ?? ev.target);
+}
+
 const headerActions = computed<PageHeaderItem[]>(() => {
 	const actions: PageHeaderItem[] = [];
 
 	if (tab.value !== 'chat') {
 		actions.push({ icon: 'ti ti-x', text: i18n.ts.close, handler: () => { tab.value = 'chat'; } });
 		return actions;
+	}
+
+	// 旧オランスキーと同じく、ヘッダーの右に数を置き、押すと一覧を出す。0 人でも入口は残す
+	if (room.value != null && roomUsers.value != null) {
+		actions.push({
+			icon: 'ti ti-users',
+			label: { value: String(onlineCount.value), caption: i18n.ts._chat.onlineMembers },
+			text: i18n.tsx.onlineUsersCount({ n: onlineCount.value }),
+			handler: showRoomUsers,
+		});
 	}
 
 	if (room.value != null) {
