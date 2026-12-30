@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	>
 		<button v-if="offsetOf(item) < 0" class="_button" :class="$style.hide" data-chat-talk-hide @click.stop="hide(item)"><i class="ti ti-eye-off"></i>非表示</button>
 		<MkA :class="[$style.item, { [$style.dragging]: drag?.key === item.key }]" :style="{ transform: offsetOf(item) < 0 ? `translateX(${offsetOf(item)}px)` : undefined }" :to="item.message.toRoomId ? `/chat/room/${item.message.toRoomId}` : `/chat/user/${item.other!.id}`">
-			<span v-if="item.message.toRoomId" :class="$style.roomIcon"><i class="ti ti-users-group"></i></span>
+			<MkChatRoomIcon v-if="item.message.toRoomId" :room="item.message.toRoom ?? { iconUrl: null }" :class="$style.roomIcon"/>
 			<MkAvatar v-else-if="item.other" :class="$style.avatar" :user="item.other" indicator :link="false" :preview="false"/>
 			<div :class="$style.body">
 				<div :class="$style.name">
@@ -50,6 +50,7 @@ import { misskeyApi } from '@/utility/misskey-api.js';
 import { i18n } from '@/i18n.js';
 import { ensureSignin } from '@/i.js';
 import * as os from '@/os.js';
+import MkChatRoomIcon from '@/components/MkChatRoomIcon.vue';
 
 const $i = ensureSignin();
 

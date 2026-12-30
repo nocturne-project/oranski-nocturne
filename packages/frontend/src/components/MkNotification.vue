@@ -124,6 +124,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				{{ notification.role.name }}
 			</div>
 			<div v-else-if="notification.type === 'chatRoomInvitationReceived'" :class="$style.text">
+				<img v-if="notification.invitation.room.iconUrl" :src="notification.invitation.room.iconUrl" :class="$style.chatRoomIcon" alt="">
 				{{ notification.invitation.room.name }}
 				<div v-if="full && !chatInvitationDone" :class="$style.followRequestCommands">
 					<MkButton :class="$style.followRequestCommandButton" rounded primary @click="acceptChatInvitation()"><i class="ti ti-check"></i> {{ i18n.ts.accept }}</MkButton>
@@ -488,6 +489,14 @@ function getActualReactedUsersCount(notification: Misskey.entities.Notification)
 
 .quote:last-child {
 	margin-left: 4px;
+}
+
+.chatRoomIcon {
+	width: 1.6em;
+	height: 1.6em;
+	border-radius: 100%;
+	object-fit: cover;
+	vertical-align: middle;
 }
 
 .followRequestCommands {

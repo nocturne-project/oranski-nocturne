@@ -32,6 +32,11 @@ export const packedChatRoomSchema = {
 			type: 'string',
 			optional: false, nullable: false,
 		},
+		iconUrl: {
+			type: 'string',
+			format: 'url',
+			optional: false, nullable: true,
+		},
 		isMuted: {
 			type: 'boolean',
 			optional: true, nullable: false,

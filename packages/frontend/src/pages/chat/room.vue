@@ -76,7 +76,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</div>
 
 	<div v-else-if="tab === 'info'" class="_spacer" style="--MI_SPACER-w: 700px;">
-		<XInfo v-if="room != null" :room="room"/>
+		<XInfo v-if="room != null" :room="room" @updated="r => room = r"/>
 	</div>
 
 </PageWithHeader>
@@ -1343,6 +1343,7 @@ definePage(computed(() => {
 			return {
 				title: memberCount.value == null ? room.value.name : `${room.value.name} (${memberCount.value})`,
 				icon: 'ti ti-users',
+				avatarUrl: room.value.iconUrl,
 			};
 		} else {
 			return {

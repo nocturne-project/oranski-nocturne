@@ -6016,6 +6016,26 @@ export interface Locale extends ILocale {
     };
     "_chat": {
         /**
+         * グループのアイコンを変更
+         */
+        "changeRoomIcon": string;
+        /**
+         * 画像を選ぶ
+         */
+        "chooseRoomIcon": string;
+        /**
+         * アイコンを削除
+         */
+        "removeRoomIcon": string;
+        /**
+         * 大きさ
+         */
+        "roomIconSize": string;
+        /**
+         * 決定
+         */
+        "decideRoomIcon": string;
+        /**
          * ピン留め
          */
         "pinMessage": string;

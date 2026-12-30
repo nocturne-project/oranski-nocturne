@@ -1509,6 +1509,11 @@ _order:
   oldest: "古い順"
 
 _chat:
+  changeRoomIcon: "グループのアイコンを変更"
+  chooseRoomIcon: "画像を選ぶ"
+  removeRoomIcon: "アイコンを削除"
+  roomIconSize: "大きさ"
+  decideRoomIcon: "決定"
   pinMessage: "ピン留め"
   unpinMessage: "ピン留め解除"
   pinnedMessage: "ピン留めされたメッセージ"

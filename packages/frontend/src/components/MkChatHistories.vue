@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<MkAvatar v-else-if="item.other" :class="$style.messageAvatar" :user="item.other" indicator :preview="false"/>
 		<div :class="$style.messageBody">
 			<header v-if="item.message.toRoom" :class="$style.messageHeader">
-				<span :class="$style.messageHeaderName"><i class="ti ti-users"></i> {{ item.message.toRoom.name }}</span>
+				<span :class="$style.messageHeaderName"><img v-if="item.message.toRoom.iconUrl" :src="item.message.toRoom.iconUrl" :class="$style.roomIcon" alt=""><i v-else class="ti ti-users"></i> {{ item.message.toRoom.name }}</span>
 				<MkTime :time="item.message.createdAt" :class="$style.messageHeaderTime"/>
 			</header>
 			<header v-else :class="$style.messageHeader">
@@ -175,6 +175,14 @@ onMounted(() => {
 	margin-bottom: 2px;
 	white-space: nowrap;
 	overflow: clip;
+}
+
+.roomIcon {
+	width: 1.4em;
+	height: 1.4em;
+	border-radius: 100%;
+	object-fit: cover;
+	vertical-align: middle;
 }
 
 .messageHeaderName {
