@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div :class="$style.root">
 	<button class="_button" :class="$style.item" @click="editStatus">
 		<span :class="[$style.bubble, { [$style.empty]: !myStatus }]">{{ myStatus || '一言を追加' }}</span>
-		<MkAvatar :class="$style.avatar" :user="$i" indicator :link="false" :preview="false"/>
+		<MkAvatar :class="$style.avatar" :user="$i" :link="false" :preview="false"/>
 		<span :class="$style.name">自分</span>
 	</button>
 	<MkA v-for="f in withStatus" :key="f.user.id" :class="$style.item" :to="`/chat/profile/${f.user.id}`">
