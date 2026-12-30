@@ -236,6 +236,11 @@ async function setPinnedOnly(value: boolean) {
 		if (id !== timelineId) return;
 		messages.value = res.map(x => normalizeMessage(x));
 		canFetchMore.value = res.length === LIMIT;
+		// ピン留めだけの表示の間に届いた分を、戻ったところで既読にする
+		if (!value) {
+			markUnreadMessagesAsRead();
+			refreshChatUnread();
+		}
 	} catch {
 		if (id === timelineId) os.alert({ type: 'error', text: i18n.ts.somethingHappened });
 	} finally {
@@ -379,6 +384,9 @@ function markAllVisibleMessagesAsRead() {
 
 // 未読メッセージのみを既読にする関数（ページアクティベート時用）
 function markUnreadMessagesAsRead() {
+	// ピン留めだけの表示では新着が見えていないので、既読にしない
+	if (pinnedOnly.value) return;
+
 	if (window.document.hidden) {
 		console.log('🔍 [DEBUG] Skipping read mark: window.document hidden');
 		return;
