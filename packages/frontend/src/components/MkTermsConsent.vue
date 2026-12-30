@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<MkSwitch v-model="checked"><span :class="$style.phrases">{{ i18n.ts._termsPage.iAgree }}</span></MkSwitch>
 			<MkButton primary full rounded :disabled="!checked" @click="agree">{{ i18n.ts._termsPage.agreeAndContinue }}</MkButton>
 			<button class="_textButton" :class="$style.logout" @click="signout()">{{ i18n.ts._termsPage.logoutWithoutAgree }}</button>
-			<div :class="$style.note">{{ i18n.ts._termsPage.blockedNote }}</div>
+			<div :class="[$style.note, $style.phrases]">{{ i18n.ts._termsPage.blockedNote }}</div>
 		</div>
 		<div v-else class="_gaps_s" :class="$style.reader">
 			<MkButton @click="view = 'summary'"><i class="ti ti-chevron-left"></i> {{ i18n.ts._termsPage.back }}</MkButton>
@@ -122,8 +122,9 @@ async function agree() {
 
 .h1,
 .phrases {
-	/* 文言の改行の位置で折り返し、語の途中で切らない */
-	white-space: pre-line;
+	/* 幅があるときは 1 行。狭いときは文言の区切り(U+200B)と読点でだけ折り返し、語の途中で切らない */
+	word-break: keep-all;
+	overflow-wrap: anywhere;
 }
 
 .card {
@@ -143,6 +144,7 @@ async function agree() {
 .h1 {
 	margin: 0;
 	font-size: 1.25em;
+	text-wrap: balance;
 }
 
 .meta {

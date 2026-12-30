@@ -152,7 +152,7 @@ export class TermsService {
 		this.requiredCache.delete();
 
 		// 登録画面やメニューの「利用規約」は、この時点から専用ページを指す
-		await this.metaService.update({ termsOfServiceUrl: `${this.config.url}/term` });
+		await this.metaService.update({ termsOfServiceUrl: `${this.config.url}/terms` });
 
 		trackPromise(this.notifyAll(draft.version));
 		return { ...draft, publishedAt };
