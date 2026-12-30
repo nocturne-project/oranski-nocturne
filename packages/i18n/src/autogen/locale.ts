@@ -14993,4 +14993,78 @@ export interface Locale extends ILocale {
          */
         "suspendedReasonRequired": string;
     };
+    "_contactForm": {
+        /**
+         * 問い合わせフォーム
+         */
+        "title": string;
+        /**
+         * 運営への問い合わせを匿名で送れます。
+         */
+        "description": string;
+        /**
+         * 運営への問い合わせを送れます。ログイン中のため、あなたのユーザーIDとユーザー名も一緒に送られます。
+         */
+        "descriptionLoggedIn": string;
+        /**
+         * 問い合わせ内容
+         */
+        "body": string;
+        /**
+         * メールアドレス(任意)
+         */
+        "email": string;
+        /**
+         * 返信が必要な場合のみ入力してください。
+         */
+        "emailDescription": string;
+        /**
+         * 問い合わせを送信しました。
+         */
+        "sent": string;
+        /**
+         * 問い合わせ内容を入力してください。
+         */
+        "emptyBody": string;
+        /**
+         * メールアドレスの形式が正しくありません。
+         */
+        "invalidEmail": string;
+        /**
+         * 認証に失敗しました。もう一度お試しください。
+         */
+        "captchaFailed": string;
+        /**
+         * 送信回数の上限に達しました。時間をおいてお試しください。
+         */
+        "tooMany": string;
+        /**
+         * 送信できませんでした。時間をおいてお試しください。
+         */
+        "failed": string;
+        /**
+         * 送り先メールアドレス
+         */
+        "adminEmail": string;
+        /**
+         * 空欄の場合はメールを送りません。メール配信の設定が有効な場合のみ送ります。
+         */
+        "adminEmailDescription": string;
+        /**
+         * 転送先のチャットグループのURL
+         */
+        "adminRoomUrl": string;
+        /**
+         * 空欄の場合は転送しません。
+         */
+        "adminRoomUrlDescription": string;
+        /**
+         * 転送を投稿するアカウント
+         */
+        "adminSender": string;
+        /**
+         * 転送先のグループに参加しているローカルアカウントのユーザー名です。
+         */
+        "adminSenderDescription": string;
+    };
 }

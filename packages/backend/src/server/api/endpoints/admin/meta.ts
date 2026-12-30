@@ -7,6 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { MetaService } from '@/core/MetaService.js';
 import type { Config } from '@/config.js';
+import { contactFormForwarding } from '@/misc/contact-form.js';
 import { DI } from '@/di-symbols.js';
 import { DEFAULT_POLICIES } from '@/core/RoleService.js';
 import { SystemAccountService } from '@/core/SystemAccountService.js';
@@ -486,6 +487,18 @@ export const meta = {
 				type: 'string',
 				optional: false, nullable: true,
 			},
+			contactFormEmail: {
+				type: 'string',
+				optional: false, nullable: true,
+			},
+			contactFormRoomUrl: {
+				type: 'string',
+				optional: false, nullable: true,
+			},
+			contactFormSenderUsername: {
+				type: 'string',
+				optional: false, nullable: true,
+			},
 			repositoryUrl: {
 				type: 'string',
 				optional: false, nullable: true,
@@ -660,6 +673,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				impressumUrl: instance.impressumUrl,
 				privacyPolicyUrl: instance.privacyPolicyUrl,
 				inquiryUrl: instance.inquiryUrl,
+				contactFormEmail: instance.contactFormEmail,
+				contactFormRoomUrl: contactFormForwarding(instance).roomUrl,
+				contactFormSenderUsername: contactFormForwarding(instance).senderUsername,
 				disableRegistration: instance.disableRegistration,
 				emailRequiredForSignup: instance.emailRequiredForSignup,
 				enableHcaptcha: instance.enableHcaptcha,

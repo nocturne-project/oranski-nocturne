@@ -167,6 +167,7 @@ export * as 'charts/user/notes' from './endpoints/charts/user/notes.js';
 export * as 'charts/user/pv' from './endpoints/charts/user/pv.js';
 export * as 'charts/user/reactions' from './endpoints/charts/user/reactions.js';
 export * as 'charts/users' from './endpoints/charts/users.js';
+export * as 'contact/send' from './endpoints/contact/send.js';
 export * as 'clips/add-note' from './endpoints/clips/add-note.js';
 export * as 'clips/create' from './endpoints/clips/create.js';
 export * as 'clips/delete' from './endpoints/clips/delete.js';

@@ -417,6 +417,27 @@ export class MiMeta {
 	})
 	public inquiryUrl: string | null;
 
+	// /contact の問い合わせフォームの宛先(空ならメールを送らない)
+	@Column('varchar', {
+		length: 1024,
+		nullable: true,
+	})
+	public contactFormEmail: string | null;
+
+	// 問い合わせを転送するチャットルームの URL
+	@Column('varchar', {
+		length: 1024,
+		nullable: true,
+	})
+	public contactFormRoomUrl: string | null;
+
+	// 転送先のルームに投稿するアカウント
+	@Column('varchar', {
+		length: 128,
+		nullable: true,
+	})
+	public contactFormSenderUsername: string | null;
+
 	@Column('varchar', {
 		length: 8192,
 		nullable: true,
