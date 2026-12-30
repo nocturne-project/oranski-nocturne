@@ -25,9 +25,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 		role="button"
 		tabindex="0"
 		:class="$style.audioRoot"
-		@click="emit('mediaClick', $event)"
-		@keydown.enter.prevent="emit('mediaClick', $event)"
-		@keydown.space.prevent="emit('mediaClick', $event)"
+		data-audio-play
+		@click="play"
+		@keydown.enter.prevent="play"
+		@keydown.space.prevent="play"
 	>
 		<div :class="$style.audioRootSkelton"></div>
 		<svg version="1.1" viewBox="0 0 2911.5 735.42" xmlns="http://www.w3.org/2000/svg" :class="$style.audioWave">
@@ -95,10 +96,6 @@ const props = defineProps<{
 	audio: Misskey.entities.DriveFile;
 }>();
 
-const emit = defineEmits<{
-	(event: 'mediaClick', ev: PointerEvent | KeyboardEvent): void;
-}>();
-
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const mediaNote = inject(mediaNoteKey, null);
 const hide = ref(shouldHideFileByDefault(props.audio));
@@ -109,6 +106,11 @@ async function reveal() {
 	}
 
 	hide.value = false;
+}
+
+// 再生はメディアプレイヤーで行う(動画と同じ。全画面の拡大表示は開かない)
+function play() {
+	playFileInMiniPlayer(props.audio, true);
 }
 
 function showMenu(ev: PointerEvent) {
