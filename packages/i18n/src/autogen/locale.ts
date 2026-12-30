@@ -6165,9 +6165,13 @@ export interface Locale extends ILocale {
          */
         "secretMessage": string;
         /**
-         * オンライン
+         * {n}人
          */
-        "onlineMembers": string;
+        "peopleCount": ParameterizedString<"n">;
+        /**
+         * ピン留めを表示中
+         */
+        "showingPinned": string;
         /**
          * ピン留めだけ表示
          */

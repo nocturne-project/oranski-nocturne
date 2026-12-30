@@ -8,6 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 <PageWithHeader v-model:tab="tab" :reversed="tab === 'chat'" :tabs="[]" :actions="headerActions" :back="goBack" :class="$style.scrollArea">
 	<div v-if="tab === 'chat'" class="_spacer" style="--MI_SPACER-w: 700px;">
 		<div class="_gaps">
+			<div v-if="pinnedOnly" :class="$style.pinnedBar">
+				<button class="_button" :class="$style.pinnedBarButton" data-chat-pinned-bar @click="setPinnedOnly(false)">{{ i18n.ts._chat.showingPinned }} <b>{{ i18n.ts._chat.showAllMessages }}</b></button>
+			</div>
+
 			<div v-if="initializing">
 				<MkLoading/>
 			</div>
@@ -1132,7 +1136,10 @@ async function leaveRoom() {
 }
 
 function showMenu(ev: PointerEvent) {
-	const menuItems: MenuItem[] = [];
+	// 見出しを狭くしないため、検索はこのメニューに置く
+	const menuItems: MenuItem[] = [
+		{ text: i18n.ts.search, icon: 'ti ti-search', action: () => { tab.value = 'search'; } },
+	];
 	if (user.value) {
 		const userId = user.value.id;
 		menuItems.push({ text: 'チャットプロフィール', icon: 'ti ti-user-circle', action: () => { router.push('/chat/profile/:userId', { params: { userId } }); } });
@@ -1292,11 +1299,11 @@ const headerActions = computed<PageHeaderItem[]>(() => {
 		return actions;
 	}
 
-	// 旧オランスキーと同じく、ヘッダーの右に数を置き、押すと一覧を出す。0 人でも入口は残す
+	// ヘッダーの右に小さく数を置き、押すと一覧を出す。0 人でも入口は残す
 	if (room.value != null && roomUsers.value != null) {
 		actions.push({
 			icon: 'ti ti-users',
-			label: { value: String(onlineCount.value), caption: i18n.ts._chat.onlineMembers },
+			label: { value: i18n.tsx._chat.peopleCount({ n: onlineCount.value }), active: onlineCount.value > 0 },
 			text: i18n.tsx.onlineUsersCount({ n: onlineCount.value }),
 			handler: showRoomUsers,
 		});
@@ -1310,8 +1317,6 @@ const headerActions = computed<PageHeaderItem[]>(() => {
 			handler: () => { setPinnedOnly(!pinnedOnly.value); },
 		});
 	}
-
-	actions.push({ icon: 'ti ti-search', text: i18n.ts.search, handler: () => { tab.value = 'search'; } });
 
 	if ($i.policies?.chatAvailability === 'available') {
 		actions.push({
@@ -1419,6 +1424,24 @@ definePage(computed(() => {
 
 .noPinned {
 	text-align: center;
+}
+
+// 絞り込み中だけ、見出しの下に浮かせる
+.pinnedBar {
+	position: sticky;
+	top: calc(var(--MI-stickyTop, 0px) + 8px);
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+}
+
+.pinnedBarButton {
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 999px;
+	border: solid 1px var(--MI_THEME-accent);
+	background: var(--MI_THEME-panel);
+	font-size: 13px;
 }
 
 // typing表示: bottomAreaの上に浮かせる

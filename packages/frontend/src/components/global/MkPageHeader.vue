@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-if="(!thin_ && narrow && !hideTitle) || (actions && actions.length > 0)" :class="$style.buttons">
 			<template v-for="action in actions">
 				<button v-tooltip.noDelay="action.text" class="_button" :class="[$style.button, { [$style.highlighted]: action.highlighted, [$style.hasLabel]: action.label != null }]" :aria-label="action.label != null ? action.text : undefined" @click.stop="action.handler" @touchstart="preventDrag">
-					<span v-if="action.label" :class="$style.label"><span :class="$style.labelValue">{{ action.label.value }}</span><span :class="$style.labelCaption">{{ action.label.caption }}</span></span>
+					<span v-if="action.label" :class="$style.label"><span :class="[$style.labelDot, { [$style.active]: action.label.active }]"></span>{{ action.label.value }}</span>
 					<i v-else :class="action.icon"></i>
 				</button>
 			</template>
@@ -278,19 +278,26 @@ onUnmounted(() => {
 
 .label {
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	line-height: 1.1;
+	gap: 6px;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 15px;
+	background: var(--MI_THEME-buttonBg);
+	font-size: 13px;
+	line-height: 1;
+	white-space: nowrap;
 }
 
-.labelValue {
-	font-size: 15px;
-	font-weight: bold;
-}
+.labelDot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--MI_THEME-fgTransparentWeak);
 
-.labelCaption {
-	font-size: 9px;
-	opacity: 0.7;
+	&.active {
+		background: var(--MI_THEME-success);
+	}
 }
 
 /* 数の付くボタンがある狭い画面では、題名の場所を空けるためアイコンを出さない */

@@ -8,7 +8,7 @@ export type PageHeaderItem = {
 	icon: string;
 	highlighted?: boolean;
 	danger?: boolean;
-	/** アイコンの代わりに数と短い見出しを出す。text は読み上げ名になる */
-	label?: { value: string; caption: string };
+	/** アイコンの代わりに小さな丸い札(点と短い文字)を出す。text は読み上げ名になる */
+	label?: { value: string; active: boolean };
 	handler: (ev: PointerEvent) => void;
 };
