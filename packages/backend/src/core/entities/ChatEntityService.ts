@@ -217,6 +217,7 @@ export class ChatEntityService {
 			reactions,
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
+			isPinned: message.isPinned,
 			meta: packMeta(message, options?.meId, replies.targets, replies.previews),
 		};
 	}

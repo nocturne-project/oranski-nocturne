@@ -1011,6 +1011,10 @@ export type Channels = {
         events: {
             message: (payload: ChatMessageLite) => void;
             deleted: (payload: ChatMessageLite['id']) => void;
+            pinned: (payload: {
+                messageId: ChatMessageLite['id'];
+                isPinned: boolean;
+            }) => void;
             react: (payload: {
                 reaction: string;
                 user?: UserLite;
@@ -1288,6 +1292,9 @@ type ChatMessagesCreateToUserResponse = operations['chat___messages___create-to-
 
 // @public (undocumented)
 type ChatMessagesDeleteRequest = operations['chat___messages___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatMessagesPinRequest = operations['chat___messages___pin']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChatMessagesReactRequest = operations['chat___messages___react']['requestBody']['content']['application/json'];
@@ -2010,6 +2017,7 @@ declare namespace entities {
         ChatMessagesCreateToUserRequest,
         ChatMessagesCreateToUserResponse,
         ChatMessagesDeleteRequest,
+        ChatMessagesPinRequest,
         ChatMessagesReactRequest,
         ChatMessagesReadRequest,
         ChatMessagesReadUsersRequest,
@@ -2339,6 +2347,8 @@ declare namespace entities {
         NotesGlobalTimelineResponse,
         NotesHighlightIllustrationsRequest,
         NotesHighlightIllustrationsResponse,
+        NotesHighlightVideosRequest,
+        NotesHighlightVideosResponse,
         NotesHybridTimelineRequest,
         NotesHybridTimelineResponse,
         NotesIllustrationRequest,
@@ -2384,6 +2394,10 @@ declare namespace entities {
         NotesUpdateVisibilityRequest,
         NotesUserListTimelineRequest,
         NotesUserListTimelineResponse,
+        NotesVideoRequest,
+        NotesVideoResponse,
+        NotesVideoRankingRequest,
+        NotesVideoRankingResponse,
         NotificationsCreateRequest,
         PagePushRequest,
         PagesCreateRequest,
@@ -2658,10 +2672,10 @@ type FetchRssRequest = operations['fetch-rss']['requestBody']['content']['applic
 type FetchRssResponse = operations['fetch-rss']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
-type Flash = components['schemas']['Flash'];
-
-// @public
 export function findModerationTextProblem(text: string): ModerationTextProblem | null;
+
+// @public (undocumented)
+type Flash = components['schemas']['Flash'];
 
 // @public (undocumented)
 type FlashCreateRequest = operations['flash___create']['requestBody']['content']['application/json'];
@@ -3433,6 +3447,12 @@ type NotesHighlightIllustrationsRequest = operations['notes___highlight-illustra
 type NotesHighlightIllustrationsResponse = operations['notes___highlight-illustrations']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type NotesHighlightVideosRequest = operations['notes___highlight-videos']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type NotesHighlightVideosResponse = operations['notes___highlight-videos']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type NotesHybridTimelineRequest = operations['notes___hybrid-timeline']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
@@ -3572,6 +3592,18 @@ type NotesUserListTimelineRequest = operations['notes___user-list-timeline']['re
 
 // @public (undocumented)
 type NotesUserListTimelineResponse = operations['notes___user-list-timeline']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type NotesVideoRankingRequest = operations['notes___video-ranking']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type NotesVideoRankingResponse = operations['notes___video-ranking']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type NotesVideoRequest = operations['notes___video']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type NotesVideoResponse = operations['notes___video']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 export const noteVisibilities: readonly ["public", "home", "followers", "specified"];

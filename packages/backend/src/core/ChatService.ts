@@ -5,7 +5,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import * as Redis from 'ioredis';
-import { Brackets } from 'typeorm';
+import { Brackets, SelectQueryBuilder } from 'typeorm';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 import { QueueService } from '@/core/QueueService.js';
@@ -544,16 +544,22 @@ export class ChatService {
 	public async setMessagePinned(message: MiChatMessage, isPinned: boolean, updatedBy: MiUser['id']) {
 		if (message.isPinned === isPinned) return;
 		await this.chatMessagesRepository.update(message.id, { isPinned });
-		this.globalEventService.publishChatRoomStream(message.toRoomId!, 'pinned', {
-			messageId: message.id,
-			isPinned,
-		});
+
+		// 個別の会話は、二人が同じ 1 本の配信を見ている
+		const otherId = message.toRoomId != null ? null : (message.fromUserId === updatedBy ? message.toUserId! : message.fromUserId);
+		const event = { messageId: message.id, isPinned };
+		if (otherId == null) {
+			this.globalEventService.publishChatRoomStream(message.toRoomId!, 'pinned', event);
+		} else {
+			this.globalEventService.publishChatUserStream(updatedBy, otherId, 'pinned', event);
+		}
 
 		// 誰が付け外ししたかを会話に残す(内緒の会話の知らせと同じく、保存して 24 時間で消える)
 		const inserted = await this.chatMessagesRepository.insertOne({
 			id: this.idService.gen(),
 			fromUserId: updatedBy,
 			toRoomId: message.toRoomId,
+			toUserId: otherId,
 			text: isPinned ? 'メッセージがピン留めされました' : 'ピン留めが解除されました',
 			isSystemMessage: true,
 			meta: {
@@ -563,11 +569,21 @@ export class ChatService {
 			reads: [],
 			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
 		} satisfies Partial<MiChatMessage>);
-		this.globalEventService.publishChatRoomStream(message.toRoomId!, 'message', await this.chatEntityService.packMessageLiteForRoom(inserted));
+		if (otherId == null) {
+			this.globalEventService.publishChatRoomStream(message.toRoomId!, 'message', await this.chatEntityService.packMessageLiteForRoom(inserted));
+		} else {
+			this.globalEventService.publishChatUserStream(updatedBy, otherId, 'message', await this.chatEntityService.packMessageLiteFor1on1(inserted));
+		}
+	}
+
+	/** ピン留めだけに絞る。内緒の会話のメッセージは期限が過ぎたら出さない */
+	private andPinned(query: SelectQueryBuilder<MiChatMessage>) {
+		query.andWhere('message.isPinned = TRUE')
+			.andWhere('(message.expiresAt IS NULL OR message.expiresAt > :now)', { now: new Date() });
 	}
 
 	@bindThis
-	public async userTimeline(meId: MiUser['id'], otherId: MiUser['id'], limit: number, sinceId?: MiChatMessage['id'] | null, untilId?: MiChatMessage['id'] | null) {
+	public async userTimeline(meId: MiUser['id'], otherId: MiUser['id'], limit: number, sinceId?: MiChatMessage['id'] | null, untilId?: MiChatMessage['id'] | null, pinnedOnly = false) {
 		const query = this.queryService.makePaginationQuery(this.chatMessagesRepository.createQueryBuilder('message'), sinceId, untilId)
 			.andWhere(new Brackets(qb => {
 				qb
@@ -585,6 +601,8 @@ export class ChatService {
 			.setParameter('meId', meId)
 			.setParameter('otherId', otherId);
 
+		if (pinnedOnly) this.andPinned(query);
+
 		const messages = await query.take(limit).getMany();
 
 		return messages;
@@ -597,11 +615,7 @@ export class ChatService {
 			.leftJoinAndSelect('message.file', 'file')
 			.leftJoinAndSelect('message.fromUser', 'fromUser');
 
-		if (pinnedOnly) {
-			// 内緒の会話のメッセージは期限が過ぎたら出さない
-			query.andWhere('message.isPinned = TRUE')
-				.andWhere('(message.expiresAt IS NULL OR message.expiresAt > :now)', { now: new Date() });
-		}
+		if (pinnedOnly) this.andPinned(query);
 
 		const messages = await query.take(limit).getMany();
 

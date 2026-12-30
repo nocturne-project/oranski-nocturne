@@ -93,7 +93,7 @@ export class MiChatMessage {
 	})
 	public isSystemMessage: boolean;
 
-	// グループのピン留め。ピン留めしたものだけに絞り込んで表示する
+	// ピン留め(グループ・個別)。ピン留めしたものだけに絞り込んで表示する
 	@Column('boolean', {
 		default: false,
 	})

@@ -255,6 +255,7 @@ export type ChatMessagesCreateToRoomResponse = operations['chat___messages___cre
 export type ChatMessagesCreateToUserRequest = operations['chat___messages___create-to-user']['requestBody']['content']['application/json'];
 export type ChatMessagesCreateToUserResponse = operations['chat___messages___create-to-user']['responses']['200']['content']['application/json'];
 export type ChatMessagesDeleteRequest = operations['chat___messages___delete']['requestBody']['content']['application/json'];
+export type ChatMessagesPinRequest = operations['chat___messages___pin']['requestBody']['content']['application/json'];
 export type ChatMessagesReactRequest = operations['chat___messages___react']['requestBody']['content']['application/json'];
 export type ChatMessagesReadRequest = operations['chat___messages___read']['requestBody']['content']['application/json'];
 export type ChatMessagesReadUsersRequest = operations['chat___messages___read-users']['requestBody']['content']['application/json'];

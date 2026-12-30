@@ -321,6 +321,10 @@ export type Channels = {
 		events: {
 			message: (payload: ChatMessageLite) => void;
 			deleted: (payload: ChatMessageLite['id']) => void;
+			pinned: (payload: {
+				messageId: ChatMessageLite['id'];
+				isPinned: boolean;
+			}) => void;
 			react: (payload: {
 				reaction: string;
 				user?: UserLite;

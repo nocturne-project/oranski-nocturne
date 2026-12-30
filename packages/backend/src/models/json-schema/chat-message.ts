@@ -251,6 +251,10 @@ export const packedChatMessageLiteFor1on1Schema = {
 			type: 'boolean',
 			optional: true, nullable: false,
 		},
+		isPinned: {
+			type: 'boolean',
+			optional: true, nullable: false,
+		},
 		meta: {
 			type: 'object',
 			optional: true, nullable: true,

@@ -252,6 +252,7 @@ import type {
 	ChatMessagesCreateToUserRequest,
 	ChatMessagesCreateToUserResponse,
 	ChatMessagesDeleteRequest,
+	ChatMessagesPinRequest,
 	ChatMessagesReactRequest,
 	ChatMessagesReadRequest,
 	ChatMessagesReadUsersRequest,
@@ -935,6 +936,7 @@ export type Endpoints = {
 	'chat/messages/create-to-room': { req: ChatMessagesCreateToRoomRequest; res: ChatMessagesCreateToRoomResponse };
 	'chat/messages/create-to-user': { req: ChatMessagesCreateToUserRequest; res: ChatMessagesCreateToUserResponse };
 	'chat/messages/delete': { req: ChatMessagesDeleteRequest; res: EmptyResponse };
+	'chat/messages/pin': { req: ChatMessagesPinRequest; res: EmptyResponse };
 	'chat/messages/react': { req: ChatMessagesReactRequest; res: EmptyResponse };
 	'chat/messages/read': { req: ChatMessagesReadRequest; res: EmptyResponse };
 	'chat/messages/read-users': { req: ChatMessagesReadUsersRequest; res: ChatMessagesReadUsersResponse };
