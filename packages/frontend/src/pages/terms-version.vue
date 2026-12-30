@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div v-if="until" class="_panel _gaps_s" :class="$style.banner">
 				<b>{{ i18n.ts._termsPage.pastVersion }}</b>
 				<div>{{ i18n.tsx._termsPage.effectivePeriod({ from: termsDate(doc.publishedAt!), to: termsDate(until) }) }}</div>
-				<div><MkButton type="routerLink" to="/term">{{ i18n.ts._termsPage.readCurrent }}</MkButton></div>
+				<div><MkButton type="routerLink" to="/terms">{{ i18n.ts._termsPage.readCurrent }}</MkButton></div>
 			</div>
 			<MkTermsBody :body="doc.termsBody"/>
 			<template v-if="doc.guidelineBody">
