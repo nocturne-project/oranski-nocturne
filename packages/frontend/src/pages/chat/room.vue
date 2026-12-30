@@ -1364,6 +1364,7 @@ definePage(computed(() => {
 		} else if (room.value) {
 			return {
 				title: memberCount.value == null ? room.value.name : `${room.value.name} (${memberCount.value})`,
+				titleSuffix: memberCount.value == null ? undefined : `(${memberCount.value})`,
 				icon: 'ti ti-users',
 			};
 		} else {
