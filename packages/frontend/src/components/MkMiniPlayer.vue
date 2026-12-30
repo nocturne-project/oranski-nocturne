@@ -386,19 +386,6 @@ onBeforeUnmount(() => {
 	--playerWidth: 100vw;
 }
 
-// とても狭い画面は、隣のボタンと重ならない大きさにする
-@media (max-width: 359px) {
-	.controls .button {
-		width: 44px;
-		height: 44px;
-	}
-
-	.controls .playButton {
-		width: 56px;
-		height: 56px;
-	}
-}
-
 @media (min-width: 700px) {
 	.size_small {
 		--playerWidth: 344px;
@@ -690,6 +677,19 @@ onBeforeUnmount(() => {
 		width: 68px;
 		height: 68px;
 		font-size: 30px;
+	}
+}
+
+// とても狭い画面は、隣のボタンと重ならない大きさにする
+@media (max-width: 359px) {
+	.controls .button {
+		width: 44px;
+		height: 44px;
+	}
+
+	.controls .playButton {
+		width: 56px;
+		height: 56px;
 	}
 }
 
