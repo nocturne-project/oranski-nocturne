@@ -307,7 +307,7 @@ onUnmounted(() => {
 
 /* 0 人は文字を薄くし、丸は白抜きにする */
 .label.inactive {
-	color: var(--MI_THEME-fgTransparentWeak);
+	color: color-mix(in srgb, var(--MI_THEME-fg) 65%, transparent);
 
 	> .labelDot {
 		box-sizing: border-box;
