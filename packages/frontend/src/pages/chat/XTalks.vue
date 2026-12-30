@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div>
 	<MkA v-for="item in history" :key="item.id" :class="$style.item" :to="item.message.toRoomId ? `/chat/room/${item.message.toRoomId}` : `/chat/user/${item.other!.id}`">
 		<span v-if="item.message.toRoomId" :class="$style.roomIcon"><i class="ti ti-users-group"></i></span>
-		<MkAvatar v-else-if="item.other" :class="$style.avatar" :user="item.other" :link="false" :preview="false"/>
+		<MkAvatar v-else-if="item.other" :class="$style.avatar" :user="item.other" indicator :link="false" :preview="false"/>
 		<div :class="$style.body">
 			<div :class="$style.name">
 				<span v-if="item.message.toRoom">{{ item.message.toRoom.name }}</span>

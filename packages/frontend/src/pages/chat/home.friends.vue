@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<div :class="$style.count">相互フォロー {{ total }}人</div>
 	<div>
 		<MkA v-for="f in friends" :key="f.user.id" :class="$style.item" :to="`/chat/profile/${f.user.id}`">
-			<MkAvatar :class="$style.avatar" :user="f.user" :link="false" :preview="false"/>
+			<MkAvatar :class="$style.avatar" :user="f.user" indicator :link="false" :preview="false"/>
 			<div :class="$style.body">
 				<div :class="$style.name">{{ f.user.name ?? f.user.username }}</div>
 				<div :class="$style.acct">@{{ f.user.username }}</div>
