@@ -377,12 +377,11 @@ async function unsetMfa() {
 async function toggleSuspend(v: boolean) {
 	if (v) {
 		// 凍結の前に、相手に表示する理由がきちんと書かれていることを求める
-		const reasonError = suspendedReason.value === '' ? i18n.ts._moderationText.suspendedReasonRequired : moderationTextError(suspendedReason.value);
-		if (reasonError != null) {
+		if (suspendedReason.value === '' || moderationTextError(suspendedReason.value) != null) {
 			suspended.value = !v;
 			os.alert({
 				type: 'error',
-				text: reasonError,
+				text: i18n.ts._moderationText.suspendedReasonRequired,
 			});
 			return;
 		}

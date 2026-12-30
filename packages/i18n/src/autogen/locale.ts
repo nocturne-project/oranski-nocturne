@@ -14931,7 +14931,7 @@ export interface Locale extends ILocale {
          */
         "repeated": string;
         /**
-         * 凍結する前に、相手に表示する凍結の理由を保存してください。
+         * 凍結する前に、相手に表示する凍結の理由を、分かるように3文字以上で書いて保存してください。
          */
         "suspendedReasonRequired": string;
     };
