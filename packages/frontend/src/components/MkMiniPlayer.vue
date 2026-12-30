@@ -99,7 +99,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@input="seek(Number(($event.target as HTMLInputElement).value))"
 		/>
 		<div :class="$style.times" data-mini-time><span>{{ format(miniPlayer.time) }}</span><span>{{ format(miniPlayer.duration) }}</span></div>
-		<div :class="$style.controls">
+		<div :class="$style.controls" data-mini-round>
 			<button class="_button" :class="[$style.button, { [$style.on]: miniPlayer.shuffle }]" :title="i18n.ts._miniPlayer.shuffle" :aria-label="i18n.ts._miniPlayer.shuffle" :aria-pressed="miniPlayer.shuffle" data-mini-shuffle @click="setShuffle(!miniPlayer.shuffle)"><i class="ti ti-arrows-shuffle"></i></button>
 			<button v-if="miniPlayer.queue.length > 1" class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.previous" :aria-label="i18n.ts._miniPlayer.previous" data-mini-prev @click="prev"><i class="ti ti-player-skip-back"></i></button>
 			<button v-else class="_button" :class="$style.button" :title="i18n.ts._miniPlayer.back10" :aria-label="i18n.ts._miniPlayer.back10" @click="seek(miniPlayer.time - 10)"><svg :class="$style.seekIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5A8.5 8.5 0 1 1 3.5 12M4 3.5v5h5"/><text x="12" y="15.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">10</text></svg></button>
