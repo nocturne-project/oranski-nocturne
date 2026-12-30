@@ -8,7 +8,7 @@ import * as Misskey from 'misskey-js';
 import { apiUrl } from '@@/js/config.js';
 import type { UploaderFeatures } from '@/composables/use-uploader.js';
 import * as os from '@/os.js';
-import { misskeyApi } from '@/utility/misskey-api.js';
+import { misskeyApi, handleTermsConsentError } from '@/utility/misskey-api.js';
 import { useStream } from '@/stream.js';
 import { i18n } from '@/i18n.js';
 import { prefer } from '@/preferences.js';
@@ -84,7 +84,10 @@ export function uploadFile(file: File | Blob, options: {
 					});
 				} else if (ev.target?.response) {
 					const res = JSON.parse(ev.target.response);
-					if (res.error?.id === 'bec5bd69-fba3-43c9-b4fb-2894b66ad5d2') {
+					handleTermsConsentError(res.error, $i?.token);
+					if (res.error?.handledByTermsConsent) {
+						// 再同意の画面が出るので、失敗は出さない
+					} else if (res.error?.id === 'bec5bd69-fba3-43c9-b4fb-2894b66ad5d2') {
 						os.alert({
 							type: 'error',
 							title: i18n.ts.failedToUpload,

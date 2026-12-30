@@ -13,7 +13,7 @@ import type { Keymap } from '@/utility/hotkey.js';
 import { i18n } from '@/i18n.js';
 import { alert, confirm, popup, post } from '@/os.js';
 import { useStream } from '@/stream.js';
-import { checkTermsConsent } from '@/utility/terms-consent.js';
+import { checkTermsConsent, watchTermsConsent } from '@/utility/terms-consent.js';
 import * as sound from '@/utility/sound.js';
 import { $i } from '@/i.js';
 import { instance } from '@/instance.js';
@@ -109,6 +109,7 @@ export async function mainBoot() {
 		});
 
 		checkTermsConsent();
+		watchTermsConsent();
 
 		for (const announcement of ($i.unreadAnnouncements ?? []).filter(x => x.display === 'dialog')) {
 			const { dispose } = popup(defineAsyncComponent(() => import('@/components/MkAnnouncementDialog.vue')), {
