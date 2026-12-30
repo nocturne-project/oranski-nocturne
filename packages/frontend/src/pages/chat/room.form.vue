@@ -41,6 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					@keydown="onKeydown"
 					@paste="onPaste"
 					@focus="panel = null"
+					@click="panel = null"
 				></textarea>
 			</div>
 			<button class="_button" :class="$style.emojiButton" aria-label="絵文字とスタンプ" @click="panel = panel === 'picker' ? null : 'picker'"><i class="ti ti-mood-smile"></i></button>
@@ -331,7 +332,8 @@ async function sendSpecial(params: Record<string, unknown>) {
 			...(props.user ? { toUserId: props.user.id } : { toRoomId: props.room!.id }),
 			replyId,
 		} as any);
-		panel.value = null;
+		// スタンプは続けて送れるように、一覧を開いたままにする
+		if (params.kind !== 'stamp') panel.value = null;
 		clearSentReply(replyId);
 	} catch (err) {
 		// エラーの表示は apiWithErrorDialog が済ませている
