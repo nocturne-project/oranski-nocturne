@@ -9,6 +9,17 @@ import { apiUrl } from '@@/js/config.js';
 import { $i } from '@/i.js';
 export const pendingApiRequestsCount = ref(0);
 
+/** 利用規約の再同意が要ると API に断られたときの処理(terms-consent.ts が登録する) */
+export const termsConsentHook: { onRequired?: () => void } = {};
+
+/** 自分の操作が断られたのなら再同意の画面に任せ、失敗の表示を省けるように印を付ける */
+export function handleTermsConsentError(error: any, token: string | null | undefined): void {
+	if (error?.code !== 'TERMS_CONSENT_REQUIRED' || $i == null || token !== $i.token) return;
+	if (termsConsentHook.onRequired == null) return;
+	error.handledByTermsConsent = true;
+	termsConsentHook.onRequired();
+}
+
 // Implements Misskey.api.ApiClient.request
 export function misskeyApi<
 	ResT = void,
@@ -51,6 +62,7 @@ export function misskeyApi<
 			} else if (res.status === 204) {
 				resolve(undefined as _ResT); // void -> undefined
 			} else {
+				handleTermsConsentError(body.error, data.i);
 				reject(body.error);
 			}
 		}).catch(reject);
