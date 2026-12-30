@@ -400,6 +400,13 @@ onBeforeUnmount(() => {
 	}
 }
 
+// PC の大は画面の幅に合わせて広げる(縦にはみ出さない幅は .root の上限が抑える)
+@media (min-width: 1000px) and (pointer: fine) {
+	.size_large {
+		--playerWidth: clamp(576px, 65vw, 1280px);
+	}
+}
+
 .compact {
 	width: auto;
 	border-radius: 999px;

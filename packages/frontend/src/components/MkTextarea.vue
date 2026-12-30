@@ -25,13 +25,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@input="onInput"
 		></textarea>
 	</div>
+	<div v-if="validationError != null" :class="$style.validationError" role="alert"><i class="ti ti-alert-triangle"></i> {{ validationError }}</div>
 	<div :class="$style.caption"><slot name="caption"></slot></div>
 	<button v-if="mfmPreview" style="font-size: 0.85em;" class="_textButton" type="button" @click="preview = !preview">{{ i18n.ts.preview }}</button>
 	<div v-if="mfmPreview" v-show="preview" v-panel :class="$style.mfmPreview">
 		<Mfm :text="v"/>
 	</div>
 
-	<MkButton v-if="manualSave && changed" primary :class="$style.save" @click="updated"><i class="ti ti-device-floppy"></i> {{ i18n.ts.save }}</MkButton>
+	<MkButton v-if="manualSave && changed" primary :disabled="validationError != null" :class="$style.save" @click="updated"><i class="ti ti-device-floppy"></i> {{ i18n.ts.save }}</MkButton>
 </div>
 </template>
 
@@ -60,6 +61,8 @@ const props = defineProps<{
 	code?: boolean;
 	tall?: boolean;
 	pre?: boolean;
+	/** manualSave のとき、保存してはいけない内容なら警告文を返す */
+	validate?: (value: string) => string | null;
 }>();
 
 const emit = defineEmits<{
@@ -79,6 +82,12 @@ const filled = computed(() => v.value !== '' && v.value != null);
 const inputEl = useTemplateRef('inputEl');
 const preview = ref(false);
 let autocompleteWorker: Autocomplete | null = null;
+
+// 変えていない値(過去の登録)には警告を出さない
+const validationError = computed(() => {
+	if (!changed.value || v.value === (modelValue.value ?? '')) return null;
+	return props.validate?.(v.value) ?? null;
+});
 
 function focus() {
 	inputEl.value?.focus();
@@ -110,6 +119,7 @@ function onKeydown(ev: KeyboardEvent) {
 }
 
 function updated() {
+	if (validationError.value != null) return;
 	changed.value = false;
 	emit('update:modelValue', v.value ?? '');
 }
@@ -164,6 +174,12 @@ onUnmounted(() => {
 	&:empty {
 		display: none;
 	}
+}
+
+.validationError {
+	font-size: 0.85em;
+	padding: 8px 0 0 0;
+	color: var(--MI_THEME-error);
 }
 
 .caption {

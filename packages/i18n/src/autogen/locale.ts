@@ -14977,4 +14977,22 @@ export interface Locale extends ILocale {
          */
         "exemptUsersCaption": string;
     };
+    "_moderationText": {
+        /**
+         * 文字が入っていないため保存できません。消すときは、入力欄を空にして保存してください。
+         */
+        "blank": string;
+        /**
+         * 短すぎるため保存できません。理由が分かるように3文字以上で書いてください。
+         */
+        "tooShort": string;
+        /**
+         * 同じ文字のくり返しは保存できません。理由が分かるように書いてください。
+         */
+        "repeated": string;
+        /**
+         * 凍結する前に、相手に表示する凍結の理由を、分かるように3文字以上で書いて保存してください。
+         */
+        "suspendedReasonRequired": string;
+    };
 }
