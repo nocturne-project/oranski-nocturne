@@ -229,6 +229,14 @@ export interface Locale extends ILocale {
      */
     "deleteAndEditConfirm": string;
     /**
+     * このノートをホームに変更する
+     */
+    "changeNoteVisibilityToHome": string;
+    /**
+     * このノートの公開範囲をホームに変更しますか？
+     */
+    "changeNoteVisibilityToHomeConfirm": string;
+    /**
      * リストに追加
      */
     "addToList": string;
@@ -236,6 +244,18 @@ export interface Locale extends ILocale {
      * アンテナに追加
      */
     "addToAntenna": string;
+    /**
+     * グループチャットに招待
+     */
+    "inviteToRoomChat": string;
+    /**
+     * 作成したグループがありません
+     */
+    "noRoomsOwned": string;
+    /**
+     * グループが見つかりません
+     */
+    "noSuchRoom": string;
     /**
      * メッセージを送信
      */
@@ -268,6 +288,10 @@ export interface Locale extends ILocale {
      * プロフィールURLをコピー
      */
     "copyProfileUrl": string;
+    /**
+     * コピーしました
+     */
+    "copied": string;
     /**
      * ユーザーを検索
      */
@@ -356,6 +380,10 @@ export interface Locale extends ILocale {
      * フォロー中のすべてのユーザーのフォローを解除しますか？この操作は取り消せません。
      */
     "unfollowAllConfirm": string;
+    /**
+     * 全員フォロー解除
+     */
+    "unfollowAll": string;
     /**
      * エクスポートをリクエストしました。これには時間がかかる場合があります。エクスポートが終わると、「ドライブ」に追加されます。
      */
@@ -640,6 +668,14 @@ export interface Locale extends ILocale {
      * 凍結しますか？
      */
     "suspendConfirm": string;
+    /**
+     * 凍結の理由
+     */
+    "suspendedReason": string;
+    /**
+     * このユーザーを凍結した理由
+     */
+    "suspendedReasonDescription": string;
     /**
      * 解凍しますか？
      */
@@ -1036,6 +1072,22 @@ export interface Locale extends ILocale {
      * 完了
      */
     "done": string;
+    /**
+     * 通報しました
+     */
+    "reported": string;
+    /**
+     * 送信中
+     */
+    "sending": string;
+    /**
+     * 理由
+     */
+    "reason": string;
+    /**
+     * 複数人が入力中
+     */
+    "multipleUsersTyping": string;
     /**
      * 処理中
      */
@@ -9966,6 +10018,22 @@ export interface Locale extends ILocale {
          */
         "read:clip-favorite": string;
         /**
+         * 質問箱を操作する
+         */
+        "write:noq": string;
+        /**
+         * 質問箱を見る
+         */
+        "read:noq": string;
+        /**
+         * ノクタウンの管理を操作する
+         */
+        "write:admin:noctown": string;
+        /**
+         * ノクタウンの管理情報を見る
+         */
+        "read:admin:noctown": string;
+        /**
          * 連合に関する情報を取得する
          */
         "read:federation": string;
@@ -11312,6 +11380,14 @@ export interface Locale extends ILocale {
              * アクセストークンの作成
              */
             "createToken": string;
+            /**
+             * 利用規約の更新
+             */
+            "termsUpdated": string;
+            /**
+             * 質問箱に質問が届いた
+             */
+            "noqQuestion": string;
             /**
              * 通知のテスト
              */
