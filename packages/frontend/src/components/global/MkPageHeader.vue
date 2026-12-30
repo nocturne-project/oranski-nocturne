@@ -305,6 +305,11 @@ onUnmounted(() => {
 	display: none;
 }
 
+// 320px でも題名が読めるよう、ほかのボタンの幅を詰める
+.upper.slim:has(.hasLabel) .button:not(.hasLabel) {
+	width: 38px;
+}
+
 .titleContainer {
 	display: flex;
 	align-items: center;
