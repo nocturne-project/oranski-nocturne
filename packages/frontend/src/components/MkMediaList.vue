@@ -14,6 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			:markerId="markerId"
 			:raw="raw"
 			@open="onMediaClick"
+			@gallery="(file) => openGallery(file.id)"
 			@register="(id, comp) => mediaComponents.set(id, comp)"
 		/>
 		<div

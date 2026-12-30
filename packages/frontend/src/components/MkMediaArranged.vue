@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<div v-for="(media, i) in shown" :key="media.id" :class="$style.tile">
 			<XVideo v-if="media.type.startsWith('video')" :ref="(comp) => register(media.id, comp)" :class="$style.media" :video="media"/>
 			<XImage v-else :ref="(comp) => register(media.id, comp)" :class="$style.media" :image="media" :raw="raw" :marker="`${markerId}:${media.id}`" :disableImageLink="true" @mediaClick="emit('open', media)"/>
-			<button v-if="overflow > 0 && i === shown.length - 1" type="button" class="_button" :class="$style.overflow" data-media-overflow @click.stop="emit('open', media)">+{{ overflow }}</button>
+			<button v-if="overflow > 0 && i === shown.length - 1" type="button" class="_button" :class="$style.overflow" data-media-overflow @click.stop="emit('gallery', media)">+{{ overflow }}</button>
 		</div>
 	</div>
 
@@ -47,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<XImage v-else :ref="(comp) => register(media.id, comp)" :class="$style.media" :image="media" :raw="raw" :marker="`${markerId}:${media.id}`" :disableImageLink="true"/>
 		</div>
 		<button type="button" class="_button" :class="$style.flip" data-media-flip @click.stop="flip"><span>{{ i18n.tsx._mediaLayout.tapToFlip({ n: visual.length }) }}</span></button>
-		<button type="button" class="_button" :class="$style.enlarge" :aria-label="i18n.ts._mediaLayout.enlarge" @click.stop="emit('open', visual[top])"><span><i class="ti ti-arrows-maximize"></i></span></button>
+		<button type="button" class="_button" :class="$style.enlarge" :aria-label="i18n.ts._mediaLayout.enlarge" @click.stop="emit('gallery', visual[top])"><span><i class="ti ti-arrows-maximize"></i></span></button>
 	</div>
 
 	<!-- 見くらべ: 線を左右に動かす -->
@@ -63,9 +63,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<template v-else>
 				<div :class="$style.compareLine"><span><i class="ti ti-arrows-horizontal"></i></span></div>
 				<input v-model.number="pos" type="range" min="0" max="100" step="1" :class="$style.compareRange" :aria-label="i18n.ts._mediaLayout.compare" data-media-compare-range @click.stop @touchstart.stop @touchmove.stop/>
+				<button type="button" class="_button" :class="$style.hideAgain" :aria-label="i18n.ts.hide" data-media-compare-hide @click.stop="compareHidden = true"><span><i class="ti ti-eye-off"></i></span></button>
 				<span :class="[$style.compareLabel, $style.compareLabelLeft]">{{ i18n.tsx._mediaLayout.nthImage({ n: 1 }) }}</span>
 				<span :class="[$style.compareLabel, $style.compareLabelRight]">{{ i18n.tsx._mediaLayout.nthImage({ n: 2 }) }}</span>
-				<button type="button" class="_button" :class="$style.enlarge" :aria-label="i18n.ts._mediaLayout.enlarge" @click.stop="emit('open', visual[0])"><span><i class="ti ti-arrows-maximize"></i></span></button>
+				<button type="button" class="_button" :class="$style.enlarge" :aria-label="i18n.ts._mediaLayout.enlarge" @click.stop="emit('gallery', visual[0])"><span><i class="ti ti-arrows-maximize"></i></span></button>
 			</template>
 		</div>
 	</template>
@@ -77,17 +78,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 	<!-- 曲の一覧(表紙の下にも出す) -->
 	<div v-if="layout === 'playlist' || layout === 'cover'" :class="$style.playlist">
-		<button type="button" class="_button" :class="$style.playAll" data-media-play-all @click.stop="playTrack(0)">
+		<button type="button" class="_button" :class="$style.playAll" data-media-play-all @click.stop="playAll">
 			<span :class="$style.playIcon"><i class="ti ti-player-play"></i></span>
 			<span>{{ i18n.tsx._mediaLayout.tracks({ n: audios.length }) }}</span>
 		</button>
 		<ol :class="$style.tracks">
-			<li v-for="(media, i) in audios" :key="media.id">
+			<li v-for="(media, i) in audios" :key="media.id" :class="$style.trackRow">
 				<button type="button" class="_button" :class="$style.track" data-media-track @click.stop="playTrack(i)" @contextmenu.stop="onTrackMenu($event, media)">
 					<span :class="$style.trackNumber">{{ i + 1 }}</span>
 					<span v-if="isTrackHidden(media)" :class="$style.trackName"><i class="ti ti-eye-exclamation"></i> {{ media.isSensitive ? i18n.ts.sensitive : i18n.ts.audio }} ({{ i18n.ts.clickToShow }})</span>
 					<span v-else :class="$style.trackName">{{ media.name }}</span>
 				</button>
+				<button v-if="!isTrackHidden(media)" type="button" class="_button" :class="$style.trackMenu" :aria-label="i18n.ts.menu" data-media-track-menu @click.stop="showTrackMenu($event, media)"><i class="ti ti-dots"></i></button>
 			</li>
 		</ol>
 	</div>
@@ -123,6 +125,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
 	(ev: 'open', file: Misskey.entities.DriveFile): void;
+	(ev: 'gallery', file: Misskey.entities.DriveFile): void;
 	(ev: 'register', id: string, comp: MediaComponentExposes | null): void;
 }>();
 
@@ -191,7 +194,7 @@ function onCardClick(ev: MouseEvent, media: Misskey.entities.DriveFile) {
 //#region 見くらべ
 const pos = ref(50);
 const compareHidden = ref(false);
-watch(visual, () => {
+watch(() => visual.value.map(file => `${file.id}:${file.isSensitive}`).join(), () => {
 	compareHidden.value = visual.value.some(file => shouldHideFileByDefault(file));
 	if (props.layout !== 'compare') return;
 	for (const file of visual.value) {
@@ -214,26 +217,50 @@ function compareUrl(file: Misskey.entities.DriveFile): string {
 //#endregion
 
 //#region 曲の一覧
-const revealedTracks = reactive(new Set<string>());
+// メニューや確認で切り替えた分。無ければ利用者の設定どおり
+const trackHidden = reactive(new Map<string, boolean>());
 
 function isTrackHidden(file: Misskey.entities.DriveFile): boolean {
-	return shouldHideFileByDefault(file) && !revealedTracks.has(file.id);
+	return trackHidden.get(file.id) ?? shouldHideFileByDefault(file);
+}
+
+function play(i: number) {
+	// 隠れたままの曲は連続再生の列に入れない
+	const file = audios.value[i];
+	const queue = audios.value.filter(x => !isTrackHidden(x));
+	playInMiniPlayer(queue.map(x => ({ file: x, revealed: true })), queue.indexOf(file));
 }
 
 async function playTrack(i: number) {
 	const file = audios.value[i];
 	if (isTrackHidden(file)) {
 		if (!(await canRevealFile(file))) return;
-		revealedTracks.add(file.id);
+		trackHidden.set(file.id, false);
 	}
-	// 隠れたままの曲は連続再生の列に入れない
-	const queue = audios.value.filter(x => !isTrackHidden(x));
-	playInMiniPlayer(queue.map(x => ({ file: x, revealed: true })), queue.findIndex(x => x.id === file.id));
+	play(i);
+}
+
+async function playAll() {
+	const hidden = audios.value.filter(x => isTrackHidden(x));
+	if (hidden.length > 0) {
+		// 確認は 1 回でまとめる
+		if (!(await canRevealFile(hidden.find(x => x.isSensitive) ?? hidden[0]))) return;
+		for (const file of hidden) trackHidden.set(file.id, false);
+	}
+	play(0);
+}
+
+function trackMenu(file: Misskey.entities.DriveFile) {
+	return getFileMenu(file, (hide) => { trackHidden.set(file.id, hide); }, { revealed: true });
 }
 
 function onTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
 	if (isTrackHidden(file)) return;
-	os.contextMenu(getFileMenu(file, (hide) => { if (!hide) revealedTracks.add(file.id); else revealedTracks.delete(file.id); }, { revealed: true }), ev);
+	os.contextMenu(trackMenu(file), ev);
+}
+
+function showTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
+	os.popupMenu(trackMenu(file), (ev.currentTarget ?? ev.target ?? undefined) as HTMLElement | undefined);
 }
 //#endregion
 </script>
@@ -677,6 +704,48 @@ function onTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
 
 	> li {
 		border-top: solid 0.5px var(--MI_THEME-divider);
+	}
+}
+
+.trackRow {
+	display: flex;
+	align-items: center;
+
+	> .track {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+.trackMenu {
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+	text-align: center;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.hideAgain {
+	position: absolute;
+	z-index: 5;
+	top: 0;
+	left: 0;
+	width: 44px;
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	> span {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 100%;
+		background: rgba(20, 16, 26, 0.78);
+		color: #fff;
 	}
 }
 
