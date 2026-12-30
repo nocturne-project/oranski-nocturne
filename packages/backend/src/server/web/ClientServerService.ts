@@ -927,6 +927,13 @@ export class ClientServerService {
 		});
 
 		// streamingに非WebSocketリクエストが来た場合にbase htmlをキャシュ付きで返すと、Proxy等でそのパスがキャッシュされておかしくなる
+		// 利用規約の以前の URL(/term)は /terms へ転送する
+		for (const path of ['/term', '/term/*']) {
+			fastify.get(path, async (request, reply) => {
+				return reply.redirect(`/terms${request.url.slice('/term'.length)}`, 301);
+			});
+		}
+
 		fastify.get('/streaming', async (request, reply) => {
 			reply.code(503);
 			reply.header('Cache-Control', 'private, max-age=0');

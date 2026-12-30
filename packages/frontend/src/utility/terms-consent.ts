@@ -4,7 +4,7 @@
  */
 
 import { defineAsyncComponent } from 'vue';
-import { misskeyApi } from '@/utility/misskey-api.js';
+import { misskeyApi, termsConsentHook } from '@/utility/misskey-api.js';
 import { popup } from '@/os.js';
 
 let open = false;
@@ -25,6 +25,27 @@ export async function checkTermsConsent(): Promise<boolean> {
 		},
 	});
 	return true;
+}
+
+const RECHECK_INTERVAL = 1000 * 60 * 5;
+const RECHECK_MIN_GAP = 1000 * 60;
+
+/** 画面を開いたままでも、新しい版が出たら再同意の画面を出す */
+export function watchTermsConsent(): void {
+	let lastChecked = Date.now();
+
+	function recheck() {
+		if (window.document.visibilityState !== 'visible' || Date.now() - lastChecked < RECHECK_MIN_GAP) return;
+		lastChecked = Date.now();
+		// 通信できないときは次の機会に確かめる
+		checkTermsConsent().catch(() => {});
+	}
+
+	termsConsentHook.onRequired = () => {
+		checkTermsConsent().catch(() => {});
+	};
+	window.document.addEventListener('visibilitychange', recheck);
+	window.setInterval(recheck, RECHECK_INTERVAL);
 }
 
 /** 日時は YYYY/MM/DD H:mm(端末の時間帯) */

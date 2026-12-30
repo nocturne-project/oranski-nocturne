@@ -1145,6 +1145,8 @@ async function post(ev?: PointerEvent) {
 		});
 	}).catch(err => {
 		posting.value = false;
+		// 再同意の画面が出る。本文は入力欄に残るので、同意のあとに投稿し直せる
+		if ((err as any).handledByTermsConsent) return;
 		os.alert({
 			type: 'error',
 			text: (err as any).code === 'RENOTE_INTERVAL_LIMIT_EXCEEDED' ? os.renoteIntervalErrorText(err) : err.message + '\n' + (err as any).id,

@@ -63,6 +63,8 @@ export function renoteIntervalErrorText(err: any): string {
 }
 
 async function showApiError(endpoint: string, err: any, customErrors?: ApiWithDialogCustomErrors) {
+	// 再同意の画面が出るので、重ねて失敗は出さない
+	if (err.handledByTermsConsent) return;
 	let title: string | undefined;
 	let text = err.message + '\n' + err.id;
 	if (err.code === 'INTERNAL_ERROR') {

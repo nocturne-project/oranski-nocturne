@@ -308,21 +308,31 @@ export const ROUTE_DEF = [{
 	path: '/scratchpad',
 	component: page(() => import('@/pages/scratchpad.vue')),
 }, {
-	path: '/term',
+	path: '/terms',
 	component: page(() => import('@/pages/terms.vue')),
 }, {
 	path: '/guideline',
 	component: page(() => import('@/pages/guideline.vue')),
 }, {
-	path: '/term/diff',
+	path: '/terms/diff',
 	component: page(() => import('@/pages/terms-diff.vue')),
 	query: {
 		from: 'from',
 		to: 'to',
 	},
 }, {
-	path: '/term/v/:version',
+	path: '/terms/v/:version',
 	component: page(() => import('@/pages/terms-version.vue')),
+}, {
+	// 以前の URL
+	path: '/term',
+	redirect: '/terms',
+}, {
+	path: '/term/diff',
+	redirect: '/terms/diff',
+}, {
+	path: '/term/v/:version',
+	redirect: props => `/terms/v/${props.get('version')}`,
 }, {
 	path: '/noq/decryption',
 	component: page(() => import('@/pages/noq-decryption.vue')),

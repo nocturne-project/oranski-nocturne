@@ -230,7 +230,7 @@ const router = useRouter();
 
 // 未同意なら同意の画面、済んでいれば専用ページを開く
 async function openTerms() {
-	if (!await checkTermsConsent()) router.push('/term');
+	if (!await checkTermsConsent()) router.push('/terms');
 }
 
 const followRequestDone = ref(false);
