@@ -18,8 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@pointerup="onPointerUp"
 			@pointercancel="onPointerUp"
 		>
-			<img ref="imgEl" :src="imgUrl" :class="$style.image" :style="imageStyle" alt="" draggable="false" @load="onLoad" @error="cancel()">
-			<div :class="$style.frame"></div>
+			<img ref="imgEl" :src="imgUrl" :class="$style.image" :style="imageStyle" alt="" draggable="false" @load="onLoad" @error="onError()">
+			<div :class="$style.frame" :style="{ width: `${FRAME}px`, height: `${FRAME}px` }"></div>
 		</div>
 		<input v-model.number="zoom" type="range" min="1" max="4" step="0.01" :class="$style.range" :aria-label="i18n.ts._chat.roomIconSize">
 	</div>
@@ -31,6 +31,7 @@ import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue';
 import MkModal from '@/components/MkModal.vue';
 import MkButton from '@/components/MkButton.vue';
 import { i18n } from '@/i18n.js';
+import * as os from '@/os.js';
 
 const props = defineProps<{
 	file: File;
@@ -42,7 +43,8 @@ const emit = defineEmits<{
 }>();
 
 // 画面上の切り抜き枠の直径と、書き出す画像の一辺
-const FRAME = 280;
+// 狭い端末(幅 320px)でも表示域からはみ出さない大きさにする
+const FRAME = Math.min(280, window.innerWidth - 56);
 const OUTPUT = 512;
 
 const imgUrl = URL.createObjectURL(props.file);
@@ -73,8 +75,9 @@ function clamp(x: number, y: number) {
 	};
 }
 
-watch(zoom, () => {
-	offset.value = clamp(offset.value.x, offset.value.y);
+// 枠の中心に見えている場所を保ったまま拡大する
+watch(zoom, (z, prev) => {
+	offset.value = clamp(offset.value.x * z / prev, offset.value.y * z / prev);
 });
 
 function onLoad() {
@@ -116,6 +119,11 @@ function ok() {
 		emit('ok', blob);
 		modal.value?.close();
 	}, 'image/png');
+}
+
+function onError() {
+	os.alert({ type: 'error', text: i18n.ts.somethingHappened });
+	cancel();
 }
 
 function cancel() {
@@ -179,8 +187,6 @@ onUnmounted(() => {
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	width: 280px;
-	height: 280px;
 	transform: translate(-50%, -50%);
 	border: solid 2px #fff;
 	box-sizing: border-box;
