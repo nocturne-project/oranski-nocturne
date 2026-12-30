@@ -66,6 +66,10 @@ export interface MenuUser extends MenuBase {
 	user: Misskey.entities.User;
 	active?: boolean;
 	indicate?: boolean;
+	/** アイコンにオンライン状態の印を付ける */
+	onlineIndicator?: boolean;
+	/** 名前の前に付ける印 */
+	prefix?: string;
 	action: MenuAction;
 }
 

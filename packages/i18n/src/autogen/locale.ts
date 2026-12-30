@@ -6168,14 +6168,6 @@ export interface Locale extends ILocale {
          * オンライン
          */
         "onlineMembers": string;
-        /**
-         * 状態を隠している人は出ません
-         */
-        "onlineMembersHiddenExcluded": string;
-        /**
-         * 自分は状態を非公開中（設定）
-         */
-        "onlineMembersYouAreHidden": string;
         "_chatAllowedUsers": {
             /**
              * 誰でも

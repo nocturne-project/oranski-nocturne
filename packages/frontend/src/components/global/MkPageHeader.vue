@@ -31,7 +31,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</template>
 		<div v-if="(!thin_ && narrow && !hideTitle) || (actions && actions.length > 0)" :class="$style.buttons">
 			<template v-for="action in actions">
-				<button v-tooltip.noDelay="action.text" class="_button" :class="[$style.button, { [$style.highlighted]: action.highlighted }]" @click.stop="action.handler" @touchstart="preventDrag"><i :class="action.icon"></i></button>
+				<button v-tooltip.noDelay="action.text" class="_button" :class="[$style.button, { [$style.highlighted]: action.highlighted, [$style.hasLabel]: action.label != null }]" :aria-label="action.label != null ? action.text : undefined" @click.stop="action.handler" @touchstart="preventDrag">
+					<span v-if="action.label" :class="$style.label"><span :class="$style.labelValue">{{ action.label.value }}</span><span :class="$style.labelCaption">{{ action.label.caption }}</span></span>
+					<i v-else :class="action.icon"></i>
+				</button>
 			</template>
 		</div>
 	</div>
@@ -263,6 +266,36 @@ onUnmounted(() => {
 	& + .fullButton {
 		margin-left: 12px;
 	}
+}
+
+.hasLabel {
+	width: auto;
+	min-width: 44px;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.label {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	line-height: 1.1;
+}
+
+.labelValue {
+	font-size: 15px;
+	font-weight: bold;
+}
+
+.labelCaption {
+	font-size: 9px;
+	opacity: 0.7;
+}
+
+/* 数の付くボタンがある狭い画面では、題名の場所を空けるためアイコンを出さない */
+.upper.slim:has(.hasLabel) .titleIcon {
+	display: none;
 }
 
 .titleContainer {

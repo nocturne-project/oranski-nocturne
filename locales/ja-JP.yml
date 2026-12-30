@@ -1547,8 +1547,6 @@ _chat:
   secretTalkConfirmOff: "内緒の会話を無効にしますか？"
   secretMessage: "内緒のメッセージを入力... (24時間後に自動削除)"
   onlineMembers: "オンライン"
-  onlineMembersHiddenExcluded: "状態を隠している人は出ません"
-  onlineMembersYouAreHidden: "自分は状態を非公開中（設定）"
   _chatAllowedUsers:
     everyone: "誰でも"
     followers: "自分のフォロワーのみ"
