@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { noteMediaLayouts } from '@/types.js';
+
 export const packedNoteDraftSchema = {
 	type: 'object',
 	properties: {
@@ -156,6 +158,11 @@ export const packedNoteDraftSchema = {
 		localOnly: {
 			type: 'boolean',
 			optional: false, nullable: false,
+		},
+		mediaLayout: {
+			type: 'string',
+			optional: false, nullable: true,
+			enum: [...noteMediaLayouts, null],
 		},
 		reactionAcceptance: {
 			type: 'string',

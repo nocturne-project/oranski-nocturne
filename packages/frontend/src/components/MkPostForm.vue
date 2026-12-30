@@ -82,6 +82,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</div>
 	<input v-show="withHashtags" ref="hashtagsInputEl" v-model="hashtags" :class="$style.hashtags" :placeholder="i18n.ts.hashtags" list="hashtags">
 	<XPostFormAttaches v-model="files" @detach="detachFile" @changeSensitive="updateFileSensitive" @changeName="updateFileName"/>
+	<div v-if="mediaLayoutChoices.length > 0" :class="$style.mediaLayout">
+		<button type="button" class="_button" :class="$style.mediaLayoutButton" data-testid="post-form-media-layout" @click="chooseMediaLayout">
+			<i class="ti ti-layout-grid"></i>
+			<span>{{ i18n.tsx._mediaLayout.buttonLabel({ name: mediaLayoutName }) }}</span>
+		</button>
+	</div>
 	<div v-if="uploader.items.value.length > 0" style="padding: 12px;">
 		<MkTip k="postFormUploader">
 			{{ i18n.ts._postForm.uploaderTip }}
@@ -141,6 +147,8 @@ import { chooseDriveFile } from '@/utility/drive.js';
 import { store } from '@/store.js';
 import MkInfo from '@/components/MkInfo.vue';
 import { i18n } from '@/i18n.js';
+import { availableMediaLayouts, effectiveMediaLayout } from '@/utility/media-layout.js';
+import type { MediaLayout } from '@/utility/media-layout.js';
 import { instance } from '@/instance.js';
 import { ensureSignin, notesCount, incNotesCount } from '@/i.js';
 import { getAccounts, getAccountMenu } from '@/accounts.js';
@@ -211,6 +219,7 @@ if (props.initialVisibleUsers) {
 	props.initialVisibleUsers.forEach(u => pushVisibleUser(u));
 }
 const reactionAcceptance = ref(store.s.reactionAcceptance);
+const mediaLayout = ref<MediaLayout | null>(null);
 const scheduledAt = ref<number | null>(null);
 const draghover = ref(false);
 const quoteId = ref<string | null>(null);
@@ -438,6 +447,7 @@ function watchForDraft() {
 	watch(quoteId, () => saveDraft());
 	watch(reactionAcceptance, () => saveDraft());
 	watch(scheduledAt, () => saveDraft());
+	watch(mediaLayout, () => saveDraft());
 }
 
 function checkMissingMention() {
@@ -607,6 +617,24 @@ async function toggleReactionAcceptance() {
 	reactionAcceptance.value = select.result;
 }
 
+//#region 添付の並べ方
+const mediaLayoutChoices = computed(() => availableMediaLayouts(files.value));
+const mediaLayoutName = computed(() => {
+	const layout = effectiveMediaLayout(mediaLayout.value, files.value);
+	return layout == null ? i18n.ts._mediaLayout.default : i18n.ts._mediaLayout[layout];
+});
+
+async function chooseMediaLayout() {
+	const { dispose } = await os.popupAsyncWithDialog(import('@/components/MkMediaLayoutPicker.vue').then(x => x.default), {
+		files: files.value,
+		current: mediaLayout.value,
+	}, {
+		done: (layout: MediaLayout | null) => { mediaLayout.value = layout; },
+		closed: () => dispose(),
+	});
+}
+//#endregion
+
 //#region その他の設定メニューpopup
 function showOtherSettings() {
 	let reactionAcceptanceIcon = 'ti ti-icons';
@@ -719,6 +747,7 @@ function clear() {
 	poll.value = null;
 	quoteId.value = null;
 	scheduledAt.value = null;
+	mediaLayout.value = null;
 	uploader.reset();
 }
 
@@ -876,6 +905,7 @@ type StoredDrafts = {
 			quoteId: string | null;
 			reactionAcceptance: 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote' | null;
 			scheduledAt: number | null;
+			mediaLayout?: MediaLayout | null;
 		};
 	};
 };
@@ -899,6 +929,7 @@ function saveDraft() {
 			quoteId: quoteId.value,
 			reactionAcceptance: reactionAcceptance.value,
 			scheduledAt: scheduledAt.value,
+			mediaLayout: mediaLayout.value,
 		},
 	};
 
@@ -931,6 +962,7 @@ async function saveServerDraft(options: {
 		channelId: targetChannel.value ? targetChannel.value.id : null,
 		reactionAcceptance: reactionAcceptance.value,
 		scheduledAt: scheduledAt.value,
+		mediaLayout: effectiveMediaLayout(mediaLayout.value, files.value),
 		isActuallyScheduled: options.isActuallyScheduled ?? false,
 	});
 }
@@ -1031,6 +1063,7 @@ async function post(ev?: PointerEvent) {
 		visibility: visibility.value,
 		visibleUserIds: visibility.value === 'specified' ? visibleUsers.value.map(u => u.id) : undefined,
 		reactionAcceptance: reactionAcceptance.value,
+		mediaLayout: effectiveMediaLayout(mediaLayout.value, files.value),
 	};
 
 	if (withHashtags.value && hashtags.value && hashtags.value.trim() !== '') {
@@ -1290,6 +1323,7 @@ async function openAccountMenu(ev: PointerEvent) {
 				replyTargetNote.value = draft.reply;
 				reactionAcceptance.value = draft.reactionAcceptance;
 				scheduledAt.value = draft.scheduledAt ?? null;
+				mediaLayout.value = draft.mediaLayout ?? null;
 				if (draft.channel) targetChannel.value = draft.channel as unknown as Misskey.entities.Channel;
 
 				serverDraftId.value = draft.id;
@@ -1431,6 +1465,7 @@ onMounted(() => {
 				quoteId.value = draft.data.quoteId;
 				reactionAcceptance.value = draft.data.reactionAcceptance;
 				scheduledAt.value = draft.data.scheduledAt ?? null;
+				mediaLayout.value = draft.data.mediaLayout ?? null;
 			}
 		}
 
@@ -1458,6 +1493,7 @@ onMounted(() => {
 			}
 			quoteId.value = renoteTargetNote.value ? renoteTargetNote.value.id : null;
 			reactionAcceptance.value = init.reactionAcceptance;
+			mediaLayout.value = init.mediaLayout ?? null;
 		}
 
 		nextTick(() => watchForDraft());
@@ -1889,5 +1925,24 @@ html[data-color-scheme=light] .preview {
 		gap: 0;
 	}
 
+}
+
+.mediaLayout {
+	padding: 0 24px 8px;
+}
+
+.mediaLayoutButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 14px;
+	border-radius: 999px;
+	background: var(--MI_THEME-buttonBg);
+	font-size: 0.9em;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
 }
 </style>

@@ -61,6 +61,9 @@ export const obsoleteNotificationTypes = ['pollVote', 'groupInvited'] as const;
 
 export const noteVisibilities = ['public', 'home', 'followers', 'specified'] as const;
 
+// 添付の並べ方。NULL(指定なし)は今まで通りの並べ方
+export const noteMediaLayouts = ['hero', 'swipe', 'tanzaku', 'stack', 'scatter', 'tate', 'compare', 'playlist', 'cover'] as const;
+
 export const noteReactionAcceptances = ['likeOnly', 'likeOnlyForRemote', 'nonSensitiveOnly', 'nonSensitiveOnlyForLocalLikeOnlyForRemote', null] as const;
 
 export const mutedNoteReasons = ['word', 'manual', 'spam', 'other'] as const;

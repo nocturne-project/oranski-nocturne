@@ -436,6 +436,8 @@ export class NoteEntityService implements OnModuleInit {
 			visibility: note.visibility,
 			localOnly: note.localOnly,
 			isScheduledPost: note.isScheduledPost,
+			// 指定の無いノートは今までと同じ応答にする
+			mediaLayout: note.mediaLayout ?? undefined,
 			reactionAcceptance: note.reactionAcceptance,
 			visibleUserIds: note.visibility === 'specified' ? note.visibleUserIds : undefined,
 			renoteCount: note.renoteCount,

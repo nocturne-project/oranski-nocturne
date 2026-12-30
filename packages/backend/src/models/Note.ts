@@ -4,7 +4,7 @@
  */
 
 import { Entity, Index, JoinColumn, Column, PrimaryColumn, ManyToOne } from 'typeorm';
-import { noteVisibilities, noteReactionAcceptances } from '@/types.js';
+import { noteVisibilities, noteReactionAcceptances, noteMediaLayouts } from '@/types.js';
 import { id } from './util/id.js';
 import { MiUser } from './User.js';
 import { MiChannel } from './Channel.js';
@@ -94,6 +94,12 @@ export class MiNote {
 		default: false,
 	})
 	public localOnly: boolean;
+
+	// 添付の並べ方(画面の表示だけに使う。NULL は今まで通り。連合には出さない)
+	@Column('varchar', {
+		length: 16, nullable: true,
+	})
+	public mediaLayout: typeof noteMediaLayouts[number] | null;
 
 	// 仕様: 予約投稿から作成されたノートかどうかを示すフラグ
 	@Column('boolean', {

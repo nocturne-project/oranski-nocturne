@@ -14995,4 +14995,78 @@ export interface Locale extends ILocale {
          */
         "suspendedReasonRequired": string;
     };
+    "_mediaLayout": {
+        /**
+         * 見せ方：{name}
+         */
+        "buttonLabel": ParameterizedString<"name">;
+        /**
+         * 見せ方を選ぶ
+         */
+        "choose": string;
+        /**
+         * いつも通り
+         */
+        "default": string;
+        /**
+         * 主役を大きく
+         */
+        "hero": string;
+        /**
+         * 横にめくる
+         */
+        "swipe": string;
+        /**
+         * 短冊
+         */
+        "tanzaku": string;
+        /**
+         * 重ねる
+         */
+        "stack": string;
+        /**
+         * ばらまき
+         */
+        "scatter": string;
+        /**
+         * 縦につづける
+         */
+        "tate": string;
+        /**
+         * 見くらべ
+         */
+        "compare": string;
+        /**
+         * 画像2枚で使える
+         */
+        "compareOnlyTwo": string;
+        /**
+         * 曲の一覧
+         */
+        "playlist": string;
+        /**
+         * 大きな表紙
+         */
+        "cover": string;
+        /**
+         * {n}枚 ・ タップでめくる
+         */
+        "tapToFlip": ParameterizedString<"n">;
+        /**
+         * 大きく表示
+         */
+        "enlarge": string;
+        /**
+         * {n}枚目
+         */
+        "nthImage": ParameterizedString<"n">;
+        /**
+         * {n}曲
+         */
+        "tracks": ParameterizedString<"n">;
+        /**
+         * 前へ
+         */
+        "previous": string;
+    };
 }
