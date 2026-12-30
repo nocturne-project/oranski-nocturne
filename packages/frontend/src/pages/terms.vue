@@ -23,9 +23,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 				</ul>
 				<div v-if="item.agreedAt" :class="$style.date">{{ i18n.tsx._termsPage.youAgreedAt({ date: termsDate(item.agreedAt) }) }}</div>
 				<div class="_buttons">
-					<MkButton v-if="i < history.length - 1" type="routerLink" :to="`/term/diff?from=${history[i + 1].version}&to=${item.version}`">{{ i18n.tsx._termsPage.diffFrom({ n: history[i + 1].version }) }}</MkButton>
+					<MkButton v-if="i < history.length - 1" type="routerLink" :to="`/terms/diff?from=${history[i + 1].version}&to=${item.version}`">{{ i18n.tsx._termsPage.diffFrom({ n: history[i + 1].version }) }}</MkButton>
 					<MkButton v-if="i === 0" @click="tab = 'terms'">{{ i18n.ts._termsPage.readThisVersion }}</MkButton>
-					<MkButton v-else type="routerLink" :to="`/term/v/${item.version}`">{{ i18n.ts._termsPage.readThisVersion }}</MkButton>
+					<MkButton v-else type="routerLink" :to="`/terms/v/${item.version}`">{{ i18n.ts._termsPage.readThisVersion }}</MkButton>
 				</div>
 			</div>
 		</div>
@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div :class="$style.meta">
 				<span>{{ i18n.tsx._termsPage.versionN({ n: current.version }) }}・{{ i18n.tsx._termsPage.publishedAt({ date: termsDate(current.publishedAt!) }) }}</span>
 				<span v-if="$i && !pending">✓ {{ i18n.ts._termsPage.agreed }}</span>
-				<MkA v-if="history.length > 1" class="_link" :to="`/term/diff?from=${history[1].version}&to=${current.version}`">{{ i18n.ts._termsPage.diffFromPrevious }}</MkA>
+				<MkA v-if="history.length > 1" class="_link" :to="`/terms/diff?from=${history[1].version}&to=${current.version}`">{{ i18n.ts._termsPage.diffFromPrevious }}</MkA>
 			</div>
 			<MkButton v-if="$i && pending" primary @click="checkTermsConsent()">{{ i18n.ts._termsPage.reviewAndAgree }}</MkButton>
 			<template v-if="tab === 'guideline' && current.guidelineBody">

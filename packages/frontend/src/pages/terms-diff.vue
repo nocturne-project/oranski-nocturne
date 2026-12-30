@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <PageWithHeader>
 	<div class="_spacer _gaps_s" style="--MI_SPACER-w: 700px; --MI_SPACER-min: 14px;">
-		<div><MkButton type="routerLink" to="/term">{{ i18n.ts._termsPage.terms }}</MkButton></div>
+		<div><MkButton type="routerLink" to="/terms">{{ i18n.ts._termsPage.terms }}</MkButton></div>
 		<MkLoading v-if="history == null"/>
 		<template v-else-if="history.length > 1">
 			<div :class="$style.selects">

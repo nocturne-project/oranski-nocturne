@@ -7,7 +7,7 @@ process.env.NODE_ENV = 'test';
 
 import * as assert from 'assert';
 import { describe, beforeAll, test } from 'vitest';
-import { api, castAsError, post, signup } from '../utils.js';
+import { api, castAsError, post, signup, simpleGet } from '../utils.js';
 import type * as misskey from 'misskey-js';
 
 describe('利用規約の再同意', () => {
@@ -96,5 +96,13 @@ describe('利用規約の再同意', () => {
 		blocked(await api('notes/create', { text: 'x' }, alice));
 		assert.strictEqual((await api('terms/diff', { from: 1, to: 2 })).body.hunks.length, 1);
 		assert.strictEqual((await api('i/delete-account', { password: 'test' }, alice)).status, 204);
+	});
+
+	test('利用規約の URL は /terms。以前の /term は転送する', async () => {
+		assert.match((await api('meta', { detail: false })).body.tosUrl!, /\/terms$/);
+		for (const [from, to] of [['/term', '/terms'], ['/term/diff?from=1&to=2', '/terms/diff?from=1&to=2'], ['/term/v/1', '/terms/v/1']]) {
+			const res = await simpleGet(from, 'text/html');
+			assert.deepStrictEqual([res.status, res.location], [301, to]);
+		}
 	});
 });

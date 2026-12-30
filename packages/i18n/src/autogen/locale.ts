@@ -14839,8 +14839,7 @@ export interface Locale extends ILocale {
          */
         "reviewAndAgree": string;
         /**
-         * 利用規約とガイドラインが
-         * 新しくなりました
+         * 利用規約と​ガイドラインが​新しくなりました
          */
         "newTitle": string;
         /**
@@ -14868,8 +14867,7 @@ export interface Locale extends ILocale {
          */
         "readFull": string;
         /**
-         * 利用規約とガイドラインを読み、
-         * 同意します
+         * 利用規約と​ガイドラインを​読み、​同意します
          */
         "iAgree": string;
         /**
@@ -14881,7 +14879,7 @@ export interface Locale extends ILocale {
          */
         "logoutWithoutAgree": string;
         /**
-         * 同意するまで、投稿やリアクションはできません
+         * 同意するまで、​投稿や​リアクションは​できません
          */
         "blockedNote": string;
         /**
