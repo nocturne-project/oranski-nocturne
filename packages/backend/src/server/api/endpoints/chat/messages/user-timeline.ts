@@ -49,6 +49,7 @@ export const paramDef = {
 		userId: { type: 'string', format: 'misskey:id' },
 		isSystemMessage: { type: 'boolean', default: false },
 		meta: { type: 'object', nullable: true },
+		pinnedOnly: { type: 'boolean', default: false },
 	},
 	required: ['userId'],
 } as const;
@@ -72,9 +73,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw err;
 			});
 
-			const messages = await this.chatService.userTimeline(me.id, other.id, ps.limit, sinceId, untilId);
+			const messages = await this.chatService.userTimeline(me.id, other.id, ps.limit, sinceId, untilId, ps.pinnedOnly);
 
-			this.chatService.readUserChatMessage(me.id, other.id);
+			// ピン留めだけの表示では、ほかの新着を読んでいないので既読にしない
+			if (!ps.pinnedOnly) this.chatService.readUserChatMessage(me.id, other.id);
 
 			return await this.chatEntityService.packMessagesLiteFor1on1(messages, me.id);
 		});

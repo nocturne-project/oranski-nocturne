@@ -220,7 +220,8 @@ let timelineId = 0; // 絞り込みを切り替えた後に、前の読み込み
 
 // ピン留めだけの表示と通常の表示を切り替える。どちらもサーバーから読み直す
 async function setPinnedOnly(value: boolean) {
-	if (room.value == null) return;
+	const target = props.userId != null ? { userId: user.value?.id } : { roomId: room.value?.id };
+	if (target.userId == null && target.roomId == null) return;
 	const id = ++timelineId;
 	pinnedOnly.value = value;
 	switchingPinned.value = true;
@@ -229,10 +230,17 @@ async function setPinnedOnly(value: boolean) {
 	moreFetching.value = false;
 	try {
 		const LIMIT = 20;
-		const res = await misskeyApi('chat/messages/room-timeline', { roomId: room.value.id, limit: LIMIT, pinnedOnly: value });
+		const res = target.userId != null
+			? await misskeyApi('chat/messages/user-timeline', { userId: target.userId, limit: LIMIT, pinnedOnly: value })
+			: await misskeyApi('chat/messages/room-timeline', { roomId: target.roomId!, limit: LIMIT, pinnedOnly: value });
 		if (id !== timelineId) return;
 		messages.value = res.map(x => normalizeMessage(x));
 		canFetchMore.value = res.length === LIMIT;
+		// ピン留めだけの表示の間に届いた分を、戻ったところで既読にする
+		if (!value) {
+			markUnreadMessagesAsRead();
+			refreshChatUnread();
+		}
 	} catch {
 		if (id === timelineId) os.alert({ type: 'error', text: i18n.ts.somethingHappened });
 	} finally {
@@ -241,8 +249,11 @@ async function setPinnedOnly(value: boolean) {
 }
 
 function setPinned(messageId: string, isPinned: boolean) {
-	if (room.value == null) return;
-	os.apiWithDialog('chat/rooms/pin', { roomId: room.value.id, messageId, pinned: isPinned });
+	if (room.value != null) {
+		os.apiWithDialog('chat/rooms/pin', { roomId: room.value.id, messageId, pinned: isPinned });
+	} else {
+		os.apiWithDialog('chat/messages/pin', { messageId, pinned: isPinned });
+	}
 }
 
 function onPinned(ctx: { messageId: string; isPinned: boolean }) {
@@ -373,6 +384,9 @@ function markAllVisibleMessagesAsRead() {
 
 // 未読メッセージのみを既読にする関数（ページアクティベート時用）
 function markUnreadMessagesAsRead() {
+	// ピン留めだけの表示では新着が見えていないので、既読にしない
+	if (pinnedOnly.value) return;
+
 	if (window.document.hidden) {
 		console.log('🔍 [DEBUG] Skipping read mark: window.document hidden');
 		return;
@@ -550,6 +564,7 @@ async function initialize() {
 	channel.on('read', onRead);
 	channel.on('typing', onTyping);
 	channel.on('typingStop', onTypingStop);
+	(channel as any).on('pinned', onPinned);
 
 		console.log('🔍 [DEBUG] Set up chatUser connection with listeners');
 	} else if (props.roomId) {
@@ -683,6 +698,7 @@ async function fetchMore() {
 	const newMessages = props.userId ? await misskeyApi('chat/messages/user-timeline', {
 		userId: user.value!.id,
 		limit: LIMIT,
+		pinnedOnly: pinnedOnly.value,
 		untilId: messages.value[messages.value.length - 1].id,
 	}) : await misskeyApi('chat/messages/room-timeline', {
 		roomId: room.value!.id,
@@ -1331,7 +1347,7 @@ const headerActions = computed<PageHeaderItem[]>(() => {
 		});
 	}
 
-	if (room.value != null) {
+	if (room.value != null || user.value != null) {
 		actions.push({
 			icon: 'ti ti-pin',
 			text: pinnedOnly.value ? i18n.ts._chat.showAllMessages : i18n.ts._chat.showPinnedOnly,

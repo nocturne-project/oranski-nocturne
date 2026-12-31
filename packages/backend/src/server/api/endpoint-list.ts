@@ -472,6 +472,7 @@ export * as 'chat/messages/react' from './endpoints/chat/messages/react.js';
 export * as 'chat/messages/unreact' from './endpoints/chat/messages/unreact.js';
 export * as 'chat/messages/read' from './endpoints/chat/messages/read.js';
 export * as 'chat/messages/read-users' from './endpoints/chat/messages/read-users.js';
+export * as 'chat/messages/pin' from './endpoints/chat/messages/pin.js';
 export * as 'chat/messages/user-timeline' from './endpoints/chat/messages/user-timeline.js';
 export * as 'chat/messages/room-timeline' from './endpoints/chat/messages/room-timeline.js';
 export * as 'chat/messages/search' from './endpoints/chat/messages/search.js';

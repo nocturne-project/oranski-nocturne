@@ -1011,6 +1011,10 @@ export type Channels = {
         events: {
             message: (payload: ChatMessageLite) => void;
             deleted: (payload: ChatMessageLite['id']) => void;
+            pinned: (payload: {
+                messageId: ChatMessageLite['id'];
+                isPinned: boolean;
+            }) => void;
             react: (payload: {
                 reaction: string;
                 user?: UserLite;
@@ -1288,6 +1292,9 @@ type ChatMessagesCreateToUserResponse = operations['chat___messages___create-to-
 
 // @public (undocumented)
 type ChatMessagesDeleteRequest = operations['chat___messages___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatMessagesPinRequest = operations['chat___messages___pin']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
 type ChatMessagesReactRequest = operations['chat___messages___react']['requestBody']['content']['application/json'];
@@ -2010,6 +2017,7 @@ declare namespace entities {
         ChatMessagesCreateToUserRequest,
         ChatMessagesCreateToUserResponse,
         ChatMessagesDeleteRequest,
+        ChatMessagesPinRequest,
         ChatMessagesReactRequest,
         ChatMessagesReadRequest,
         ChatMessagesReadUsersRequest,

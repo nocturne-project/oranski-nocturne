@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div :class="$style.root">
+<div :class="$style.root" data-stamp-keep-open>
 	<div :class="$style.tabs">
 		<button v-for="t in (['emoji', 'stamp'] as const)" :key="t" class="_button" :class="[$style.tab, { [$style.active]: mode === t }]" @click="mode = t">{{ t === 'emoji' ? '絵文字' : 'スタンプ' }}</button>
 	</div>
@@ -44,7 +44,10 @@ const mode = ref<'emoji' | 'stamp'>(miLocalStorage.getItem('chatPickerTab') === 
 watch(mode, v => miLocalStorage.setItem('chatPickerTab', v));
 const query = ref('');
 const opened = ref(new Set<string>());
-const recentStamps = ref<string[]>(JSON.parse(miLocalStorage.getItem('chatRecentStamps') ?? '[]'));
+let recentStamps: string[] = JSON.parse(miLocalStorage.getItem('chatRecentStamps') ?? '[]');
+// 送るたびに並びを変えると、開いたままの一覧で押す位置がずれる。次に開くかタブを切り替えるまで固定する
+const shownRecentStamps = ref(recentStamps);
+watch(mode, () => shownRecentStamps.value = recentStamps);
 
 const exists = (e: string) => !e.startsWith(':') || customEmojisMap.has(e.slice(1, -1));
 
@@ -58,7 +61,7 @@ const sections = computed(() => {
 		return [{ key: 'search', title: '検索結果', emojis: hits, foldable: false }];
 	}
 	const result: { key: string; title: string; emojis: string[]; foldable: boolean }[] = [];
-	const recent = (stamp ? recentStamps.value : store.r.recentlyUsedEmojis.value).filter(exists);
+	const recent = (stamp ? shownRecentStamps.value : store.r.recentlyUsedEmojis.value).filter(exists);
 	const recentSection = recent.length ? [{ key: 'recent', title: stamp ? '最近使ったスタンプ' : '最近使った絵文字', emojis: recent.slice(0, 16), foldable: false }] : [];
 	if (!stamp) result.push(...recentSection);
 	prefer.r.emojiPalettes.value.forEach((p, i) => {
@@ -90,8 +93,8 @@ function toggle(key: string) {
 
 function choose(e: string) {
 	if (mode.value === 'stamp') {
-		recentStamps.value = [e, ...recentStamps.value.filter(x => x !== e)].slice(0, 16);
-		miLocalStorage.setItem('chatRecentStamps', JSON.stringify(recentStamps.value));
+		recentStamps = [e, ...recentStamps.filter(x => x !== e)].slice(0, 16);
+		miLocalStorage.setItem('chatRecentStamps', JSON.stringify(recentStamps));
 		emit('stamp', e.slice(1, -1));
 	} else {
 		store.set('recentlyUsedEmojis', [e, ...store.s.recentlyUsedEmojis.filter(x => x !== e)].slice(0, 32));

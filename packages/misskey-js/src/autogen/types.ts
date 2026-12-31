@@ -1553,6 +1553,15 @@ export type paths = {
          */
         post: operations['chat___messages___delete'];
     };
+    '/chat/messages/pin': {
+        /**
+         * chat/messages/pin
+         * @description No description provided.
+         *
+         *     **Credential required**: *Yes* / **Permission**: *write:chat*
+         */
+        post: operations['chat___messages___pin'];
+    };
     '/chat/messages/react': {
         /**
          * chat/messages/react
@@ -6316,6 +6325,7 @@ export type components = {
             /** Format: date-time */
             expiresAt?: string | null;
             isSystemMessage?: boolean;
+            isPinned?: boolean;
             meta?: Record<string, never> | null;
         };
         ChatMessageLiteForRoom: {
@@ -18817,6 +18827,71 @@ export interface operations {
             };
         };
     };
+    chat___messages___pin: {
+        requestBody: {
+            content: {
+                'application/json': {
+                    /** Format: misskey:id */
+                    messageId: string;
+                    /** @default true */
+                    pinned?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (without any results) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
     chat___messages___react: {
         requestBody: {
             content: {
@@ -19393,6 +19468,8 @@ export interface operations {
                     /** @default false */
                     isSystemMessage?: boolean;
                     meta?: Record<string, never> | null;
+                    /** @default false */
+                    pinnedOnly?: boolean;
                 };
             };
         };

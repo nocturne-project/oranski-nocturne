@@ -230,7 +230,7 @@ function showMenu(ev: PointerEvent, contextmenu = false) {
 		action: () => { copyToClipboard(props.message.text ?? ''); },
 	});
 
-	if (props.inRoom && !props.isSearchResult && $i.policies.chatAvailability === 'available') {
+	if (!props.isSearchResult && $i.policies.chatAvailability === 'available') {
 		menu.push({
 			text: isPinned.value ? i18n.ts._chat.unpinMessage : i18n.ts._chat.pinMessage,
 			icon: isPinned.value ? 'ti ti-pinned-off' : 'ti ti-pin',
