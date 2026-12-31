@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div class="_gaps">
 	<div v-if="invitations.length > 0" class="_gaps_s">
 		<MkFolder v-for="invitation in invitations" :key="invitation.id" :defaultOpen="true">
-			<template #icon><i class="ti ti-users-group"></i></template>
+			<template #icon><MkChatRoomIcon :room="invitation.room" :class="$style.roomIcon"/></template>
 			<template #label>{{ invitation.room.name }}</template>
 			<template #suffix><MkTime :time="invitation.createdAt"/></template>
 			<template #footer>
@@ -40,6 +40,7 @@ import { i18n } from '@/i18n.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { useRouter } from '@/router.js';
 import MkFolder from '@/components/MkFolder.vue';
+import MkChatRoomIcon from '@/components/MkChatRoomIcon.vue';
 
 const router = useRouter();
 
@@ -85,6 +86,12 @@ onMounted(() => {
 </script>
 
 <style lang="scss" module>
+.roomIcon {
+	width: 32px;
+	height: 32px;
+	font-size: 18px;
+}
+
 .invitationBody {
 	display: flex;
 	align-items: center;

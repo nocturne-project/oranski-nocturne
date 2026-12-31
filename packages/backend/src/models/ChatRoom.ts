@@ -6,6 +6,7 @@
 import { PrimaryColumn, Entity, Index, JoinColumn, Column, ManyToOne } from 'typeorm';
 import { id } from './util/id.js';
 import { MiUser } from './User.js';
+import { MiDriveFile } from './DriveFile.js';
 
 @Entity('chat_room')
 export class MiChatRoom {
@@ -28,6 +29,19 @@ export class MiChatRoom {
 	})
 	@JoinColumn()
 	public owner: MiUser | null;
+
+	// オーナーが設定するグループのアイコン(オーナー本人の Drive の画像)
+	@Index()
+	@Column({
+		...id(), nullable: true,
+	})
+	public iconId: MiDriveFile['id'] | null;
+
+	@ManyToOne(() => MiDriveFile, {
+		onDelete: 'SET NULL',
+	})
+	@JoinColumn()
+	public icon: MiDriveFile | null;
 
 	@Column('varchar', {
 		length: 2048, default: '',

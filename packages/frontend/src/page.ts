@@ -15,6 +15,8 @@ export type PageMetadata = {
 	titleSuffix?: string;
 	icon?: string | null;
 	avatar?: Misskey.entities.User | null;
+	/** 利用者以外の丸いアイコン(グループチャットなど) */
+	avatarUrl?: string | null;
 	userName?: Misskey.entities.User | null;
 	needWideArea?: boolean;
 };

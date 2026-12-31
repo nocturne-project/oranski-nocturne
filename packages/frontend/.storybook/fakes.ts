@@ -70,6 +70,7 @@ export function chatRoom(id = 'somechatroomid', name = 'Some Chat Room'): entiti
 	const owner = userLite('someownerid');
 	return {
 		id,
+		iconUrl: null,
 		createdAt: '2016-12-28T22:49:51.000Z',
 		ownerId: owner.id,
 		owner,

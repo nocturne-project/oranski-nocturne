@@ -6357,6 +6357,8 @@ export type components = {
             owner: components['schemas']['UserLite'];
             name: string;
             description: string;
+            /** Format: url */
+            iconUrl: string | null;
             isMuted?: boolean;
             invitationExists?: boolean;
             isSecretMessageMode: boolean;
@@ -20832,6 +20834,8 @@ export interface operations {
                     roomId: string;
                     name?: string;
                     description?: string;
+                    /** Format: misskey:id */
+                    iconId?: string | null;
                 };
             };
         };

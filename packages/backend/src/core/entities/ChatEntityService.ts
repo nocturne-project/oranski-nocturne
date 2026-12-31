@@ -5,7 +5,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
-import type { MiUser, ChatMessagesRepository, MiChatMessage, ChatRoomsRepository, MiChatRoom, MiChatRoomInvitation, ChatRoomInvitationsRepository, MiChatRoomMembership, ChatRoomMembershipsRepository } from '@/models/_.js';
+import type { MiUser, ChatMessagesRepository, MiChatMessage, ChatRoomsRepository, MiChatRoom, MiChatRoomInvitation, ChatRoomInvitationsRepository, MiChatRoomMembership, ChatRoomMembershipsRepository, DriveFilesRepository, MiDriveFile } from '@/models/_.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { Packed } from '@/misc/json-schema.js';
 import type { } from '@/models/Blocking.js';
@@ -51,6 +51,9 @@ export class ChatEntityService {
 		private userEntityService: UserEntityService,
 		private driveFileEntityService: DriveFileEntityService,
 		private idService: IdService,
+
+		@Inject(DI.driveFilesRepository)
+		private driveFilesRepository: DriveFilesRepository,
 	) {
 	}
 
@@ -321,6 +324,7 @@ export class ChatEntityService {
 				packedOwners: Map<MiChatRoom['id'], Packed<'UserLite'>>;
 				myMemberships?: Map<MiChatRoom['id'], MiChatRoomMembership | null | undefined>;
 				myInvitations?: Map<MiChatRoom['id'], MiChatRoomInvitation | null | undefined>;
+				icons?: Map<MiDriveFile['id'], MiDriveFile>;
 			};
 		},
 	): Promise<Packed<'ChatRoom'>> {
@@ -329,10 +333,14 @@ export class ChatEntityService {
 		const membership = me && me.id !== room.ownerId ? (options?._hint_?.myMemberships?.get(room.id) ?? (await this.chatRoomMembershipsRepository.findOneBy({ roomId: room.id, userId: me.id }))) : null;
 		const invitation = me && me.id !== room.ownerId ? (options?._hint_?.myInvitations?.get(room.id) ?? (await this.chatRoomInvitationsRepository.findOneBy({ roomId: room.id, userId: me.id }))) : null;
 
+		const icon = room.iconId == null ? null : options?._hint_?.icons ? options._hint_.icons.get(room.iconId) ?? null : await this.driveFilesRepository.findOneBy({ id: room.iconId });
+
 		return {
 			id: room.id,
 			createdAt: this.idService.parse(room.id).date.toISOString(),
 			name: room.name,
+			// 後からセンシティブにされた画像は出さない
+			iconUrl: icon != null && !icon.isSensitive ? this.driveFileEntityService.getPublicUrl(icon, 'avatar') : null,
 			description: room.description,
 			ownerId: room.ownerId,
 			owner: options?._hint_?.packedOwners.get(room.ownerId) ?? (await this.userEntityService.pack(room.owner ?? room.ownerId, me)),
@@ -363,7 +371,11 @@ export class ChatEntityService {
 
 		const owners = _rooms.map(x => x.owner ?? x.ownerId);
 
-		const [packedOwners, myMemberships, myInvitations] = await Promise.all([
+		const iconIds = _rooms.map(x => x.iconId).filter(x => x != null);
+
+		const [icons, packedOwners, myMemberships, myInvitations] = await Promise.all([
+			(iconIds.length > 0 ? this.driveFilesRepository.findBy({ id: In(iconIds) }) : Promise.resolve([]))
+				.then(files => new Map(files.map(f => [f.id, f]))),
 			this.userEntityService.packMany(owners, me)
 				.then(users => new Map(users.map(u => [u.id, u]))),
 			this.chatRoomMembershipsRepository.find({
@@ -380,7 +392,7 @@ export class ChatEntityService {
 			}).then(invitations => new Map(_rooms.map(r => [r.id, invitations.find(i => i.roomId === r.id)]))),
 		]);
 
-		return Promise.all(_rooms.map(room => this.packRoom(room, me, { _hint_: { packedOwners, myMemberships, myInvitations } })));
+		return Promise.all(_rooms.map(room => this.packRoom(room, me, { _hint_: { icons, packedOwners, myMemberships, myInvitations } })));
 	}
 
 	@bindThis
