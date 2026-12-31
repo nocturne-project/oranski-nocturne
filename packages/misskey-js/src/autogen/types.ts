@@ -1941,6 +1941,15 @@ export type paths = {
          */
         post: operations['clips___update'];
     };
+    '/contact/send': {
+        /**
+         * contact/send
+         * @description Send a message to the server operators from the contact form.
+         *
+         *     **Credential required**: *No*
+         */
+        post: operations['contact___send'];
+    };
     '/drive': {
         /**
          * drive
@@ -6131,6 +6140,7 @@ export type components = {
             recaptchaSiteKey: string | null;
             enableTurnstile: boolean;
             turnstileSiteKey: string | null;
+            enableContactForm: boolean;
             enableTestcaptcha: boolean;
             googleAnalyticsMeasurementId: string | null;
             swPublickey: string | null;
@@ -10263,6 +10273,9 @@ export interface operations {
                         objectStorageS3ForcePathStyle: boolean;
                         privacyPolicyUrl: string | null;
                         inquiryUrl: string | null;
+                        contactFormEmail: string | null;
+                        contactFormRoomUrl: string | null;
+                        contactFormSenderUsername: string | null;
                         repositoryUrl: string | null;
                         feedbackUrl: string | null;
                         /**
@@ -14368,6 +14381,9 @@ export interface operations {
                     impressumUrl?: string | null;
                     privacyPolicyUrl?: string | null;
                     inquiryUrl?: string | null;
+                    contactFormEmail?: string | null;
+                    contactFormRoomUrl?: string | null;
+                    contactFormSenderUsername?: string | null;
                     useObjectStorage?: boolean;
                     objectStorageBaseUrl?: string | null;
                     objectStorageBucket?: string | null;
@@ -21736,6 +21752,83 @@ export interface operations {
             };
             /** @description I'm Ai */
             418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    contact___send: {
+        requestBody: {
+            content: {
+                'application/json': {
+                    body: string;
+                    email?: string | null;
+                    'hcaptcha-response'?: string | null;
+                    'g-recaptcha-response'?: string | null;
+                    'turnstile-response'?: string | null;
+                    'm-captcha-response'?: string | null;
+                    'testcaptcha-response'?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (without any results) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

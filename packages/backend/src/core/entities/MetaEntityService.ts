@@ -13,6 +13,7 @@ import { MAX_NOTE_TEXT_LENGTH } from '@/const.js';
 import { bindThis } from '@/decorators.js';
 import { SystemAccountService } from '@/core/SystemAccountService.js';
 import type { Config } from '@/config.js';
+import { contactFormForwarding } from '@/misc/contact-form.js';
 import { DI } from '@/di-symbols.js';
 import { DEFAULT_POLICIES } from '@/core/RoleService.js';
 
@@ -65,6 +66,8 @@ export class MetaEntityService {
 			}
 		}
 
+		const contactForm = contactFormForwarding(instance);
+
 		const packed: Packed<'MetaLite'> = {
 			maintainerName: instance.maintainerName,
 			maintainerEmail: instance.maintainerEmail,
@@ -83,6 +86,8 @@ export class MetaEntityService {
 			impressumUrl: instance.impressumUrl,
 			privacyPolicyUrl: instance.privacyPolicyUrl,
 			inquiryUrl: instance.inquiryUrl,
+			// 宛先そのものは公開しない
+			enableContactForm: (instance.enableEmail && !!instance.contactFormEmail) || (contactForm.roomUrl != null && contactForm.senderUsername != null),
 			disableRegistration: instance.disableRegistration,
 			emailRequiredForSignup: instance.emailRequiredForSignup,
 			enableHcaptcha: instance.enableHcaptcha,

@@ -9,6 +9,10 @@ import type { MiMeta } from '@/models/Meta.js';
 import { ModerationLogService } from '@/core/ModerationLogService.js';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { MetaService } from '@/core/MetaService.js';
+import { UtilityService } from '@/core/UtilityService.js';
+import type { Config } from '@/config.js';
+import { ApiError } from '@/server/api/error.js';
+import { parseChatRoomUrl } from '@/misc/contact-form.js';
 
 export const meta = {
 	tags: ['admin'],
@@ -16,6 +20,19 @@ export const meta = {
 	requireCredential: true,
 	requireAdmin: true,
 	kind: 'write:admin:meta',
+
+	errors: {
+		invalidContactFormEmail: {
+			message: 'Invalid email address for the contact form.',
+			code: 'INVALID_CONTACT_FORM_EMAIL',
+			id: '2b3c4d5e-6f70-4182-93a4-b5c6d7e8f901',
+		},
+		invalidContactFormRoomUrl: {
+			message: 'The URL is not a chat room of this server.',
+			code: 'INVALID_CONTACT_FORM_ROOM_URL',
+			id: '3c4d5e6f-7081-4293-a4b5-c6d7e8f90112',
+		},
+	},
 } as const;
 
 export const paramDef = {
@@ -127,6 +144,9 @@ export const paramDef = {
 		impressumUrl: { type: 'string', nullable: true },
 		privacyPolicyUrl: { type: 'string', nullable: true },
 		inquiryUrl: { type: 'string', nullable: true },
+		contactFormEmail: { type: 'string', nullable: true, maxLength: 254 },
+		contactFormRoomUrl: { type: 'string', nullable: true, maxLength: 1024 },
+		contactFormSenderUsername: { type: 'string', nullable: true, maxLength: 128 },
 		useObjectStorage: { type: 'boolean' },
 		objectStorageBaseUrl: { type: 'string', nullable: true },
 		objectStorageBucket: { type: 'string', nullable: true },
@@ -235,6 +255,10 @@ export const paramDef = {
 @Injectable()
 export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-disable-line import/no-default-export
 	constructor(
+		@Inject(DI.config)
+		private config: Config,
+
+		private utilityService: UtilityService,
 		@Inject(DI.meta)
 		private serverSettings: MiMeta,
 
@@ -536,6 +560,23 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			if (ps.inquiryUrl !== undefined) {
 				set.inquiryUrl = ps.inquiryUrl;
+			}
+
+			if (ps.contactFormEmail !== undefined) {
+				const email = ps.contactFormEmail?.trim() || null;
+				if (email != null && !this.utilityService.validateEmailFormat(email)) throw new ApiError(meta.errors.invalidContactFormEmail);
+				set.contactFormEmail = email;
+			}
+
+			if (ps.contactFormRoomUrl !== undefined) {
+				// 空文字は「転送しない」、null は「env の初期値に戻す」
+				const url = ps.contactFormRoomUrl?.trim() ?? null;
+				if (url && parseChatRoomUrl(url, this.config.url) == null) throw new ApiError(meta.errors.invalidContactFormRoomUrl);
+				set.contactFormRoomUrl = url;
+			}
+
+			if (ps.contactFormSenderUsername !== undefined) {
+				set.contactFormSenderUsername = ps.contactFormSenderUsername?.trim().replace(/^@/, '') ?? null;
 			}
 
 			if (ps.useObjectStorage !== undefined) {

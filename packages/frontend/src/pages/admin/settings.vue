@@ -96,6 +96,33 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</MkFolder>
 				</SearchMarker>
 
+				<SearchMarker v-slot="slotProps" :keywords="['contact', 'inquiry', 'form']">
+					<MkFolder :defaultOpen="slotProps.isParentOfTarget">
+						<template #icon><SearchIcon><i class="ti ti-mail-question"></i></SearchIcon></template>
+						<template #label><SearchLabel>{{ i18n.ts._contactForm.title }}</SearchLabel></template>
+						<template v-if="contactForm.modified.value" #footer>
+							<MkFormFooter :form="contactForm"/>
+						</template>
+
+						<div class="_gaps">
+							<MkInput v-model="contactForm.state.contactFormEmail" type="email">
+								<template #label><SearchLabel>{{ i18n.ts._contactForm.adminEmail }}</SearchLabel><span v-if="contactForm.modifiedStates.contactFormEmail" class="_modified">{{ i18n.ts.modified }}</span></template>
+								<template #caption><SearchText>{{ i18n.ts._contactForm.adminEmailDescription }}</SearchText></template>
+							</MkInput>
+							<MkInput v-model="contactForm.state.contactFormRoomUrl" type="url">
+								<template #label><SearchLabel>{{ i18n.ts._contactForm.adminRoomUrl }}</SearchLabel><span v-if="contactForm.modifiedStates.contactFormRoomUrl" class="_modified">{{ i18n.ts.modified }}</span></template>
+								<template #caption><SearchText>{{ i18n.ts._contactForm.adminRoomUrlDescription }}</SearchText></template>
+								<template #prefix><i class="ti ti-link"></i></template>
+							</MkInput>
+							<MkInput v-model="contactForm.state.contactFormSenderUsername">
+								<template #label><SearchLabel>{{ i18n.ts._contactForm.adminSender }}</SearchLabel><span v-if="contactForm.modifiedStates.contactFormSenderUsername" class="_modified">{{ i18n.ts.modified }}</span></template>
+								<template #caption><SearchText>{{ i18n.ts._contactForm.adminSenderDescription }}</SearchText></template>
+								<template #prefix>@</template>
+							</MkInput>
+						</div>
+					</MkFolder>
+				</SearchMarker>
+
 				<SearchMarker v-slot="slotProps" :keywords="['pinned', 'users']">
 					<MkFolder :defaultOpen="slotProps.isParentOfTarget">
 						<template #icon><SearchIcon><i class="ti ti-user-star"></i></SearchIcon></template>
@@ -429,6 +456,19 @@ const infoForm = useForm({
 		inquiryUrl: state.inquiryUrl,
 		repositoryUrl: state.repositoryUrl,
 		impressumUrl: state.impressumUrl,
+	});
+	fetchInstance(true);
+});
+
+const contactForm = useForm({
+	contactFormEmail: meta.contactFormEmail ?? '',
+	contactFormRoomUrl: meta.contactFormRoomUrl ?? '',
+	contactFormSenderUsername: meta.contactFormSenderUsername ?? '',
+}, async (state) => {
+	await os.apiWithDialog('admin/update-meta', {
+		contactFormEmail: state.contactFormEmail,
+		contactFormRoomUrl: state.contactFormRoomUrl,
+		contactFormSenderUsername: state.contactFormSenderUsername,
 	});
 	fetchInstance(true);
 });
