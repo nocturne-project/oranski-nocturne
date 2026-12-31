@@ -17,6 +17,20 @@ import type { MenuItem } from '@/types/menu.js';
 export function getFileMenu(file: Misskey.entities.DriveFile, onHideStateUpdated?: (newState: boolean) => void, options: { revealed?: boolean; note?: Misskey.entities.Note | null } = {}): MenuItem[] {
 	const menuItems: MenuItem[] = [];
 
+	// アップロード前の見本はドライブに無いので、隠す操作だけ出す
+	if (file.url.startsWith('blob:')) {
+		if (onHideStateUpdated != null) {
+			menuItems.push({
+				text: i18n.ts.hide,
+				icon: 'ti ti-eye-off',
+				action: () => {
+					onHideStateUpdated(true);
+				},
+			});
+		}
+		return menuItems;
+	}
+
 	if (canPlayInMiniPlayer(file)) {
 		menuItems.push({
 			text: i18n.ts._miniPlayer.open,

@@ -88,7 +88,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<span>{{ i18n.tsx._mediaLayout.buttonLabel({ name: mediaLayoutName }) }}</span>
 		</button>
 	</div>
-	<div v-if="uploader.items.value.length > 0" style="padding: 12px;">
+	<div v-if="uploader.items.value.length > 0" style="padding: 12px;" data-testid="post-form-uploader">
 		<MkTip k="postFormUploader">
 			{{ i18n.ts._postForm.uploaderTip }}
 		</MkTip>
@@ -163,7 +163,7 @@ import { getPluginHandlers } from '@/plugin.js';
 import { DI } from '@/di.js';
 import { globalEvents } from '@/events.js';
 import { checkDragDataType, getDragData } from '@/drag-and-drop.js';
-import { useUploader } from '@/composables/use-uploader.js';
+import { getUploadName, useUploader } from '@/composables/use-uploader.js';
 import { startTour } from '@/utility/tour.js';
 import { closeTip } from '@/tips.js';
 
@@ -618,15 +618,38 @@ async function toggleReactionAcceptance() {
 }
 
 //#region 添付の並べ方
-const mediaLayoutChoices = computed(() => availableMediaLayouts(files.value));
+// アップロード前の添付も並べ方の対象にする(投稿するときにアップロードして反映する)。見本用に手元の URL を指す
+const layoutFiles = computed((): Misskey.entities.DriveFile[] => [
+	...files.value,
+	...uploader.items.value.filter(item => item.uploaded == null).map(item => {
+		const type = item.preprocessedFile?.type || item.file.type;
+		return {
+			id: item.id,
+			createdAt: new Date(item.file.lastModified).toISOString(),
+			name: getUploadName(item),
+			type,
+			md5: '',
+			size: item.preprocessedFile?.size ?? item.file.size,
+			isSensitive: item.isSensitive ?? false,
+			blurhash: null,
+			properties: {},
+			url: item.objectUrl,
+			thumbnailUrl: type.startsWith('image') ? item.objectUrl : null,
+			comment: item.caption ?? null,
+			folderId: null,
+			userId: null,
+		};
+	}),
+]);
+const mediaLayoutChoices = computed(() => availableMediaLayouts(layoutFiles.value));
 const mediaLayoutName = computed(() => {
-	const layout = effectiveMediaLayout(mediaLayout.value, files.value);
+	const layout = effectiveMediaLayout(mediaLayout.value, layoutFiles.value);
 	return layout == null ? i18n.ts._mediaLayout.default : i18n.ts._mediaLayout[layout];
 });
 
 async function chooseMediaLayout() {
 	const { dispose } = await os.popupAsyncWithDialog(import('@/components/MkMediaLayoutPicker.vue').then(x => x.default), {
-		files: files.value,
+		files: layoutFiles.value,
 		current: mediaLayout.value,
 	}, {
 		done: (layout: MediaLayout | null) => { mediaLayout.value = layout; },
@@ -962,7 +985,7 @@ async function saveServerDraft(options: {
 		channelId: targetChannel.value ? targetChannel.value.id : null,
 		reactionAcceptance: reactionAcceptance.value,
 		scheduledAt: scheduledAt.value,
-		mediaLayout: effectiveMediaLayout(mediaLayout.value, files.value),
+		mediaLayout: effectiveMediaLayout(mediaLayout.value, layoutFiles.value),
 		isActuallyScheduled: options.isActuallyScheduled ?? false,
 	});
 }

@@ -26,6 +26,9 @@ export function getProxiedImageUrlNullable(...args: Parameters<MediaProxy['getPr
 }
 
 export function getStaticImageUrl(...args: Parameters<MediaProxy['getStaticImageUrl']>): string {
+	// アップロード前の見本(手元の URL)はプロキシを通せない
+	if (args[0].startsWith('blob:')) return args[0];
+
 	if (_mediaProxy == null) {
 		_mediaProxy = new MediaProxy(instance, url);
 	}
