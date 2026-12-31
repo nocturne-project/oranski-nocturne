@@ -40,6 +40,9 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
 
 COPY --link . ./
 
+# 版にビルドの日時を足す(デプロイのたびに版を変える)
+RUN node scripts/fork-version.mjs
+
 RUN pnpm build
 
 # Verify LANGS replacement in native-builder stage

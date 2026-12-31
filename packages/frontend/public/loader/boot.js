@@ -52,6 +52,7 @@
 			.catch(async e => {
 				console.error(e);
 				renderError('APP_IMPORT', e);
+				window.ncReloadForMissingAsset?.();
 			});
 	}
 

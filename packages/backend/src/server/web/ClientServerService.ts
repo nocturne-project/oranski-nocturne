@@ -37,6 +37,7 @@ import type Logger from '@/logger.js';
 import { handleRequestRedirectToOmitSearch } from '@/misc/fastify-hook-handlers.js';
 import { htmlSafeJsonStringify } from '@/misc/json-stringify-html-safe.js';
 import { bindThis } from '@/decorators.js';
+import { archiveViteAssets } from '@/misc/vite-asset-archive.js';
 import { FlashEntityService } from '@/core/entities/FlashEntityService.js';
 import { ReversiGameEntityService } from '@/core/entities/ReversiGameEntityService.js';
 import { AnnouncementEntityService } from '@/core/entities/AnnouncementEntityService.js';
@@ -215,9 +216,26 @@ export class ClientServerService {
 		//#region vite assets
 		if (this.config.frontendEmbedManifestExists) {
 			this.clientLoggerService.logger.info(`[ClientServerService] Using built frontend vite assets. ${this.frontendViteOut}`);
-			fastify.register((fastify, options, done) => {
+			fastify.register(async (fastify) => {
+				// 404 を CDN やブラウザに持たせない(入れ替え中の 404 が残ると装飾の無い画面が続く)。
+				// ファイルがあるときは fastifyStatic の Cache-Control で上書きされる
+				fastify.addHook('onRequest', (request, reply, done) => {
+					reply.header('Cache-Control', 'no-store');
+					done();
+				});
+
+				const viteRoots = [this.frontendViteOut];
+				const archive = process.env.MISSKEY_VITE_ARCHIVE_DIR;
+				if (archive) {
+					try {
+						viteRoots.push(await archiveViteAssets(this.frontendViteOut, archive, this.config.version));
+					} catch (e) {
+						this.clientLoggerService.logger.error(`[ClientServerService] Failed to archive vite assets: ${e}`);
+					}
+				}
+
 				fastify.register(fastifyStatic, {
-					root: this.frontendViteOut,
+					root: viteRoots,
 					prefix: '/vite/',
 					maxAge: ms('30 days'),
 					immutable: true,
@@ -231,7 +249,6 @@ export class ClientServerService {
 					decorateReply: false,
 				});
 				fastify.addHook('onRequest', handleRequestRedirectToOmitSearch);
-				done();
 			});
 		} else {
 			this.clientLoggerService.logger.info('[ClientServerService] Proxying to Vite dev server.');
