@@ -1498,6 +1498,9 @@ type ClipsUpdateRequest = operations['clips___update']['requestBody']['content']
 type ClipsUpdateResponse = operations['clips___update']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
+type ContactSendRequest = operations['contact___send']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type DateString = string;
 
 // @public (undocumented)
@@ -2081,6 +2084,7 @@ declare namespace entities {
         ClipsUnfavoriteRequest,
         ClipsUpdateRequest,
         ClipsUpdateResponse,
+        ContactSendRequest,
         DriveResponse,
         DriveFilesRequest,
         DriveFilesResponse,
