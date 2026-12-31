@@ -28,6 +28,8 @@
 		padding: calc(12px + env(safe-area-inset-top)) 20px calc(10px + env(safe-area-inset-bottom));
 		gap: 8px;
 		position: relative;
+		/* 光・紙吹雪・切り替わり中の場面は .rcpStage の外に描くので、スマホ幅の枠で切る */
+		overflow: hidden;
 	}
 
 	.rcpSide {
@@ -326,7 +328,8 @@
 			color: #b9b1c8;
 		}
 
-		> span {
+		/* アイコン(MkAvatar)も span なので、名前の欄だけを伸ばす */
+		> .rcpRowName {
 			flex: 1;
 			min-width: 0;
 			overflow: hidden;
