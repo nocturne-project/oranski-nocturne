@@ -6,8 +6,8 @@
 // 添付の並べ方の列。NULL 可・既定値なしなので表の書き直しは起きず、索引も作らない。
 // ただし一瞬だけ表を排他ロックするので、待たされ続けて後ろの読み書きを止めないように lock_timeout を付ける
 // (時間切れなら起動に失敗し、起動し直しでもう一度流れる)
-export class NoteMediaLayout1799000000000 {
-	name = 'NoteMediaLayout1799000000000';
+export class NoteMediaLayout1799100000000 {
+	name = 'NoteMediaLayout1799100000000';
 
 	async up(queryRunner) {
 		await queryRunner.query('SET LOCAL lock_timeout = \'3s\'');

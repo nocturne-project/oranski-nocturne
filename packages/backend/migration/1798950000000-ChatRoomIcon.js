@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-export class ChatRoomIcon1798900000000 {
-    name = 'ChatRoomIcon1798900000000'
+export class ChatRoomIcon1798950000000 {
+    name = 'ChatRoomIcon1798950000000'
 
     async up(queryRunner) {
         await queryRunner.query(`ALTER TABLE "chat_room" ADD "iconId" character varying(32)`);

@@ -658,6 +658,16 @@ import type {
 	PlaylistsShowRequest,
 	PlaylistsUpdateRequest,
 	PromoReadRequest,
+	RecapBattleCreateRequest,
+	RecapBattleCreateResponse,
+	RecapBattleShowRequest,
+	RecapBattleShowResponse,
+	RecapMeResponse,
+	RecapShareRequest,
+	RecapShareResponse,
+	RecapShowRequest,
+	RecapShowResponse,
+	RecapUnshareResponse,
 	RenoteMuteCreateRequest,
 	RenoteMuteDeleteRequest,
 	RenoteMuteListRequest,
@@ -1207,6 +1217,12 @@ export type Endpoints = {
 	'playlists/show': { req: PlaylistsShowRequest; res: EmptyResponse };
 	'playlists/update': { req: PlaylistsUpdateRequest; res: EmptyResponse };
 	'promo/read': { req: PromoReadRequest; res: EmptyResponse };
+	'recap/battle-create': { req: RecapBattleCreateRequest; res: RecapBattleCreateResponse };
+	'recap/battle-show': { req: RecapBattleShowRequest; res: RecapBattleShowResponse };
+	'recap/me': { req: EmptyRequest; res: RecapMeResponse };
+	'recap/share': { req: RecapShareRequest; res: RecapShareResponse };
+	'recap/show': { req: RecapShowRequest; res: RecapShowResponse };
+	'recap/unshare': { req: EmptyRequest; res: RecapUnshareResponse };
 	'renote-mute/create': { req: RenoteMuteCreateRequest; res: EmptyResponse };
 	'renote-mute/delete': { req: RenoteMuteDeleteRequest; res: EmptyResponse };
 	'renote-mute/list': { req: RenoteMuteListRequest; res: RenoteMuteListResponse };

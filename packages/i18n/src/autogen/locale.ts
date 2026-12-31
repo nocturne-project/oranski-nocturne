@@ -15161,4 +15161,487 @@ export interface Locale extends ILocale {
          */
         "adminSenderDescription": string;
     };
+    "_recap": {
+        /**
+         * 2026年のふりかえり
+         */
+        "title": string;
+        /**
+         * この1年のあなたを、縦の動画でふり返ります
+         */
+        "entryLead": string;
+        /**
+         * 再生する(約3分)
+         */
+        "playFull": string;
+        /**
+         * 再生する
+         */
+        "play": string;
+        /**
+         * 一時停止
+         */
+        "pause": string;
+        /**
+         * 前へ
+         */
+        "prev": string;
+        /**
+         * 次へ
+         */
+        "next": string;
+        /**
+         * もう一度見る
+         */
+        "playAgain": string;
+        /**
+         * もう一度
+         */
+        "again": string;
+        /**
+         * 結果だけ見る
+         */
+        "resultOnly": string;
+        /**
+         * あなたの2026年
+         */
+        "resultTitle": string;
+        /**
+         * 記録を集めています…少し時間がかかります
+         */
+        "collecting": string;
+        /**
+         * 音楽のオンとオフ
+         */
+        "soundToggle": string;
+        /**
+         * 音あり
+         */
+        "soundOn": string;
+        /**
+         * 音なし
+         */
+        "soundOff": string;
+        /**
+         * ふりかえり
+         */
+        "navRecap": string;
+        /**
+         * シェア
+         */
+        "navShare": string;
+        /**
+         * 対決
+         */
+        "navBattle": string;
+        /**
+         * 約3分
+         */
+        "about3min": string;
+        /**
+         * 約3分の縦の動画
+         */
+        "aboutVideo": string;
+        /**
+         * 2026年の
+         */
+        "introYear": string;
+        /**
+         * あなたの
+         * ふりかえり
+         */
+        "introTitle": string;
+        /**
+         * はじまり
+         */
+        "sceneIntro": string;
+        /**
+         * 今年のノート
+         */
+        "titleNotes": string;
+        /**
+         * いつノートした？
+         */
+        "titleWhen": string;
+        /**
+         * どのくらい浮上してた？
+         */
+        "titleActive": string;
+        /**
+         * 今年いちばん最初のノート
+         */
+        "titleFirst": string;
+        /**
+         * いちばん人気だったノート
+         */
+        "titlePopular": string;
+        /**
+         * 今年のイラスト
+         */
+        "titleIllust": string;
+        /**
+         * タイムラインで
+         * いちばん目に入った人
+         */
+        "titleSeen": string;
+        /**
+         * いちばん目に入った人
+         */
+        "nameSeen": string;
+        /**
+         * いちばんよく話した人
+         */
+        "titleTalked": string;
+        /**
+         * 今年のリアクション
+         */
+        "titleReactions": string;
+        /**
+         * いちばんリアクションを
+         * くれた人
+         */
+        "titleGivers": string;
+        /**
+         * リアクションをくれた人
+         */
+        "nameGivers": string;
+        /**
+         * リアクションが10個以上
+         * ついたノート
+         */
+        "titleBuzz": string;
+        /**
+         * 10個以上ついたノート
+         */
+        "nameBuzz": string;
+        /**
+         * 今年増えたつながり
+         */
+        "titleFollow": string;
+        /**
+         * 今年よく使ったハッシュタグ
+         */
+        "titleTags": string;
+        /**
+         * 2026年のまとめ
+         */
+        "titleSummary": string;
+        /**
+         * ノート
+         */
+        "unitNotes": string;
+        /**
+         * 日
+         */
+        "unitDays": string;
+        /**
+         * リアクション
+         */
+        "unitReactions": string;
+        /**
+         * 枚
+         */
+        "unitPictures": string;
+        /**
+         * 回
+         */
+        "unitTimes": string;
+        /**
+         * 件
+         */
+        "unitCount": string;
+        /**
+         * 人
+         */
+        "unitPeople": string;
+        /**
+         * いちばん書いたのは{month}月
+         */
+        "busiestMonth": ParameterizedString<"month">;
+        /**
+         * いちばん多いのは {weekday}の {hour}時ごろ
+         */
+        "busiestTime": ParameterizedString<"weekday" | "hour">;
+        /**
+         * いちばん浮上していたのは {month}月
+         */
+        "activeMonth": ParameterizedString<"month">;
+        /**
+         * 365日のうち {n}%
+         */
+        "yearRatio": ParameterizedString<"n">;
+        /**
+         * 最長 {n}日れんぞく
+         */
+        "streak": ParameterizedString<"n">;
+        /**
+         * 日月火水木金土
+         */
+        "weekdayLetters": string;
+        /**
+         * {d}曜日
+         */
+        "weekday": ParameterizedString<"d">;
+        /**
+         * 月ごとのノート数
+         */
+        "chartMonths": string;
+        /**
+         * 曜日ごとのノート数
+         */
+        "chartWeekdays": string;
+        /**
+         * 時間ごとのノート数
+         */
+        "chartHours": string;
+        /**
+         * 月ごとの浮上した日数
+         */
+        "chartActive": string;
+        /**
+         * 今年増えたフォロワーとフォロー中
+         */
+        "chartFollow": string;
+        /**
+         * （月）
+         */
+        "axisMonth": string;
+        /**
+         * （時）
+         */
+        "axisHour": string;
+        /**
+         * リノート
+         */
+        "renote": string;
+        /**
+         * 返信
+         */
+        "reply": string;
+        /**
+         * もらったリアクション
+         */
+        "gotReactions": string;
+        /**
+         * 投稿した日 {n}日
+         */
+        "postedDays": ParameterizedString<"n">;
+        /**
+         * チャットで送った数
+         */
+        "chatSent": string;
+        /**
+         * {n}枚をぜんぶ見る
+         */
+        "seeAllPictures": ParameterizedString<"n">;
+        /**
+         * あなたのホームに流れてきたノートの数
+         */
+        "seenHint": string;
+        /**
+         * ノートの返信でやりとりした数
+         */
+        "talkedHint": string;
+        /**
+         * あなたのノートにくれたリアクション
+         */
+        "giversHint": string;
+        /**
+         * いちばん送った
+         */
+        "givenMost": string;
+        /**
+         * いちばんもらった
+         */
+        "receivedMost": string;
+        /**
+         * 初めて10個以上ついたノート
+         */
+        "firstBuzz": string;
+        /**
+         * 実線
+         */
+        "solidLine": string;
+        /**
+         * 点線
+         */
+        "dottedLine": string;
+        /**
+         * {n}回
+         */
+        "times": ParameterizedString<"n">;
+        /**
+         * {n}件
+         */
+        "count": ParameterizedString<"n">;
+        /**
+         * {n}日
+         */
+        "days": ParameterizedString<"n">;
+        /**
+         * {n}人
+         */
+        "people": ParameterizedString<"n">;
+        /**
+         * {n}枚
+         */
+        "pictures": ParameterizedString<"n">;
+        /**
+         * {weekday}{hour}時
+         */
+        "shortTime": ParameterizedString<"weekday" | "hour">;
+        /**
+         * ノート
+         */
+        "sumNotes": string;
+        /**
+         * イラスト
+         */
+        "sumPictures": string;
+        /**
+         * 浮上した日
+         */
+        "sumActive": string;
+        /**
+         * よく書いた時間
+         */
+        "sumTime": string;
+        /**
+         * 人気ノート
+         */
+        "sumPopular": string;
+        /**
+         * よく話した人
+         */
+        "sumTalked": string;
+        /**
+         * 10個以上ついた
+         */
+        "sumBuzz": string;
+        /**
+         * フォロワー
+         */
+        "sumFollowers": string;
+        /**
+         * よく使ったタグ
+         */
+        "sumTag": string;
+        /**
+         * くれた人
+         */
+        "sumGiver": string;
+        /**
+         * URLを発行して見せる
+         */
+        "issueUrl": string;
+        /**
+         * ノートに投稿する
+         */
+        "postNote": string;
+        /**
+         * あなた専用のURLができました
+         */
+        "urlReady": string;
+        /**
+         * URLを開いた人に見せるもの
+         */
+        "showToVisitors": string;
+        /**
+         * 数字とグラフ
+         */
+        "showNumbers": string;
+        /**
+         * 公開のノートとイラスト
+         */
+        "showNotes": string;
+        /**
+         * よく話した人などの名前
+         */
+        "showNames": string;
+        /**
+         * 公開ではないノートは、他の人には出ません
+         */
+        "privateNotice": string;
+        /**
+         * 共有をやめる
+         */
+        "stopSharing": string;
+        /**
+         * 共有の URL と、あなたが作った対決の URL が開けなくなります。共有をやめますか？
+         */
+        "stopSharingConfirm": string;
+        /**
+         * 投稿には URL が必要です。URL を発行しますか？
+         */
+        "issueBeforePost": string;
+        /**
+         * 2026年のふりかえりができました
+         */
+        "postText": string;
+        /**
+         * {name}さんの
+         * 2026年のふりかえり
+         */
+        "whose": ParameterizedString<"name">;
+        /**
+         * ここまでが {name}さんの 2026年でした
+         */
+        "endOf": ParameterizedString<"name">;
+        /**
+         * 自分のふりかえりを見る
+         */
+        "seeMine": string;
+        /**
+         * 自分と対決させる
+         */
+        "battleStart": string;
+        /**
+         * ログインすると、あなたの記録でふりかえり対決を作れます
+         */
+        "battleLogin": string;
+        /**
+         * 2026年のふりかえり対決
+         */
+        "battleTitle": string;
+        /**
+         * 対決を見る
+         */
+        "battlePlay": string;
+        /**
+         * {name}さんの勝ち
+         */
+        "battleWin": ParameterizedString<"name">;
+        /**
+         * 引き分け
+         */
+        "battleDraw": string;
+        /**
+         * 対
+         */
+        "scoreTo": string;
+        /**
+         * ふりかえり対決のURL
+         */
+        "battleUrl": string;
+        /**
+         * 対決のURLを開いた人には、あなたの今年の数字も表示されます。対決を作りますか？（ふりかえりの画面の「共有をやめる」で消せます）
+         */
+        "battleConfirm": string;
+        /**
+         * 名前が出る項目は対決に使いません
+         */
+        "battleNoNames": string;
+        /**
+         * 2026年のふりかえり対決ができました
+         */
+        "battlePostText": string;
+        /**
+         * このふりかえりは見られません
+         */
+        "notFound": string;
+        /**
+         * ログインすると見られます
+         */
+        "signinRequired": string;
+    };
 }

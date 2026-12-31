@@ -2420,6 +2420,16 @@ declare namespace entities {
         PlaylistsShowRequest,
         PlaylistsUpdateRequest,
         PromoReadRequest,
+        RecapBattleCreateRequest,
+        RecapBattleCreateResponse,
+        RecapBattleShowRequest,
+        RecapBattleShowResponse,
+        RecapMeResponse,
+        RecapShareRequest,
+        RecapShareResponse,
+        RecapShowRequest,
+        RecapShowResponse,
+        RecapUnshareResponse,
         RenoteMuteCreateRequest,
         RenoteMuteDeleteRequest,
         RenoteMuteListRequest,
@@ -3753,6 +3763,36 @@ type QueueStatsLog = QueueStats[];
 
 // @public (undocumented)
 export const queueTypes: readonly ["system", "endedPollNotification", "postScheduledNote", "deliver", "inbox", "db", "relationship", "objectStorage", "userWebhookDeliver", "systemWebhookDeliver"];
+
+// @public (undocumented)
+type RecapBattleCreateRequest = operations['recap___battle-create']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type RecapBattleCreateResponse = operations['recap___battle-create']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type RecapBattleShowRequest = operations['recap___battle-show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type RecapBattleShowResponse = operations['recap___battle-show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type RecapMeResponse = operations['recap___me']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type RecapShareRequest = operations['recap___share']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type RecapShareResponse = operations['recap___share']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type RecapShowRequest = operations['recap___show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type RecapShowResponse = operations['recap___show']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type RecapUnshareResponse = operations['recap___unshare']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type RenoteMuteCreateRequest = operations['renote-mute___create']['requestBody']['content']['application/json'];

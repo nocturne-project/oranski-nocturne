@@ -1,0 +1,552 @@
+/*
+ * SPDX-FileCopyrightText: syuilo and misskey-project
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.rcp {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	justify-content: center;
+	align-items: stretch;
+	gap: 32px;
+	color: #e8e1f1;
+	transition: background .6s;
+	overflow: hidden;
+	touch-action: manipulation;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+
+	.rcpMain {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		max-width: 420px;
+		height: 100%;
+		box-sizing: border-box;
+		padding: calc(12px + env(safe-area-inset-top)) 20px calc(10px + env(safe-area-inset-bottom));
+		gap: 8px;
+		position: relative;
+	}
+
+	.rcpSide {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 12px;
+		width: 220px;
+		z-index: 3;
+
+		.on {
+			background: #b88fdc;
+			color: #1f1d26;
+		}
+	}
+
+	.rcpList {
+		display: flex;
+		flex-direction: column;
+		max-height: 90%;
+		overflow-y: auto;
+
+		> button {
+			display: flex;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 9px 12px;
+			border-radius: 8px;
+			font-size: 13px;
+			color: #b9b1c8;
+			text-align: left;
+
+			&.on {
+				background: #342f3f;
+				color: #e8e1f1;
+			}
+		}
+	}
+
+	.rcpTop {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		z-index: 3;
+	}
+
+	.rcpSegs {
+		display: flex;
+		gap: 4px;
+	}
+
+	.rcpSeg {
+		flex: 1;
+		height: 3px;
+		border-radius: 2px;
+		background: #4a4458;
+		overflow: hidden;
+
+		> div {
+			height: 3px;
+			background: #e8e1f1;
+		}
+	}
+
+	.rcpHead {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 13px;
+		font-weight: 700;
+		color: #b9b1c8;
+	}
+
+	.rcpClose {
+		width: 44px;
+		height: 44px;
+		margin-right: -12px;
+		font-size: 20px;
+	}
+
+	.rcpStage {
+		flex: 1;
+		min-height: 0;
+		container-type: size;
+	}
+
+	.rcpTitle {
+		font-size: min(26px, 6.6cqw);
+		line-height: 1.35;
+		font-weight: 700;
+		padding-bottom: 16px;
+	}
+
+	.rcpCol {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		min-width: 0;
+
+		&.tight {
+			gap: 10px;
+		}
+
+		&.loose {
+			gap: 32px;
+		}
+
+		&.center {
+			align-items: center;
+			text-align: center;
+		}
+	}
+
+	.rcpMuted {
+		color: #b9b1c8;
+
+		&.big {
+			font-size: 24px;
+			font-weight: 700;
+		}
+
+		&.small {
+			font-size: 14px;
+			font-weight: 700;
+		}
+	}
+
+	.rcpHero {
+		font-size: 48px;
+		line-height: 1.35;
+		font-weight: 700;
+		white-space: pre-line;
+	}
+
+	.rcpIntroIcon {
+		margin-top: 16px;
+	}
+
+	.rcpGold {
+		font-size: min(18px, 5cqw);
+		font-weight: 700;
+		color: #f0c674;
+
+		&.center {
+			text-align: center;
+		}
+	}
+
+	.rcpBig {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		white-space: nowrap;
+		font-size: 22px;
+		font-weight: 700;
+
+		> .num {
+			line-height: 1;
+			font-weight: 800;
+			color: #b88fdc;
+			font-variant-numeric: tabular-nums;
+		}
+
+		&.gold > .num {
+			color: #f0c674;
+		}
+
+		&.center {
+			justify-content: center;
+		}
+	}
+
+	.rcpAxis {
+		text-align: right;
+		font-size: 11px;
+		color: #b9b1c8;
+	}
+
+	.rcpChips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		> span {
+			background: #1f1d26;
+			border: 1px solid #4a4458;
+			border-radius: 999px;
+			padding: 6px 12px;
+			font-size: 14px;
+			font-weight: 700;
+		}
+	}
+
+	.rcpGrid3 {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+
+		> img {
+			width: 100%;
+			aspect-ratio: 1;
+			object-fit: cover;
+			border-radius: 10px;
+			background: #342f3f;
+		}
+	}
+
+	.rcpGrid2 {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.rcpCard {
+		background: #342f3f;
+		border: 1px solid #4a4458;
+		border-radius: 16px;
+		padding: 8px 12px;
+		min-width: 0;
+
+		> div {
+			font-size: 12px;
+			color: #b9b1c8;
+		}
+
+		> strong {
+			display: block;
+			font-size: 22px;
+			font-weight: 800;
+			color: #b88fdc;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+
+	.rcpBtn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 46px;
+		padding: 0 16px;
+		border-radius: 999px;
+		border: 1px solid #4a4458;
+		background: #342f3f;
+		color: #e8e1f1;
+		font-size: 15px;
+		font-weight: 700;
+
+		&.primary {
+			background: #b88fdc;
+			border-color: #b88fdc;
+			color: #1f1d26;
+		}
+	}
+
+	.rcpAvatarXL {
+		width: 104px;
+		height: 104px;
+	}
+
+	.rcpAvatarL {
+		width: 80px;
+		height: 80px;
+	}
+
+	.rcpAvatarS {
+		width: 36px;
+		height: 36px;
+		flex-shrink: 0;
+	}
+
+	.rcpName {
+		font-size: 26px;
+		font-weight: 700;
+		max-width: 100%;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.rcpRow {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		background: #342f3f;
+		border: 1px solid #4a4458;
+		border-radius: 16px;
+		padding: 12px;
+
+		> b {
+			width: 20px;
+			text-align: center;
+			font-size: 18px;
+			color: #b9b1c8;
+		}
+
+		> span {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			font-weight: 700;
+		}
+
+		> em {
+			font-style: normal;
+			font-size: 14px;
+			color: #b9b1c8;
+		}
+	}
+
+	.rcpTopReaction {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.rcpEmojiL {
+		font-size: 56px;
+		line-height: 1;
+		min-width: 0;
+		overflow: hidden;
+
+		img {
+			height: 64px;
+			max-width: 160px;
+			object-fit: contain;
+		}
+	}
+
+	.rcpBarRow {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+
+		> .rcpEmojiS {
+			width: 56px;
+			font-size: 24px;
+			overflow: hidden;
+
+			img {
+				height: 26px;
+				max-width: 56px;
+				object-fit: contain;
+			}
+		}
+
+		> div {
+			flex: 1;
+			height: 14px;
+			border-radius: 999px;
+			background: #342f3f;
+
+			> .bar {
+				height: 14px;
+				border-radius: 999px;
+			}
+		}
+
+		> em {
+			width: 64px;
+			text-align: right;
+			font-style: normal;
+			font-size: 13px;
+			color: #b9b1c8;
+		}
+	}
+
+	.rcpStar {
+		display: flex;
+		justify-content: center;
+		font-size: 72px;
+		color: #f0c674;
+	}
+
+	.rcpPair {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 24px;
+	}
+
+	.rcpLegend {
+		display: flex;
+		justify-content: space-between;
+		font-size: 11px;
+		color: #b9b1c8;
+	}
+
+	.rcpTag {
+		text-align: center;
+		font-size: 44px;
+		font-weight: 800;
+		color: #b88fdc;
+		overflow-wrap: anywhere;
+	}
+
+	.rcpTags {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+
+		> span {
+			padding: 8px 14px;
+			border-radius: 999px;
+			border: 1px solid #4a4458;
+			background: #342f3f;
+			font-weight: 700;
+			max-width: 100%;
+			overflow-wrap: anywhere;
+
+			> em {
+				font-style: normal;
+				color: #b9b1c8;
+			}
+		}
+	}
+
+	.rcpBottom {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 8px;
+		z-index: 3;
+	}
+
+	.rcpTime {
+		font-size: 13px;
+		color: #b9b1c8;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.rcpControls {
+		display: flex;
+		gap: 12px;
+
+		> div {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+
+			> span {
+				font-size: 11px;
+				white-space: nowrap;
+			}
+		}
+	}
+
+	.rcpRound {
+		width: 46px;
+		height: 46px;
+		border-radius: 999px;
+		border: 1px solid #4a4458;
+		background: #342f3f;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 20px;
+		color: #e8e1f1;
+
+		&.main {
+			background: #e8e1f1;
+			color: #1f1d26;
+		}
+	}
+
+	// 背の低い画面では、場面の中身を詰める
+	@media (max-height: 720px) {
+		.rcpTitle {
+			font-size: 22px;
+			padding-bottom: 8px;
+		}
+
+		.rcpCol {
+			gap: 12px;
+
+			&.tight {
+				gap: 6px;
+			}
+
+			&.loose {
+				gap: 16px;
+			}
+		}
+
+		.rcpBig > .num {
+			zoom: .7;
+		}
+
+		.rcpGrid3 {
+			width: 82%;
+			margin: 0 auto;
+		}
+
+		.rcpCard {
+			padding: 4px 10px;
+
+			> strong {
+				font-size: 18px;
+			}
+		}
+
+		.rcpAvatarXL {
+			width: 72px;
+			height: 72px;
+		}
+
+		.rcpRow {
+			padding: 8px 12px;
+		}
+
+		.rcpStar {
+			font-size: 44px;
+		}
+	}
+}
