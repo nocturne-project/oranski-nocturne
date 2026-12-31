@@ -110,7 +110,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 							<div v-for="(p, k) in data[s.key]!.slice(1)" :key="p.user.id" class="r rcpRow">
 								<b>{{ k + 2 }}</b>
 								<MkAvatar class="rcpAvatarS" :user="p.user"/>
-								<span><MkUserName :user="p.user" :nowrap="true"/></span>
+								<span class="rcpRowName"><MkUserName :user="p.user" :nowrap="true"/></span>
 								<em>{{ i18n.tsx._recap.times({ n: num(p.count) }) }}</em>
 							</div>
 						</div>
