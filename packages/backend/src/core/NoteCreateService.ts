@@ -194,6 +194,7 @@ type Option = {
 	url?: string | null;
 	app?: MiApp | null;
 	isScheduledPost?: boolean;
+	mediaLayout?: MiNote['mediaLayout'];
 };
 
 @Injectable()
@@ -307,6 +308,7 @@ export class NoteCreateService implements OnApplicationShutdown {
 		apHashtags?: string[] | null;
 		apEmojis?: string[] | null;
 		isScheduledPost?: boolean;
+		mediaLayout?: MiNote['mediaLayout'];
 	}): Promise<MiNote> {
 		const visibleUsers = data.visibleUserIds.length > 0 ? await this.usersRepository.findBy({
 			id: In(data.visibleUserIds),
@@ -447,6 +449,7 @@ export class NoteCreateService implements OnApplicationShutdown {
 			apHashtags: data.apHashtags,
 			apEmojis: data.apEmojis,
 			isScheduledPost: data.isScheduledPost,
+			mediaLayout: data.mediaLayout,
 		});
 	}
 
@@ -713,6 +716,8 @@ export class NoteCreateService implements OnApplicationShutdown {
 			userId: user.id,
 			localOnly: data.localOnly!,
 			isScheduledPost: data.isScheduledPost ?? false,
+			// 添付の無いノートには残さない
+			mediaLayout: data.files && data.files.length > 0 ? data.mediaLayout ?? null : null,
 			reactionAcceptance: data.reactionAcceptance ?? null,
 			visibility: data.visibility as any,
 			visibleUserIds: data.visibility === 'specified'

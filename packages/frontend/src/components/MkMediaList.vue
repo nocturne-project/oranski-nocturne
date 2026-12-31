@@ -6,8 +6,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 <template>
 <div :class="$style.root">
 	<XBanner v-for="media in medias.nonPreviewable" :key="media.id" :media="media"/>
-	<div v-if="count > 0" :class="$style.container">
+	<div v-if="count > 0" ref="container" :class="$style.container">
+		<XArranged
+			v-if="arrangedLayout != null"
+			:files="medias.previewable"
+			:layout="arrangedLayout"
+			:markerId="markerId"
+			:raw="raw"
+			@open="onMediaClick"
+			@gallery="(file) => openGallery(file.id)"
+			@register="(id, comp) => mediaComponents.set(id, comp)"
+		/>
 		<div
+			v-else
 			ref="gallery"
 			:class="[
 				$style.medias,
@@ -59,6 +70,8 @@ import XBanner from '@/components/MkMediaBanner.vue';
 import XAudio from '@/components/MkMediaAudio.vue';
 import XImage from '@/components/MkMediaImage.vue';
 import XVideo from '@/components/MkMediaVideo.vue';
+import XArranged from '@/components/MkMediaArranged.vue';
+import { effectiveMediaLayout } from '@/utility/media-layout.js';
 import * as os from '@/os.js';
 import { prefer } from '@/preferences.js';
 import { isPreviewable, getType } from '@/utility/lightbox.js';
@@ -68,9 +81,11 @@ const props = defineProps<{
 	mediaList: Misskey.entities.DriveFile[];
 	user?: Misskey.entities.User | null; // DriveFileのuserはnullになることがある。その場合に使用する所有者情報
 	raw?: boolean;
+	layout?: string | null; // 投稿者が選んだ並べ方。無ければ今まで通り
 }>();
 
 const gallery = useTemplateRef('gallery');
+const container = useTemplateRef('container');
 const medias = computed(() => {
 	const previewable: Misskey.entities.DriveFile[] = [];
 	const nonPreviewable: Misskey.entities.DriveFile[] = [];
@@ -90,6 +105,7 @@ const medias = computed(() => {
 const mediaComponents = new Map<string, MediaComponentExposes | null>();
 const count = computed(() => medias.value.previewable.length);
 const markerId = genId();
+const arrangedLayout = computed(() => effectiveMediaLayout(props.layout, medias.value.previewable));
 
 async function calcAspectRatio() {
 	if (!gallery.value) return;
@@ -148,8 +164,8 @@ async function openGallery(id?: string) {
 	}
 
 	const getElementByMarker = (marker: string) => {
-		if (gallery.value == null) return null;
-		const found = gallery.value.querySelector(`[data-marker="${marker}"]`) as HTMLElement | null;
+		if (container.value == null) return null;
+		const found = container.value.querySelector(`[data-marker="${marker}"]`) as HTMLElement | null;
 		if (found == null) return null;
 		return markRaw(found);
 	};

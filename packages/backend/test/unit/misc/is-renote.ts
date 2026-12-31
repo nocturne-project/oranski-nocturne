@@ -22,6 +22,7 @@ const base: MiNote = {
 	localOnly: false,
 	isScheduledPost: false,
 	reactionAcceptance: null,
+	mediaLayout: null,
 	renoteCount: 0,
 	repliesCount: 0,
 	clippedCount: 0,

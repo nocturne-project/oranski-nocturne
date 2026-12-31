@@ -5110,6 +5110,8 @@ export type components = {
                 userId: string | null;
             } | null;
             localOnly?: boolean;
+            /** @enum {string} */
+            mediaLayout?: 'hero' | 'swipe' | 'tanzaku' | 'stack' | 'scatter' | 'tate' | 'compare' | 'playlist' | 'cover';
             isScheduledPost?: boolean;
             /** @enum {string|null} */
             reactionAcceptance: 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote' | null;
@@ -5172,6 +5174,8 @@ export type components = {
                 userId: string | null;
             } | null;
             localOnly: boolean;
+            /** @enum {string|null} */
+            mediaLayout: 'hero' | 'swipe' | 'tanzaku' | 'stack' | 'scatter' | 'tate' | 'compare' | 'playlist' | 'cover' | null;
             /** @enum {string|null} */
             reactionAcceptance: 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote' | null;
             scheduledAt: number | null;
@@ -33241,6 +33245,8 @@ export interface operations {
                      * @enum {string|null}
                      */
                     reactionAcceptance?: null | 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote';
+                    /** @enum {string|null} */
+                    mediaLayout?: null | 'hero' | 'swipe' | 'tanzaku' | 'stack' | 'scatter' | 'tate' | 'compare' | 'playlist' | 'cover';
                     /** @default false */
                     noExtractMentions?: boolean;
                     /** @default false */
@@ -33482,6 +33488,8 @@ export interface operations {
                      * @enum {string|null}
                      */
                     reactionAcceptance?: null | 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote';
+                    /** @enum {string|null} */
+                    mediaLayout?: null | 'hero' | 'swipe' | 'tanzaku' | 'stack' | 'scatter' | 'tate' | 'compare' | 'playlist' | 'cover';
                     /** Format: misskey:id */
                     replyId?: string | null;
                     /** Format: misskey:id */
@@ -33720,6 +33728,8 @@ export interface operations {
                     localOnly?: boolean;
                     /** @enum {string|null} */
                     reactionAcceptance?: null | 'likeOnly' | 'likeOnlyForRemote' | 'nonSensitiveOnly' | 'nonSensitiveOnlyForLocalLikeOnlyForRemote';
+                    /** @enum {string|null} */
+                    mediaLayout?: null | 'hero' | 'swipe' | 'tanzaku' | 'stack' | 'scatter' | 'tate' | 'compare' | 'playlist' | 'cover';
                     /** Format: misskey:id */
                     replyId?: string | null;
                     /** Format: misskey:id */

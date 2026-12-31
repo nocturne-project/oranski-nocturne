@@ -203,6 +203,7 @@ describe('ReactionService', () => {
 					renote: null,
 					renoteUserHost: null,
 					reactionAcceptance: null,
+					mediaLayout: null,
 					reactionAndUserPairCache: [],
 					localOnly: false,
 					visibility: 'public',
