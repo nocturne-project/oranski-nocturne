@@ -28,6 +28,9 @@ import { CustomEmojiService } from './CustomEmojiService.js';
 import { DeleteAccountService } from './DeleteAccountService.js';
 import { DownloadService } from './DownloadService.js';
 import { DriveService } from './DriveService.js';
+import { DriveTrashService } from './DriveTrashService.js';
+import { DriveTrashFileEntityService } from './entities/DriveTrashFileEntityService.js';
+import { CloudflarePurgeService } from './CloudflarePurgeService.js';
 import { EmailService } from './EmailService.js';
 import { FederatedInstanceService } from './FederatedInstanceService.js';
 import { FetchInstanceMetadataService } from './FetchInstanceMetadataService.js';
@@ -179,6 +182,9 @@ const $CustomEmojiService: Provider = { provide: 'CustomEmojiService', useExisti
 const $DeleteAccountService: Provider = { provide: 'DeleteAccountService', useExisting: DeleteAccountService };
 const $DownloadService: Provider = { provide: 'DownloadService', useExisting: DownloadService };
 const $DriveService: Provider = { provide: 'DriveService', useExisting: DriveService };
+const $DriveTrashService: Provider = { provide: 'DriveTrashService', useExisting: DriveTrashService };
+const $DriveTrashFileEntityService: Provider = { provide: 'DriveTrashFileEntityService', useExisting: DriveTrashFileEntityService };
+const $CloudflarePurgeService: Provider = { provide: 'CloudflarePurgeService', useExisting: CloudflarePurgeService };
 const $EmailService: Provider = { provide: 'EmailService', useExisting: EmailService };
 const $FederatedInstanceService: Provider = { provide: 'FederatedInstanceService', useExisting: FederatedInstanceService };
 const $FetchInstanceMetadataService: Provider = { provide: 'FetchInstanceMetadataService', useExisting: FetchInstanceMetadataService };
@@ -337,6 +343,9 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		DeleteAccountService,
 		DownloadService,
 		DriveService,
+		DriveTrashService,
+		DriveTrashFileEntityService,
+		CloudflarePurgeService,
 		EmailService,
 		FederatedInstanceService,
 		FetchInstanceMetadataService,
@@ -493,6 +502,9 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$DeleteAccountService,
 		$DownloadService,
 		$DriveService,
+		$DriveTrashService,
+		$DriveTrashFileEntityService,
+		$CloudflarePurgeService,
 		$EmailService,
 		$FederatedInstanceService,
 		$FetchInstanceMetadataService,
@@ -649,6 +661,9 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		DeleteAccountService,
 		DownloadService,
 		DriveService,
+		DriveTrashService,
+		DriveTrashFileEntityService,
+		CloudflarePurgeService,
 		EmailService,
 		FederatedInstanceService,
 		FetchInstanceMetadataService,
@@ -804,6 +819,9 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$DeleteAccountService,
 		$DownloadService,
 		$DriveService,
+		$DriveTrashService,
+		$DriveTrashFileEntityService,
+		$CloudflarePurgeService,
 		$EmailService,
 		$FederatedInstanceService,
 		$FetchInstanceMetadataService,

@@ -44,6 +44,7 @@ import { TickChartsProcessorService } from './processors/TickChartsProcessorServ
 import { AggregateRetentionProcessorService } from './processors/AggregateRetentionProcessorService.js';
 import { ExportFavoritesProcessorService } from './processors/ExportFavoritesProcessorService.js';
 import { RelationshipProcessorService } from './processors/RelationshipProcessorService.js';
+import { PurgeDriveTrashProcessorService } from './processors/PurgeDriveTrashProcessorService.js';
 import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpiredChatMessagesProcessorService.js';
 
 @Module({
@@ -90,6 +91,7 @@ import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpi
 		CheckModeratorsActivityProcessorService,
 		CleanRemoteNotesProcessorService,
 		CleanExpiredChatMessagesProcessorService,
+		PurgeDriveTrashProcessorService,
 		QueueProcessorService,
 	],
 	exports: [

@@ -7,7 +7,7 @@ import * as fs from 'node:fs';
 import { resolve } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Config } from '@/config.js';
-import type { DriveFilesRepository } from '@/models/_.js';
+import type { DriveFilesRepository, DriveTrashFilesRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
 import { StatusError } from '@/misc/status-error.js';
 import type Logger from '@/logger.js';
@@ -20,6 +20,7 @@ import { LoggerService } from '@/core/LoggerService.js';
 import { bindThis } from '@/decorators.js';
 import { handleRequestRedirectToOmitSearch } from '@/misc/fastify-hook-handlers.js';
 import { FileServerDriveHandler } from './file/FileServerDriveHandler.js';
+import { FileServerDriveTrashHandler } from './file/FileServerDriveTrashHandler.js';
 import { FileServerFileResolver } from './file/FileServerFileResolver.js';
 import { FileServerProxyHandler } from './file/FileServerProxyHandler.js';
 import type { FastifyInstance, FastifyRequest, FastifyReply, FastifyPluginOptions } from 'fastify';
@@ -28,6 +29,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply, FastifyPluginOption
 export class FileServerService {
 	private logger: Logger;
 	private driveHandler: FileServerDriveHandler;
+	private driveTrashHandler: FileServerDriveTrashHandler;
 	private proxyHandler: FileServerProxyHandler;
 	private fileResolver: FileServerFileResolver;
 
@@ -36,6 +38,9 @@ export class FileServerService {
 	constructor(
 		@Inject(DI.config)
 		private config: Config,
+
+		@Inject(DI.driveTrashFilesRepository)
+		private driveTrashFilesRepository: DriveTrashFilesRepository,
 
 		@Inject(DI.driveFilesRepository)
 		private driveFilesRepository: DriveFilesRepository,
@@ -61,6 +66,7 @@ export class FileServerService {
 			this.assets,
 			this.videoProcessingService,
 		);
+		this.driveTrashHandler = new FileServerDriveTrashHandler(this.driveTrashFilesRepository, this.internalStorageService);
 		this.proxyHandler = new FileServerProxyHandler(
 			this.config,
 			this.fileResolver,
@@ -96,6 +102,10 @@ export class FileServerService {
 			});
 			fastify.get<{ Params: { key: string; } }>('/files/:key/*', async (request, reply) => {
 				return await reply.redirect(`${this.config.url}/files/${request.params.key}`, 301);
+			});
+			fastify.get<{ Params: { key: string; } }>('/drive-trash/:key', async (request, reply) => {
+				return await this.driveTrashHandler.handle(request, reply)
+					.catch(err => this.errorHandler(request, reply, err));
 			});
 			done();
 		});

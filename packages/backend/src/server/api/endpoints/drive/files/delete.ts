@@ -10,6 +10,7 @@ import { DriveService } from '@/core/DriveService.js';
 import { GlobalEventService } from '@/core/GlobalEventService.js';
 import { DI } from '@/di-symbols.js';
 import { RoleService } from '@/core/RoleService.js';
+import { DriveTrashService } from '@/core/DriveTrashService.js';
 import { ApiError } from '../../../error.js';
 
 export const meta = {
@@ -19,7 +20,7 @@ export const meta = {
 
 	kind: 'write:drive',
 
-	description: 'Delete an existing drive file.',
+	description: 'Delete an existing drive file. Files deleted by their owner are moved to the trash for 30 days.',
 
 	errors: {
 		noSuchFile: {
@@ -51,21 +52,33 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private driveFilesRepository: DriveFilesRepository,
 
 		private driveService: DriveService,
+		private driveTrashService: DriveTrashService,
 		private roleService: RoleService,
 		private globalEventService: GlobalEventService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
-			const file = await this.driveFilesRepository.findOneBy({ id: ps.fileId });
+			let file = await this.driveFilesRepository.findOneBy({ id: ps.fileId });
 
 			if (file == null) {
-				throw new ApiError(meta.errors.noSuchFile);
+				// ゴミ箱に入ったファイルを、モデレーターは完全に消せる(本人は戻せなくなる)
+				if (await this.roleService.isModerator(me)) {
+					if (await this.driveTrashService.deleteByModerator(ps.fileId, me)) return;
+					// 消す直前に復元されていた
+					file = await this.driveFilesRepository.findOneBy({ id: ps.fileId });
+				}
+				if (file == null) throw new ApiError(meta.errors.noSuchFile);
 			}
 
 			if (!await this.roleService.isModerator(me) && (file.userId !== me.id)) {
 				throw new ApiError(meta.errors.accessDenied);
 			}
 
-			await this.driveService.deleteFile(file, false, me);
+			// 本人が消したものはゴミ箱へ。モデレーターが他人のものを消すときは、戻せないように即削除
+			if (file.userId === me.id && this.driveTrashService.canTrash(file)) {
+				await this.driveTrashService.moveToTrash(file);
+			} else {
+				await this.driveService.deleteFile(file, false, me);
+			}
 		});
 	}
 }

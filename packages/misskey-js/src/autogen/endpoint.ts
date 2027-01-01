@@ -353,6 +353,14 @@ import type {
 	DriveFoldersUpdateResponse,
 	DriveStreamRequest,
 	DriveStreamResponse,
+	DriveTrashDeleteRequest,
+	DriveTrashDeleteResponse,
+	DriveTrashListRequest,
+	DriveTrashListResponse,
+	DriveTrashRestoreRequest,
+	DriveTrashRestoreResponse,
+	DriveTrashShowRequest,
+	DriveTrashShowResponse,
 	EmailAddressAvailableRequest,
 	EmailAddressAvailableResponse,
 	EmojiRequest,
@@ -1012,6 +1020,10 @@ export type Endpoints = {
 	'drive/folders/show': { req: DriveFoldersShowRequest; res: DriveFoldersShowResponse };
 	'drive/folders/update': { req: DriveFoldersUpdateRequest; res: DriveFoldersUpdateResponse };
 	'drive/stream': { req: DriveStreamRequest; res: DriveStreamResponse };
+	'drive/trash/delete': { req: DriveTrashDeleteRequest; res: DriveTrashDeleteResponse };
+	'drive/trash/list': { req: DriveTrashListRequest; res: DriveTrashListResponse };
+	'drive/trash/restore': { req: DriveTrashRestoreRequest; res: DriveTrashRestoreResponse };
+	'drive/trash/show': { req: DriveTrashShowRequest; res: DriveTrashShowResponse };
 	'email-address/available': { req: EmailAddressAvailableRequest; res: EmailAddressAvailableResponse };
 	'emoji': { req: EmojiRequest; res: EmojiResponse };
 	'emojis': { req: EmptyRequest; res: EmojisResponse };

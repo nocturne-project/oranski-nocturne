@@ -424,7 +424,9 @@ export class ApRendererService {
 		const hashtagTags = note.tags.map(tag => this.renderHashtag(tag));
 		const mentionTags = mentionedUsers.map(u => this.renderMention(u as MiLocalUser | MiRemoteUser));
 
-		const files = await getPromisedFiles(note.fileIds);
+		// ゴミ箱から復元したファイルは、復元より前のノートでは他のサーバーへ出さない
+		const noteDate = this.idService.parse(note.id).date;
+		const files = (await getPromisedFiles(note.fileIds)).filter(file => file.restoredAt == null || file.restoredAt < noteDate);
 
 		const text = note.text ?? '';
 		let poll: MiPoll | null = null;
@@ -561,8 +563,8 @@ export class ApRendererService {
 			_misskey_requireSigninToViewContents: user.requireSigninToViewContents,
 			_misskey_makeNotesFollowersOnlyBefore: user.makeNotesFollowersOnlyBefore,
 			_misskey_makeNotesHiddenBefore: user.makeNotesHiddenBefore,
-			icon: avatar ? this.renderImage(avatar) : isSystem ? this.renderSystemAvatar(user) : this.renderIdenticon(user),
-			image: banner ? this.renderImage(banner) : isSystem ? this.renderSystemBanner() : null,
+			icon: avatar && avatar.restoredAt == null ? this.renderImage(avatar) : isSystem ? this.renderSystemAvatar(user) : this.renderIdenticon(user),
+			image: banner && banner.restoredAt == null ? this.renderImage(banner) : isSystem ? this.renderSystemBanner() : null,
 			tag,
 			manuallyApprovesFollowers: user.isLocked,
 			discoverable: user.isExplorable,

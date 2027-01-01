@@ -6,7 +6,7 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { In } from 'typeorm';
 import { DI } from '@/di-symbols.js';
-import type { DriveFilesRepository, MiMeta } from '@/models/_.js';
+import type { DriveFilesRepository, DriveTrashFilesRepository, MiMeta } from '@/models/_.js';
 import type { Config } from '@/config.js';
 import type { Packed } from '@/misc/json-schema.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
@@ -37,6 +37,9 @@ export class DriveFileEntityService {
 
 		@Inject(DI.meta)
 		private meta: MiMeta,
+
+		@Inject(DI.driveTrashFilesRepository)
+		private driveTrashFilesRepository: DriveTrashFilesRepository,
 
 		@Inject(DI.driveFilesRepository)
 		private driveFilesRepository: DriveFilesRepository,
@@ -148,7 +151,10 @@ export class DriveFileEntityService {
 			.select('SUM(file.size)', 'sum')
 			.getRawOne();
 
-		return parseInt(sum, 10) || 0;
+		// ゴミ箱の中のファイルも容量に数える
+		const trashed = await this.driveTrashFilesRepository.sum('size', { userId: id }) ?? 0;
+
+		return (parseInt(sum, 10) || 0) + trashed;
 	}
 
 	@bindThis

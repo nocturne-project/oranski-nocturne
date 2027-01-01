@@ -27,6 +27,7 @@ import {
 	MiClipNote,
 	MiDriveFile,
 	MiDriveFolder,
+	MiDriveTrashFile,
 	MiDrawingRoomSettings,
 	MiDrawingUserSettings,
 	MiEmoji,
@@ -333,6 +334,12 @@ const $drawingUserSettingsRepository: Provider = {
 const $driveFilesRepository: Provider = {
 	provide: DI.driveFilesRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiDriveFile).extend(miRepository as MiRepository<MiDriveFile>),
+	inject: [DI.db],
+};
+
+const $driveTrashFilesRepository: Provider = {
+	provide: DI.driveTrashFilesRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiDriveTrashFile).extend(miRepository as MiRepository<MiDriveTrashFile>),
 	inject: [DI.db],
 };
 
@@ -1012,6 +1019,7 @@ const $paintChatSettingsRepository: Provider = {
 		$drawingRoomSettingsRepository,
 		$drawingUserSettingsRepository,
 		$driveFilesRepository,
+		$driveTrashFilesRepository,
 		$driveFoldersRepository,
 		$metasRepository,
 		$mutingsRepository,
@@ -1152,6 +1160,7 @@ const $paintChatSettingsRepository: Provider = {
 		$drawingRoomSettingsRepository,
 		$drawingUserSettingsRepository,
 		$driveFilesRepository,
+		$driveTrashFilesRepository,
 		$driveFoldersRepository,
 		$metasRepository,
 		$mutingsRepository,

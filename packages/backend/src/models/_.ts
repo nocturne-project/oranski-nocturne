@@ -41,6 +41,7 @@ import { MiDrawingRoomSettings } from '@/models/DrawingRoomSettings.js';
 import { MiDrawingUserSettings } from '@/models/DrawingUserSettings.js';
 import { MiDriveFile } from '@/models/DriveFile.js';
 import { MiDriveFolder } from '@/models/DriveFolder.js';
+import { MiDriveTrashFile } from '@/models/DriveTrashFile.js';
 import { MiEmoji } from '@/models/Emoji.js';
 import { MiFlash } from '@/models/Flash.js';
 import { MiFlashLike } from '@/models/FlashLike.js';
@@ -178,6 +179,7 @@ export {
 	MiDrawingUserSettings,
 	MiDriveFile,
 	MiDriveFolder,
+	MiDriveTrashFile,
 	MiEmoji,
 	MiFollowing,
 	MiFollowRequest,
@@ -319,6 +321,7 @@ export type ClipFavoritesRepository = Repository<MiClipFavorite> & MiRepository<
 export type DrawingRoomSettingsRepository = Repository<MiDrawingRoomSettings> & MiRepository<MiDrawingRoomSettings>;
 export type DrawingUserSettingsRepository = Repository<MiDrawingUserSettings> & MiRepository<MiDrawingUserSettings>;
 export type DriveFilesRepository = Repository<MiDriveFile> & MiRepository<MiDriveFile>;
+export type DriveTrashFilesRepository = Repository<MiDriveTrashFile> & MiRepository<MiDriveTrashFile>;
 export type DriveFoldersRepository = Repository<MiDriveFolder> & MiRepository<MiDriveFolder>;
 export type EmojisRepository = Repository<MiEmoji> & MiRepository<MiEmoji>;
 export type FollowingsRepository = Repository<MiFollowing> & MiRepository<MiFollowing>;

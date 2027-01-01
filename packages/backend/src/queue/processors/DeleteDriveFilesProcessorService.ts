@@ -9,6 +9,7 @@ import { DI } from '@/di-symbols.js';
 import type { UsersRepository, DriveFilesRepository, MiDriveFile } from '@/models/_.js';
 import type Logger from '@/logger.js';
 import { DriveService } from '@/core/DriveService.js';
+import { DriveTrashService } from '@/core/DriveTrashService.js';
 import { bindThis } from '@/decorators.js';
 import { QueueLoggerService } from '../QueueLoggerService.js';
 import type * as Bull from 'bullmq';
@@ -26,6 +27,7 @@ export class DeleteDriveFilesProcessorService {
 		private driveFilesRepository: DriveFilesRepository,
 
 		private driveService: DriveService,
+		private driveTrashService: DriveTrashService,
 		private queueLoggerService: QueueLoggerService,
 	) {
 		this.logger = this.queueLoggerService.logger.createSubLogger('delete-drive-files');
@@ -73,6 +75,8 @@ export class DeleteDriveFilesProcessorService {
 
 			job.updateProgress(deletedCount / total * 100);
 		}
+
+		await this.driveTrashService.purgeAllOfUser(user.id);
 
 		this.logger.succ(`All drive files (${deletedCount}) of ${user.id} has been deleted.`);
 	}

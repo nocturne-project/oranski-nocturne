@@ -38,6 +38,7 @@ import { InternalStorageService } from '@/core/InternalStorageService.js';
 import { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.js';
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { FileInfoService } from '@/core/FileInfoService.js';
+import { DriveTrashService } from '@/core/DriveTrashService.js';
 import { bindThis } from '@/decorators.js';
 import { RoleService } from '@/core/RoleService.js';
 import { correctFilename } from '@/misc/correct-filename.js';
@@ -129,6 +130,7 @@ export class DriveService {
 		private moderationLogService: ModerationLogService,
 		private driveChart: DriveChart,
 		private perUserDriveChart: PerUserDriveChart,
+		private driveTrashService: DriveTrashService,
 		private instanceChart: InstanceChart,
 		private utilityService: UtilityService,
 	) {
@@ -827,6 +829,8 @@ export class DriveService {
 			});
 		} else {
 			await this.driveFilesRepository.delete(file.id);
+			// 本人がゴミ箱へ移すのと重なったときは、ゴミ箱の行も消す(復元させない)。チャートはそちらで数える
+			if (await this.driveTrashService.purgeById(file.id) > 0) return;
 		}
 
 		this.driveChart.update(file, false);

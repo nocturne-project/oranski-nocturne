@@ -78,10 +78,10 @@ import MkKeyValue from '@/components/MkKeyValue.vue';
 import bytes from '@/filters/bytes.js';
 import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
+import { moveDriveFileToTrash } from '@/utility/drive-trash.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import { useRouter } from '@/router.js';
 import { selectDriveFolder } from '@/utility/drive.js';
-import { globalEvents } from '@/events.js';
 
 const router = useRouter();
 
@@ -204,17 +204,7 @@ async function describe() {
 async function deleteFile() {
 	if (file.value == null) return;
 
-	const { canceled } = await os.confirm({
-		type: 'warning',
-		text: i18n.tsx.driveFileDeleteConfirm({ name: file.value.name }),
-	});
-	if (canceled) return;
-
-	await os.apiWithDialog('drive/files/delete', {
-		fileId: file.value.id,
-	});
-
-	globalEvents.emit('driveFilesDeleted', [file.value]);
+	if (!await moveDriveFileToTrash(file.value)) return;
 
 	router.replace('/my/drive');
 }

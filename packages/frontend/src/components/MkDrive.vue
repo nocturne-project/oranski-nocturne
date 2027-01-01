@@ -81,6 +81,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 					@dragend="isDragSource = false"
 				/>
 			</div>
+			<div v-if="showTrashEntry" :class="$style.trashEntryWrap">
+				<MkA :class="$style.trashEntry" to="/my/drive/trash">
+					<i class="ti ti-trash"></i>
+					<span :class="$style.trashEntryName">{{ i18n.ts._driveTrash.title }}</span>
+					<span :class="$style.trashEntryCount">{{ i18n.tsx._driveTrash.itemCount({ n: trashCount }) }}</span>
+					<i class="ti ti-chevron-right"></i>
+				</MkA>
+			</div>
 			<MkButton v-if="foldersPaginator.canFetchOlder.value" :class="$style.loadMore" primary rounded @click="foldersPaginator.fetchOlder()">{{ i18n.ts.loadMore }}</MkButton>
 
 			<template v-if="shouldBeGroupedByDate">
@@ -167,7 +175,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { nextTick, onActivated, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, computed, TransitionGroup, markRaw } from 'vue';
+import { nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, useTemplateRef, watch, computed, TransitionGroup, markRaw } from 'vue';
 import * as Misskey from 'misskey-js';
 import MkButton from './MkButton.vue';
 import type { MenuItem } from '@/types/menu.js';
@@ -239,6 +247,17 @@ watch([selectedFolders, isRootSelected], () => {
 
 const fetching = ref(true);
 
+// ゴミ箱の入口は、ドライブの一番上を見ているときだけ(選ぶ画面には出さない)
+const showTrashEntry = computed(() => props.select == null && folder.value == null);
+const trashCount = ref(0);
+
+function fetchTrashCount() {
+	if (props.select != null) return;
+	misskeyApi('drive').then(x => {
+		trashCount.value = x.trashCount;
+	});
+}
+
 const sortModeSelect = ref<NonNullable<Misskey.entities.DriveFilesRequest['sort']>>('+createdAt');
 
 const filesPaginator = markRaw(new Paginator('drive/files', {
@@ -278,6 +297,7 @@ watch(sortModeSelect, () => {
 
 async function initialize() {
 	fetching.value = true;
+	fetchTrashCount();
 	await foldersPaginator.reload();
 	filesPaginator.initialDirection = sortModeSelect.value === '-createdAt' ? 'newer' : 'older';
 	filesPaginator.order.value = sortModeSelect.value === '-createdAt' ? 'oldest' : 'newest';
@@ -734,6 +754,11 @@ useGlobalEvent('driveFilesDeleted', (files) => {
 	for (const f of files) {
 		filesPaginator.removeItem(f.id);
 	}
+	fetchTrashCount();
+});
+
+useGlobalEvent('driveFilesRestored', () => {
+	initialize();
 });
 
 useGlobalEvent('driveFoldersUpdated', (folders) => {
@@ -773,7 +798,15 @@ onMounted(() => {
 	}
 });
 
+// 初回の表示は initialize で読むので、戻ってきたときだけ読み直す
+let wasDeactivated = false;
+
+onDeactivated(() => {
+	wasDeactivated = true;
+});
+
 onActivated(() => {
+	if (wasDeactivated) fetchTrashCount();
 });
 
 onBeforeUnmount(() => {
@@ -882,6 +915,38 @@ onBeforeUnmount(() => {
 	.files {
 		padding: 16px;
 	}
+}
+
+.trashEntryWrap {
+	padding: 0 16px 8px;
+}
+
+.trashEntry {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	padding: 0 16px;
+	box-sizing: border-box;
+	border: dashed 1px var(--MI_THEME-divider);
+	border-radius: 12px;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+
+	&:hover {
+		text-decoration: none;
+		background: var(--MI_THEME-buttonHoverBg);
+	}
+}
+
+.trashEntryName {
+	flex: 1;
+}
+
+.trashEntryCount {
+	opacity: 0.7;
+	font-size: 90%;
 }
 
 .date {

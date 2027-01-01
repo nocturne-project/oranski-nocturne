@@ -89,6 +89,10 @@ const REPEATABLE_SYSTEM_JOB_DEF = [{
 	name: 'cleanExpiredChatMessages',
 	// 10分ごとに期限切れチャットメッセージを削除
 	pattern: '*/10 * * * *',
+}, {
+	name: 'purgeDriveTrash',
+	// 毎時15分に、30日を過ぎたゴミ箱のファイルを削除
+	pattern: '15 * * * *',
 }];
 
 function parseRedisInfo(infoText: string): Record<string, string> {
