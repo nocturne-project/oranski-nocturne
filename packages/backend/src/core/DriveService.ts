@@ -39,6 +39,7 @@ import { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.j
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { FileInfoService } from '@/core/FileInfoService.js';
 import { DriveTrashService } from '@/core/DriveTrashService.js';
+import { CloudflarePurgeService } from '@/core/CloudflarePurgeService.js';
 import { bindThis } from '@/decorators.js';
 import { RoleService } from '@/core/RoleService.js';
 import { correctFilename } from '@/misc/correct-filename.js';
@@ -131,6 +132,7 @@ export class DriveService {
 		private driveChart: DriveChart,
 		private perUserDriveChart: PerUserDriveChart,
 		private driveTrashService: DriveTrashService,
+		private cloudflarePurgeService: CloudflarePurgeService,
 		private instanceChart: InstanceChart,
 		private utilityService: UtilityService,
 	) {
@@ -831,6 +833,16 @@ export class DriveService {
 			await this.driveFilesRepository.delete(file.id);
 			// 本人がゴミ箱へ移すのと重なったときは、ゴミ箱の行も消す(復元させない)。チャートはそちらで数える
 			if (await this.driveTrashService.purgeById(file.id) > 0) return;
+		}
+
+		// 消した画像が Cloudflare の控えから見え続けないようにする(自分のサーバーに置いたローカルのファイルだけ)
+		if (file.userHost == null && file.storedInternal && !file.isLink) {
+			await this.cloudflarePurgeService.purge([
+				file.url,
+				...(file.thumbnailUrl ? [file.thumbnailUrl] : []),
+				...(file.webpublicUrl ? [file.webpublicUrl] : []),
+				this.driveFileEntityService.getPublicUrl(file, 'avatar'),
+			]);
 		}
 
 		this.driveChart.update(file, false);

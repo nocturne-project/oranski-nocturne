@@ -296,6 +296,20 @@ export class QueueService {
 	}
 
 	@bindThis
+	public createCloudflarePurgeJob(urls: string[]) {
+		// 10 秒から倍々で 8 回(合計で約 20 分)
+		return this.systemQueue.add('cloudflarePurge', { urls }, {
+			attempts: 8,
+			backoff: { type: 'exponential', delay: 10 * 1000 },
+			removeOnComplete: true,
+			removeOnFail: {
+				age: 3600 * 24 * 7,
+				count: 100,
+			},
+		});
+	}
+
+	@bindThis
 	public createDeleteDriveFilesJob(user: ThinUser) {
 		return this.dbQueue.add('deleteDriveFiles', {
 			user: { id: user.id },
