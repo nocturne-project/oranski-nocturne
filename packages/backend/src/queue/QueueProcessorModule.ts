@@ -45,6 +45,7 @@ import { AggregateRetentionProcessorService } from './processors/AggregateRetent
 import { ExportFavoritesProcessorService } from './processors/ExportFavoritesProcessorService.js';
 import { RelationshipProcessorService } from './processors/RelationshipProcessorService.js';
 import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpiredChatMessagesProcessorService.js';
+import { CleanExpiredChatStatusProcessorService } from './processors/CleanExpiredChatStatusProcessorService.js';
 
 @Module({
 	imports: [
@@ -90,6 +91,7 @@ import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpi
 		CheckModeratorsActivityProcessorService,
 		CleanRemoteNotesProcessorService,
 		CleanExpiredChatMessagesProcessorService,
+		CleanExpiredChatStatusProcessorService,
 		QueueProcessorService,
 	],
 	exports: [

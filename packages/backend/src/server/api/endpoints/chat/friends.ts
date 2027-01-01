@@ -6,9 +6,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import { DI } from '@/di-symbols.js';
-import type { ChatProfilesRepository, UsersRepository, FollowingsRepository, BlockingsRepository } from '@/models/_.js';
+import type { UsersRepository, FollowingsRepository, BlockingsRepository } from '@/models/_.js';
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { ChatService } from '@/core/ChatService.js';
+import { ChatStatusService } from '@/core/ChatStatusService.js';
 import { sqlLikeEscape } from '@/misc/sql-like-escape.js';
 
 export const meta = {
@@ -40,11 +41,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private followingsRepository: FollowingsRepository,
 		@Inject(DI.blockingsRepository)
 		private blockingsRepository: BlockingsRepository,
-		@Inject(DI.chatProfilesRepository)
-		private chatProfilesRepository: ChatProfilesRepository,
 
 		private userEntityService: UserEntityService,
 		private chatService: ChatService,
+		private chatStatusService: ChatStatusService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			await this.chatService.checkChatAvailability(me.id, 'read');
@@ -72,20 +72,20 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			}
 
 			const users = await query.orderBy('user.usernameLower', 'ASC').take(ps.limit).getMany();
-			const profiles = users.length === 0 ? [] : await this.chatProfilesRepository.createQueryBuilder('p').where('p.userId IN (:...ids)', { ids: [...users.map(u => u.id), me.id] }).getMany();
-			const myProfile = await this.chatProfilesRepository.findOneBy({ userId: me.id });
-			const now = new Date();
-			const status = (p: { statusText: string; statusExpiresAt: Date | null } | null | undefined) =>
-				p && p.statusExpiresAt != null && p.statusExpiresAt > now ? p.statusText : null;
+			// 一言の履歴と写真・動画も、一言と同じ相手にだけ返す
+			const alive = await this.chatStatusService.findAlive([...users.map(u => u.id), me.id]);
+			const item = (userId: string) => {
+				const statuses = (alive.get(userId) ?? []).map(s => this.chatStatusService.pack(s));
+				return { status: statuses.at(-1)?.text ?? null, statuses };
+			};
 
 			const packed = await this.userEntityService.packMany(users, me);
+			const mine = item(me.id);
 			return {
 				total,
-				myStatus: status(myProfile),
-				friends: packed.map(user => ({
-					user,
-					status: status(profiles.find(p => p.userId === user.id)),
-				})),
+				myStatus: mine.status,
+				myStatuses: mine.statuses,
+				friends: packed.map(user => ({ user, ...item(user.id) })),
 			};
 		});
 	}

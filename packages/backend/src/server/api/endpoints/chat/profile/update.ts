@@ -10,6 +10,7 @@ import { DI } from '@/di-symbols.js';
 import type { ChatProfilesRepository, DriveFilesRepository } from '@/models/_.js';
 import { ApiError } from '@/server/api/error.js';
 import { ChatService } from '@/core/ChatService.js';
+import { ChatStatusService } from '@/core/ChatStatusService.js';
 
 export const meta = {
 	tags: ['chat'],
@@ -48,6 +49,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private driveFilesRepository: DriveFilesRepository,
 
 		private chatService: ChatService,
+		private chatStatusService: ChatStatusService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			await this.chatService.checkChatAvailability(me.id, 'write');
@@ -62,8 +64,15 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				values.coverFileId = ps.coverFileId;
 			}
 			if (ps.status !== undefined) {
-				values.statusText = ps.status.trim();
-				values.statusExpiresAt = ps.status.trim() === '' ? null : new Date(Date.now() + 24 * 60 * 60 * 1000);
+				const status = ps.status.trim();
+				// 一言は足していく。空にしたときは、自分の一言を全部消して、プロフィールも空にする
+				if (status === '') {
+					await this.chatStatusService.deleteByUser(me.id);
+					values.statusText = '';
+					values.statusExpiresAt = null;
+				} else {
+					await this.chatStatusService.create(me.id, status);
+				}
 			}
 			if (Object.keys(values).length === 0) return;
 

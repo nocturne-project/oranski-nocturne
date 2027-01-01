@@ -95,6 +95,7 @@ export const DI = {
 	bubbleGameRecordsRepository: Symbol('bubbleGameRecordsRepository'),
 	reversiGamesRepository: Symbol('reversiGamesRepository'),
 	chatProfilesRepository: Symbol('chatProfilesRepository'),
+	chatStatusesRepository: Symbol('chatStatusesRepository'),
 	playlistsRepository: Symbol('playlistsRepository'),
 	playlistItemsRepository: Symbol('playlistItemsRepository'),
 	noteDraftsRepository: Symbol('noteDraftsRepository'),

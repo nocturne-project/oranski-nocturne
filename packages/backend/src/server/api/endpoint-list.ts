@@ -503,6 +503,8 @@ export * as 'chat/friends' from './endpoints/chat/friends.js';
 export * as 'chat/unread-counts' from './endpoints/chat/unread-counts.js';
 export * as 'chat/profile/show' from './endpoints/chat/profile/show.js';
 export * as 'chat/profile/update' from './endpoints/chat/profile/update.js';
+export * as 'chat/status/create' from './endpoints/chat/status/create.js';
+export * as 'chat/status/delete' from './endpoints/chat/status/delete.js';
 export * as 'chat/messages/send-special' from './endpoints/chat/messages/send-special.js';
 export * as 'chat/messages/act' from './endpoints/chat/messages/act.js';
 export * as 'chat/read-all' from './endpoints/chat/read-all.js';

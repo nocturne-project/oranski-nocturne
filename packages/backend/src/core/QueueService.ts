@@ -89,6 +89,10 @@ const REPEATABLE_SYSTEM_JOB_DEF = [{
 	name: 'cleanExpiredChatMessages',
 	// 10分ごとに期限切れチャットメッセージを削除
 	pattern: '*/10 * * * *',
+}, {
+	name: 'cleanExpiredChatStatuses',
+	// 毎分、期限切れの一言の写真・動画をファイルごと消す
+	pattern: '* * * * *',
 }];
 
 function parseRedisInfo(infoText: string): Record<string, string> {

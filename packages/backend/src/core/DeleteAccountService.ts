@@ -14,6 +14,7 @@ import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { ApRendererService } from '@/core/activitypub/ApRendererService.js';
 import { ModerationLogService } from '@/core/ModerationLogService.js';
 import { SystemAccountService } from '@/core/SystemAccountService.js';
+import { ChatStatusService } from '@/core/ChatStatusService.js';
 
 @Injectable()
 export class DeleteAccountService {
@@ -33,6 +34,7 @@ export class DeleteAccountService {
 		private globalEventService: GlobalEventService,
 		private moderationLogService: ModerationLogService,
 		private systemAccountService: SystemAccountService,
+		private chatStatusService: ChatStatusService,
 	) {
 	}
 
@@ -56,6 +58,9 @@ export class DeleteAccountService {
 				userHost: user.host,
 			});
 		}
+
+		// 一言の写真・動画はすぐに消す
+		await this.chatStatusService.deleteByUser(user.id);
 
 		// 物理削除する前にDelete activityを送信する
 		if (this.userEntityService.isLocalUser(user)) {
