@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div :class="[hide ? $style.hidden : $style.visible, (image.isSensitive && prefer.s.highlightSensitiveMedia) && $style.sensitive]" @click="onClick" @contextmenu.stop="onContextmenu">
+<div ref="rootEl" :class="[hide ? $style.hidden : $style.visible, (image.isSensitive && prefer.s.highlightSensitiveMedia) && $style.sensitive]" :data-media-corners="controls && !hide ? (corners.shown.value ? 'shown' : 'hidden') : undefined" @click="onClick" @contextmenu.stop="onContextmenu">
 	<component
 		:is="disableImageLink ? 'div' : 'a'"
 		v-bind="disableImageLink ? {
@@ -61,14 +61,16 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<div v-if="image.comment" :class="$style.indicator">ALT</div>
 			<div v-if="image.isSensitive" :class="$style.indicator" style="color: var(--MI_THEME-warn);" :title="i18n.ts.sensitive"><i class="ti ti-eye-exclamation"></i></div>
 		</div>
-		<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><i class="ti ti-dots" style="vertical-align: middle;" aria-hidden="true"></i></button>
-		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
+		<template v-if="corners.shown.value">
+			<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><i class="ti ti-dots" style="vertical-align: middle;" aria-hidden="true"></i></button>
+			<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><i class="ti ti-eye-off" style="vertical-align: middle;" aria-hidden="true"></i></button>
+		</template>
 	</template>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { watch, ref, computed } from 'vue';
+import { watch, ref, computed, useTemplateRef } from 'vue';
 import * as Misskey from 'misskey-js';
 import type { MediaComponentExposes } from '@/types/media-component.js';
 import { getStaticImageUrl } from '@/utility/media-proxy.js';
@@ -79,6 +81,7 @@ import * as os from '@/os.js';
 import { prefer } from '@/preferences.js';
 import { shouldHideFileByDefault, canRevealFile } from '@/utility/sensitive-file.js';
 import { getFileMenu } from '@/utility/get-file-menu.js';
+import { useMediaCorners } from '@/utility/media-corners.js';
 
 const props = withDefaults(defineProps<{
 	image: Misskey.entities.DriveFile;
@@ -87,10 +90,12 @@ const props = withDefaults(defineProps<{
 	disableImageLink?: boolean;
 	controls?: boolean;
 	marker?: string;
+	alwaysShowCorners?: boolean; // 1 タップを別の操作に使う並べ方(重ねる)では、角のボタンを隠さない
 }>(), {
 	cover: false,
 	disableImageLink: false,
 	controls: true,
+	alwaysShowCorners: false,
 });
 
 const emit = defineEmits<{
@@ -98,6 +103,8 @@ const emit = defineEmits<{
 }>();
 
 const hide = ref(true);
+const rootEl = useTemplateRef('rootEl');
+const corners = useMediaCorners(rootEl, () => !props.alwaysShowCorners);
 
 const url = computed(() => (props.raw || prefer.s.loadRawImages)
 	? props.image.url
@@ -119,6 +126,11 @@ async function onClick(ev: PointerEvent) {
 		}
 
 		hide.value = false;
+	} else if (!corners.shown.value) {
+		// タッチ端末の 1 タップ目は角のボタンを出すだけ
+		ev.stopPropagation();
+		ev.preventDefault();
+		corners.arm();
 	} else {
 		emit('mediaClick', ev);
 	}
@@ -130,6 +142,11 @@ watch(() => props.image, (newImage) => {
 }, {
 	deep: true,
 	immediate: true,
+});
+
+// 隠したあとに表示し直したときは、角のボタンも隠れた状態から
+watch(hide, (v) => {
+	if (v) corners.disarm();
 });
 
 function showMenu(ev: PointerEvent) {
