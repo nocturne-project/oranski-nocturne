@@ -32,8 +32,8 @@ export class CloudflarePurgeService {
 	}
 
 	private credentials(): { token: string; zone: string } | null {
-		const token = process.env.MISSKEY_CLOUDFLARE_PURGE_TOKEN;
-		const zone = process.env.MISSKEY_CLOUDFLARE_ZONE_ID;
+		const token = process.env.MISSKEY_CLOUDFLARE_PURGE_TOKEN?.trim();
+		const zone = process.env.MISSKEY_CLOUDFLARE_ZONE_ID?.trim();
 		return token && zone ? { token, zone } : null;
 	}
 
