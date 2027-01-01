@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	<!-- 横にめくる -->
 	<div v-else-if="layout === 'swipe'" :class="$style.swipe">
 		<div :class="$style.swipeFrame" @pointerdown.passive="onSwipeTouched" @touchstart.passive="onSwipeTouched" @wheel.passive="onSwipeTouched" @keydown="onSwipeTouched" @focusin="onSwipeTouched">
-			<div ref="scroller" :class="$style.scroller" data-media-scroller @scroll.passive="onScroll">
+			<div ref="scroller" :class="[$style.scroller, { [$style.snap]: touched }]" data-media-scroller @scroll.passive="onScroll">
 				<div v-for="media in visual" :key="media.id" :class="$style.slide">
 					<XVideo v-if="media.type.startsWith('video')" :ref="(comp) => register(media.id, comp)" :class="$style.media" :video="media"/>
 					<XImage v-else :ref="(comp) => register(media.id, comp)" :class="$style.media" :image="media" :raw="raw" :marker="`${markerId}:${media.id}`" :disableImageLink="true" @mediaClick="emit('open', media)"/>
@@ -152,13 +152,13 @@ function slideStep(): number {
 	return (slides[1] as HTMLElement).offsetLeft - (slides[0] as HTMLElement).offsetLeft;
 }
 
-// WebKit は表示した直後や幅が変わったときに、勝手に 2 枚目以降へ合わせることがある。
-// 利用者が触るまでは動いても戻し、幅が変わったら見ていた 1 枚(最初は 1 枚目)へ戻す
+// WebKit のスクロールスナップは、表示した直後に勝手に 2 枚目以降へ合わせることがあるので、
+// 利用者が触るまでは効かせない。幅が変わったら、見ていた 1 枚(最初は 1 枚目)へ戻す
+const touched = ref(false);
 let scrollerWidth = 0;
-let touched = false;
 
 function onSwipeTouched() {
-	touched = true;
+	touched.value = true;
 }
 
 watch(scroller, (el, _, onCleanup) => {
@@ -177,10 +177,6 @@ function onScroll() {
 	const el = scroller.value;
 	const step = slideStep();
 	if (el == null || step <= 0 || scrollerWidth === 0 || el.clientWidth !== scrollerWidth) return;
-	if (!touched) {
-		if (el.scrollLeft > 0) el.scrollLeft = 0;
-		return;
-	}
 	// 最後の 1 枚は左端まで来ないので、右端に着いたら最後とする
 	const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
 	index.value = atEnd ? visual.value.length - 1 : Math.round(el.scrollLeft / step);
@@ -433,7 +429,6 @@ function showTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
 	gap: 6px;
 	overflow-x: auto;
 	overflow-y: hidden;
-	scroll-snap-type: x mandatory;
 	overscroll-behavior-x: contain;
 	scrollbar-width: none;
 	border-radius: 8px;
@@ -441,6 +436,10 @@ function showTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
 	&::-webkit-scrollbar {
 		display: none;
 	}
+}
+
+.snap {
+	scroll-snap-type: x mandatory;
 }
 
 .slide {
