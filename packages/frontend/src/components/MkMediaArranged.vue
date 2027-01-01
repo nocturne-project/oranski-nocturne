@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 	<!-- 横にめくる -->
 	<div v-else-if="layout === 'swipe'" :class="$style.swipe">
-		<div :class="$style.swipeFrame">
+		<div :class="$style.swipeFrame" @pointerdown.passive="onSwipeTouched" @touchstart.passive="onSwipeTouched" @wheel.passive="onSwipeTouched" @keydown="onSwipeTouched" @focusin="onSwipeTouched">
 			<div ref="scroller" :class="$style.scroller" data-media-scroller @scroll.passive="onScroll">
 				<div v-for="media in visual" :key="media.id" :class="$style.slide">
 					<XVideo v-if="media.type.startsWith('video')" :ref="(comp) => register(media.id, comp)" :class="$style.media" :video="media"/>
@@ -153,8 +153,13 @@ function slideStep(): number {
 }
 
 // WebKit は表示した直後や幅が変わったときに、勝手に 2 枚目以降へ合わせることがある。
-// 幅が変わったら、見ていた 1 枚(最初は 1 枚目)へ戻し、そのときのスクロールは覚えない
+// 利用者が触るまでは動いても戻し、幅が変わったら見ていた 1 枚(最初は 1 枚目)へ戻す
 let scrollerWidth = 0;
+let touched = false;
+
+function onSwipeTouched() {
+	touched = true;
+}
 
 watch(scroller, (el, _, onCleanup) => {
 	scrollerWidth = 0;
@@ -172,6 +177,10 @@ function onScroll() {
 	const el = scroller.value;
 	const step = slideStep();
 	if (el == null || step <= 0 || scrollerWidth === 0 || el.clientWidth !== scrollerWidth) return;
+	if (!touched) {
+		if (el.scrollLeft > 0) el.scrollLeft = 0;
+		return;
+	}
 	// 最後の 1 枚は左端まで来ないので、右端に着いたら最後とする
 	const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
 	index.value = atEnd ? visual.value.length - 1 : Math.round(el.scrollLeft / step);
