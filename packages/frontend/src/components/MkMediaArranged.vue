@@ -24,12 +24,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<XImage v-else :ref="(comp) => register(media.id, comp)" :class="$style.media" :image="media" :raw="raw" :marker="`${markerId}:${media.id}`" :disableImageLink="true" @mediaClick="emit('open', media)"/>
 				</div>
 			</div>
-			<span :class="$style.counter" data-media-counter>{{ index + 1 }} / {{ visual.length }}</span>
 			<button v-if="index > 0" type="button" class="_button" :class="[$style.arrow, $style.arrowPrev]" :aria-label="i18n.ts._mediaLayout.previous" @click.stop="scrollToIndex(index - 1)"><span><i class="ti ti-chevron-left"></i></span></button>
 			<button v-if="index < visual.length - 1" type="button" class="_button" :class="[$style.arrow, $style.arrowNext]" :aria-label="i18n.ts.next" @click.stop="scrollToIndex(index + 1)"><span><i class="ti ti-chevron-right"></i></span></button>
 		</div>
 		<div :class="$style.dots" aria-hidden="true">
-			<span v-for="(media, i) in visual" :key="media.id" :class="[$style.dot, { [$style.dotActive]: i === index }]"></span>
+			<span v-for="(media, i) in visual" :key="media.id" :class="[$style.dot, { [$style.dotActive]: i === index }]" :data-media-dot="i === index ? 'active' : ''"></span>
 		</div>
 	</div>
 
@@ -153,10 +152,26 @@ function slideStep(): number {
 	return (slides[1] as HTMLElement).offsetLeft - (slides[0] as HTMLElement).offsetLeft;
 }
 
+// WebKit は表示した直後や幅が変わったときに、勝手に 2 枚目以降へ合わせることがある。
+// 幅が変わったら、見ていた 1 枚(最初は 1 枚目)へ戻し、そのときのスクロールは覚えない
+let scrollerWidth = 0;
+
+watch(scroller, (el, _, onCleanup) => {
+	scrollerWidth = 0;
+	if (el == null) return;
+	const observer = new ResizeObserver(() => {
+		// 畳まれた途中などの極端に狭い幅では、戻すことも覚えることもしない
+		scrollerWidth = el.clientWidth >= 100 ? el.clientWidth : 0;
+		if (scrollerWidth > 0) el.scrollLeft = slideStep() * index.value;
+	});
+	observer.observe(el);
+	onCleanup(() => observer.disconnect());
+});
+
 function onScroll() {
 	const el = scroller.value;
 	const step = slideStep();
-	if (el == null || step <= 0) return;
+	if (el == null || step <= 0 || scrollerWidth === 0 || el.clientWidth !== scrollerWidth) return;
 	// 最後の 1 枚は左端まで来ないので、右端に着いたら最後とする
 	const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
 	index.value = atEnd ? visual.value.length - 1 : Math.round(el.scrollLeft / step);
@@ -423,18 +438,6 @@ function showTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
 	flex: 0 0 86%;
 	height: min(320px, 72cqw);
 	scroll-snap-align: start;
-}
-
-.counter {
-	position: absolute;
-	top: 8px;
-	right: 40px;
-	padding: 2px 9px;
-	border-radius: 999px;
-	background: rgba(20, 16, 26, 0.78);
-	color: #fff;
-	font-size: 12px;
-	pointer-events: none;
 }
 
 .arrow {
