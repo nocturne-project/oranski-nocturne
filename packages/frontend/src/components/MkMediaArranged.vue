@@ -44,7 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			@click.capture="onCardClick($event, media)"
 		>
 			<XVideo v-if="media.type.startsWith('video')" :ref="(comp) => register(media.id, comp)" :class="$style.media" :video="media"/>
-			<XImage v-else :ref="(comp) => register(media.id, comp)" :class="$style.media" :image="media" :raw="raw" :marker="`${markerId}:${media.id}`" :disableImageLink="true"/>
+			<XImage v-else :ref="(comp) => register(media.id, comp)" :class="$style.media" :image="media" :raw="raw" :marker="`${markerId}:${media.id}`" :disableImageLink="true" :alwaysShowCorners="true"/>
 		</div>
 		<button type="button" class="_button" :class="$style.flip" data-media-flip @click.stop="flip"><span>{{ i18n.tsx._mediaLayout.tapToFlip({ n: visual.length }) }}</span></button>
 		<button type="button" class="_button" :class="$style.enlarge" :aria-label="i18n.ts._mediaLayout.enlarge" @click.stop="emit('gallery', visual[top])"><span><i class="ti ti-arrows-maximize"></i></span></button>
@@ -373,6 +373,14 @@ function showTrackMenu(ev: PointerEvent, file: Misskey.entities.DriveFile) {
 		border-radius: 2px;
 	}
 
+	// height: 100% だと iOS の WebKit は台紙の余白を引かず下にはみ出すので、内側の四辺に固定する
+	> .tile > .media {
+		position: absolute;
+		width: auto;
+		height: auto;
+	}
+
+	> .tile > .media,
 	.overflow {
 		inset: 5px 5px 16px;
 	}

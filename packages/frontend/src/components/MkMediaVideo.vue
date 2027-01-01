@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		</div>
 	</button>
 
-	<div v-else :class="$style.videoRoot" data-video-poster @click="play">
+	<div v-else :class="$style.videoRoot" data-video-poster :data-media-corners="corners.shown.value ? 'shown' : 'hidden'" @click="onPosterClick">
 		<img
 			v-if="video.thumbnailUrl"
 			:class="$style.video"
@@ -37,17 +37,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<source :src="video.url">
 		</video>
 		<button class="_button" :class="$style.playIconWrapper" :title="i18n.ts._miniPlayer.play" :aria-label="i18n.ts._miniPlayer.play" data-video-play @keydown.stop>
-			<span :class="$style.playIcon"><i class="ti ti-player-play" aria-hidden="true"></i></span>
+			<span :class="$style.playIcon" data-video-center><i class="ti ti-player-play" aria-hidden="true"></i></span>
 		</button>
-		<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><span :class="$style.menuFace" data-video-corner><i class="ti ti-dots" aria-hidden="true"></i></span></button>
-		<button :class="[$style.menu, $style.miniButton]" class="_button" :title="i18n.ts._miniPlayer.open" :aria-label="i18n.ts._miniPlayer.open" data-mini-open @click.stop="playFileInMiniPlayer(video, true)" @keydown.stop><span :class="$style.menuFace" data-video-corner><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></span></button>
-		<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><span :class="$style.menuFace" data-video-corner><i class="ti ti-eye-off" aria-hidden="true"></i></span></button>
+		<template v-if="corners.shown.value">
+			<button :class="[$style.menu, $style.menuBottom]" class="_button" @click.stop="showMenu"><span :class="$style.menuFace" data-video-corner><i class="ti ti-dots" aria-hidden="true"></i></span></button>
+			<button :class="[$style.menu, $style.miniButton]" class="_button" :title="i18n.ts._miniPlayer.open" :aria-label="i18n.ts._miniPlayer.open" data-mini-open @click.stop="playFileInMiniPlayer(video, true)" @keydown.stop><span :class="$style.menuFace" data-video-corner><i class="ti ti-picture-in-picture-top" aria-hidden="true"></i></span></button>
+			<button :class="[$style.menu, $style.menuTop]" class="_button" @click.stop="hide = true"><span :class="$style.menuFace" data-video-corner><i class="ti ti-eye-off" aria-hidden="true"></i></span></button>
+		</template>
 	</div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, inject } from 'vue';
+import { ref, inject, useTemplateRef, watch } from 'vue';
 import * as Misskey from 'misskey-js';
 import type { MediaComponentExposes } from '@/types/media-component.js';
 import bytes from '@/filters/bytes.js';
@@ -56,6 +58,7 @@ import { prefer } from '@/preferences.js';
 import * as os from '@/os.js';
 import { getFileMenu } from '@/utility/get-file-menu.js';
 import { mediaNoteKey } from '@/utility/media-note.js';
+import { useMediaCorners } from '@/utility/media-corners.js';
 import { playFileInMiniPlayer } from '@/utility/mini-player-file.js';
 import { shouldHideFileByDefault, canRevealFile } from '@/utility/sensitive-file.js';
 
@@ -66,6 +69,12 @@ const props = defineProps<{
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const mediaNote = inject(mediaNoteKey, null);
 const hide = ref(shouldHideFileByDefault(props.video));
+const playerEl = useTemplateRef('playerEl');
+const corners = useMediaCorners(playerEl, () => true);
+
+watch(hide, (v) => {
+	if (v) corners.disarm();
+});
 
 async function reveal() {
 	if (!(await canRevealFile(props.video))) {
@@ -78,6 +87,17 @@ async function reveal() {
 // 再生はメディアプレイヤーで行う(全画面はプレイヤーの全画面ボタンだけ)
 function play() {
 	playFileInMiniPlayer(props.video, true);
+}
+
+// タッチ端末の 1 タップ目は角のボタンを出すだけ。中央の再生ボタンとキーボード操作はすぐ再生する
+function onPosterClick(ev: MouseEvent) {
+	const onCenter = (ev.target as Element).closest('[data-video-center]') != null;
+	if (!corners.shown.value && !onCenter && ev.detail !== 0) {
+		ev.stopPropagation();
+		corners.arm();
+		return;
+	}
+	play();
 }
 
 function showMenu(ev: PointerEvent) {
