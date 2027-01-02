@@ -188,6 +188,14 @@ export class MiDriveFile {
 	})
 	public excludedFromIllustrationHighlight: boolean;
 
+	/**
+	 * ゴミ箱から復元した日時。復元前のノートの添付やアイコン・バナーは、他のサーバーへ出さない
+	 */
+	@Column('timestamp with time zone', {
+		nullable: true,
+	})
+	public restoredAt: Date | null;
+
 	@Column('jsonb', {
 		default: {},
 		nullable: true,

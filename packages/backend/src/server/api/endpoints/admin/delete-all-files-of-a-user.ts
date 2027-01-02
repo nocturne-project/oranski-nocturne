@@ -7,6 +7,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Endpoint } from '@/server/api/endpoint-base.js';
 import type { DriveFilesRepository } from '@/models/_.js';
 import { DriveService } from '@/core/DriveService.js';
+import { DriveTrashService } from '@/core/DriveTrashService.js';
 import { DI } from '@/di-symbols.js';
 
 export const meta = {
@@ -32,6 +33,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private driveFilesRepository: DriveFilesRepository,
 
 		private driveService: DriveService,
+		private driveTrashService: DriveTrashService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			const files = await this.driveFilesRepository.findBy({
@@ -41,6 +43,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			for (const file of files) {
 				this.driveService.deleteFile(file);
 			}
+
+			// ゴミ箱の中も消す
+			await this.driveTrashService.purgeAllOfUser(ps.userId);
 		});
 	}
 }

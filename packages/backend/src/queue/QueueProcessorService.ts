@@ -48,6 +48,8 @@ import { BakeBufferedReactionsProcessorService } from './processors/BakeBuffered
 import { CleanProcessorService } from './processors/CleanProcessorService.js';
 import { AggregateRetentionProcessorService } from './processors/AggregateRetentionProcessorService.js';
 import { CleanRemoteNotesProcessorService } from './processors/CleanRemoteNotesProcessorService.js';
+import { CloudflarePurgeService } from '@/core/CloudflarePurgeService.js';
+import { PurgeDriveTrashProcessorService } from './processors/PurgeDriveTrashProcessorService.js';
 import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpiredChatMessagesProcessorService.js';
 import { CleanExpiredChatStatusProcessorService } from './processors/CleanExpiredChatStatusProcessorService.js';
 import { QueueLoggerService } from './QueueLoggerService.js';
@@ -136,6 +138,8 @@ export class QueueProcessorService implements OnApplicationShutdown {
 		private cleanProcessorService: CleanProcessorService,
 		private cleanRemoteNotesProcessorService: CleanRemoteNotesProcessorService,
 		private cleanExpiredChatMessagesProcessorService: CleanExpiredChatMessagesProcessorService,
+		private purgeDriveTrashProcessorService: PurgeDriveTrashProcessorService,
+		private cloudflarePurgeService: CloudflarePurgeService,
 		private cleanExpiredChatStatusProcessorService: CleanExpiredChatStatusProcessorService,
 	) {
 		this.logger = this.queueLoggerService.logger;
@@ -182,6 +186,8 @@ export class QueueProcessorService implements OnApplicationShutdown {
 					case 'clean': return this.cleanProcessorService.process();
 					case 'cleanRemoteNotes': return this.cleanRemoteNotesProcessorService.process(job);
 					case 'cleanExpiredChatMessages': return this.cleanExpiredChatMessagesProcessorService.process(job);
+					case 'purgeDriveTrash': return this.purgeDriveTrashProcessorService.process();
+					case 'cloudflarePurge': return this.cloudflarePurgeService.send((job.data as { urls: string[] }).urls);
 					case 'cleanExpiredChatStatuses': return this.cleanExpiredChatStatusProcessorService.process();
 					default: throw new Error(`unrecognized job type ${job.name} for system`);
 				}

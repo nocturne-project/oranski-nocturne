@@ -605,6 +605,14 @@ export const ROUTE_DEF = [{
 	component: page(() => import('@/pages/drive.file.vue')),
 	loginRequired: true,
 }, {
+	path: '/my/drive/trash',
+	component: page(() => import('@/pages/drive.trash.vue')),
+	loginRequired: true,
+}, {
+	path: '/my/drive/trash/:fileId',
+	component: page(() => import('@/pages/drive.trash.file.vue')),
+	loginRequired: true,
+}, {
 	path: '/my/follow-requests',
 	component: page(() => import('@/pages/follow-requests.vue')),
 	loginRequired: true,

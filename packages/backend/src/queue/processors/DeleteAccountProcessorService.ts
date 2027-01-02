@@ -9,6 +9,7 @@ import { DI } from '@/di-symbols.js';
 import type { DriveFilesRepository, NotesRepository, PagesRepository, UserProfilesRepository, UsersRepository } from '@/models/_.js';
 import type Logger from '@/logger.js';
 import { DriveService } from '@/core/DriveService.js';
+import { DriveTrashService } from '@/core/DriveTrashService.js';
 import type { MiDriveFile } from '@/models/DriveFile.js';
 import type { MiNote } from '@/models/Note.js';
 import { EmailService } from '@/core/EmailService.js';
@@ -40,6 +41,7 @@ export class DeleteAccountProcessorService {
 		private pagesRepository: PagesRepository,
 
 		private driveService: DriveService,
+		private driveTrashService: DriveTrashService,
 		private pageService: PageService,
 		private emailService: EmailService,
 		private queueLoggerService: QueueLoggerService,
@@ -113,6 +115,8 @@ export class DeleteAccountProcessorService {
 					await this.driveService.deleteFileSync(file);
 				}
 			}
+
+			await this.driveTrashService.purgeAllOfUser(user.id);
 
 			this.logger.succ('All of files deleted');
 		}

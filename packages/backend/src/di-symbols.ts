@@ -45,6 +45,7 @@ export const DI = {
 	drawingRoomSettingsRepository: Symbol('drawingRoomSettingsRepository'),
 	drawingUserSettingsRepository: Symbol('drawingUserSettingsRepository'),
 	driveFilesRepository: Symbol('driveFilesRepository'),
+	driveTrashFilesRepository: Symbol('driveTrashFilesRepository'),
 	driveFoldersRepository: Symbol('driveFoldersRepository'),
 	metasRepository: Symbol('metasRepository'),
 	mutingsRepository: Symbol('mutingsRepository'),

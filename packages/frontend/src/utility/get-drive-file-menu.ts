@@ -6,6 +6,7 @@
 import * as Misskey from 'misskey-js';
 import { defineAsyncComponent } from 'vue';
 import { selectDriveFolder } from './drive.js';
+import { moveDriveFileToTrash } from './drive-trash.js';
 import type { MenuItem } from '@/types/menu.js';
 import { i18n } from '@/i18n.js';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
@@ -83,20 +84,6 @@ function addApp() {
 	alert('not implemented yet');
 }
 */
-async function deleteFile(file: Misskey.entities.DriveFile) {
-	const { canceled } = await os.confirm({
-		type: 'warning',
-		text: i18n.tsx.driveFileDeleteConfirm({ name: file.name }),
-	});
-	if (canceled) return;
-
-	await os.apiWithDialog('drive/files/delete', {
-		fileId: file.id,
-	});
-
-	globalEvents.emit('driveFilesDeleted', [file]);
-}
-
 /** 自分のドライブファイルを操作する際のメニュー */
 export function getDriveFileMenu(file: Misskey.entities.DriveFile, folder?: Misskey.entities.DriveFolder | null): MenuItem[] {
 	const _isImage = file.type.startsWith('image/');
@@ -148,7 +135,7 @@ export function getDriveFileMenu(file: Misskey.entities.DriveFile, folder?: Miss
 		text: i18n.ts.delete,
 		icon: 'ti ti-trash',
 		danger: true,
-		action: () => deleteFile(file),
+		action: () => moveDriveFileToTrash(file),
 	});
 
 	if (prefer.s.devMode) {

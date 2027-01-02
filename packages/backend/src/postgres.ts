@@ -30,6 +30,7 @@ import { MiClipNote } from '@/models/ClipNote.js';
 import { MiClipFavorite } from '@/models/ClipFavorite.js';
 import { MiDriveFile } from '@/models/DriveFile.js';
 import { MiDriveFolder } from '@/models/DriveFolder.js';
+import { MiDriveTrashFile } from '@/models/DriveTrashFile.js';
 import { MiEmoji } from '@/models/Emoji.js';
 import { MiFollowing } from '@/models/Following.js';
 import { MiFollowRequest } from '@/models/FollowRequest.js';
@@ -277,6 +278,7 @@ export const entities = [
 	MiGalleryLike,
 	MiDriveFile,
 	MiDriveFolder,
+	MiDriveTrashFile,
 	MiPoll,
 	MiPollVote,
 	MiEmoji,

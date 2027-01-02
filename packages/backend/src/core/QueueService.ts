@@ -90,6 +90,10 @@ const REPEATABLE_SYSTEM_JOB_DEF = [{
 	// 10分ごとに期限切れチャットメッセージを削除
 	pattern: '*/10 * * * *',
 }, {
+	name: 'purgeDriveTrash',
+	// 毎時15分に、30日を過ぎたゴミ箱のファイルを削除
+	pattern: '15 * * * *',
+}, {
 	name: 'cleanExpiredChatStatuses',
 	// 毎分、期限切れの一言の写真・動画をファイルごと消す
 	pattern: '* * * * *',
@@ -293,6 +297,20 @@ export class QueueService {
 	@bindThis
 	public async clearAnnouncementArchive(announcementId: MiAnnouncement['id'], autoArchiveAt: Date): Promise<void> {
 		await this.systemQueue.remove(this.announcementArchiveJobId(announcementId, autoArchiveAt));
+	}
+
+	@bindThis
+	public createCloudflarePurgeJob(urls: string[]) {
+		// 10 秒から倍々で 8 回(合計で約 20 分)
+		return this.systemQueue.add('cloudflarePurge', { urls }, {
+			attempts: 8,
+			backoff: { type: 'exponential', delay: 10 * 1000 },
+			removeOnComplete: true,
+			removeOnFail: {
+				age: 3600 * 24 * 7,
+				count: 100,
+			},
+		});
 	}
 
 	@bindThis
