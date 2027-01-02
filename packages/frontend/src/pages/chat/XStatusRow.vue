@@ -4,13 +4,12 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div :class="$style.root">
+<div :class="$style.root" data-status-row>
 	<div :class="$style.item">
-		<button v-if="latestMine" class="_button" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: i18n.ts._chatStatus.me })" @click="view($i, mine, true)">
+		<button v-if="latestMine" class="_button" :class="$style.view" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: i18n.ts._chatStatus.me })" @click="view($i, mine, true)">
 			<XStatusBubble :entry="latestMine"/>
 		</button>
-		<button v-else class="_button" :class="[$style.bubble, $style.empty]" @click="compose"><i class="ti ti-camera"></i><span>{{ i18n.ts._chatStatus.add }}</span></button>
-		<span :class="$style.dot"></span>
+		<button v-else class="_button" :class="$style.view" @click="compose"><span :class="$style.empty">{{ i18n.ts._chatStatus.add }}</span></button>
 		<button class="_button" :aria-label="i18n.ts._chatStatus.add" @click="compose">
 			<MkAvatar :class="$style.avatar" :user="$i" :link="false" :preview="false"/>
 		</button>
@@ -18,7 +17,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</div>
 	<button v-for="f in withStatus" :key="f.user.id" class="_button" :class="$style.item" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: f.user.name ?? f.user.username })" @click="view(f.user, f.statuses, false)">
 		<XStatusBubble :entry="f.statuses.at(-1)!"/>
-		<span :class="$style.dot"></span>
 		<MkAvatar :class="$style.avatar" :user="f.user" indicator :link="false" :preview="false"/>
 		<span :class="$style.name">{{ f.user.name ?? f.user.username }}</span>
 	</button>
@@ -90,7 +88,7 @@ onUnmounted(stop);
 <style lang="scss" module>
 .root {
 	display: flex;
-	gap: 5px;
+	gap: 8px;
 	overflow-x: auto;
 	padding: 4px 0;
 	-webkit-user-select: none;
@@ -103,9 +101,9 @@ onUnmounted(stop);
 	flex: none;
 	flex-direction: column;
 	align-items: center;
-	gap: 4px;
-	width: 94px;
-	font-size: 13px;
+	gap: 5px;
+	width: 76px;
+	font-size: 11px;
 	text-align: center;
 
 	&:hover {
@@ -113,35 +111,36 @@ onUnmounted(stop);
 	}
 }
 
-.bubble {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 2px;
-	box-sizing: border-box;
-	width: 90px;
-	height: 54px;
-	border-radius: 16px;
-	background: var(--MI_THEME-panel);
-	font-size: 12px;
-	font-weight: bold;
+// 見た目は小さいまま、上下の空きの分だけ押せる範囲を広げる(下のアイコンには重ねない)
+.view {
+	position: relative;
+	max-width: 100%;
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: -4px 0 -5px;
+	}
 }
 
+// 寸法は XStatusBubble の吹き出しと同じにする
 .empty {
-	border: dashed 1.5px var(--MI_THEME-accent);
-}
-
-.dot {
-	width: 6px;
-	height: 6px;
+	display: block;
+	box-sizing: border-box;
+	max-width: 100%;
+	overflow: clip;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding: 3px 8px;
+	border: dashed 1px var(--MI_THEME-accent);
 	border-radius: 999px;
-	background: var(--MI_THEME-divider);
+	background: var(--MI_THEME-panel);
+	font-size: 10px;
 }
 
 .avatar {
-	width: 62px;
-	height: 62px;
+	width: 48px;
+	height: 48px;
 }
 
 .name {
