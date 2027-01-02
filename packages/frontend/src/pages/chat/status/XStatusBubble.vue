@@ -18,16 +18,19 @@ defineProps<{ entry: StatusEntry }>();
 </script>
 
 <style lang="scss" module>
-// 大きさは写真・動画を入れる前の一言の吹き出し(文字 1 行の丸い形)
+// 幅 76px、文字は 2 行まで。短い一言も同じ高さにして、横に並んだアイコンの位置をそろえる
 .bubble {
 	position: relative;
-	display: block;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 	box-sizing: border-box;
+	height: 36px;
 	max-width: 76px;
 	overflow: hidden;
-	padding: 3px 8px;
+	padding: 0 6px;
 	border: solid 1px transparent;
-	border-radius: 999px;
+	border-radius: 14px;
 	background: var(--MI_THEME-panel);
 	font-size: 10px;
 	// iOS で角丸の中の動画がはみ出ないようにする
@@ -54,10 +57,15 @@ defineProps<{ entry: StatusEntry }>();
 
 .text {
 	position: relative;
-	display: block;
-	overflow: clip;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	// 区切りの無い長い英単語も 2 行に分ける
+	overflow-wrap: anywhere;
+	// 行の高さを文字より大きくして、「j」などの下端を欠けさせない
+	line-height: 14px;
 	text-align: center;
 }
 </style>

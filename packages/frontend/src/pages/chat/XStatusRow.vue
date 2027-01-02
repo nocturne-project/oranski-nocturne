@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div :class="$style.root" data-status-row>
+<div :class="$style.root" data-status-row="2">
 	<div :class="$style.item">
 		<button v-if="latestMine" class="_button" :class="$style.view" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: i18n.ts._chatStatus.me })" @click="view($i, mine, true)">
 			<XStatusBubble :entry="latestMine"/>
@@ -125,15 +125,17 @@ onUnmounted(stop);
 
 // 寸法は XStatusBubble の吹き出しと同じにする
 .empty {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	box-sizing: border-box;
+	height: 36px;
 	max-width: 100%;
 	overflow: clip;
-	text-overflow: ellipsis;
 	white-space: nowrap;
-	padding: 3px 8px;
+	padding: 0 6px;
 	border: dashed 1px var(--MI_THEME-accent);
-	border-radius: 999px;
+	border-radius: 14px;
 	background: var(--MI_THEME-panel);
 	font-size: 10px;
 }
@@ -145,6 +147,7 @@ onUnmounted(stop);
 
 .name {
 	max-width: 100%;
+	line-height: 1.4;
 	overflow: clip;
 	text-overflow: ellipsis;
 	white-space: nowrap;

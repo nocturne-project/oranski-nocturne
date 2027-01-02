@@ -16,6 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<label :class="$style.label" for="chat-status-text">{{ i18n.ts._chatStatus.status }}</label>
 			<input id="chat-status-text" ref="textInput" v-model="text" :class="$style.input" type="text" maxlength="30" autocomplete="off" enterkeyhint="done">
 			<div v-if="needText" :class="$style.warn" role="alert">{{ i18n.ts._chatStatus.enterStatusFirst }}</div>
+			<!-- 文字だけで投稿できると分かるように、入力欄のすぐ下にいつも出す -->
+			<button class="_button" type="submit" :class="$style.primary" :disabled="text.trim() === '' || busy || reading" data-status-post>{{ i18n.ts._chatStatus.post }}</button>
 			<div v-if="current.length > 0" :class="$style.currentList">
 				<span :class="$style.label">{{ i18n.ts._chatStatus.current }}</span>
 				<div :class="$style.currentRow">
@@ -25,8 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					</span>
 				</div>
 			</div>
-			<button v-if="text.trim() !== ''" class="_button" type="submit" :class="$style.secondary" :disabled="busy || reading">{{ i18n.ts._chatStatus.post }}</button>
-			<button class="_button" type="button" :class="$style.primary" :disabled="reading" @click="openCamera"><i class="ti ti-camera"></i> {{ i18n.ts._chatStatus.shootPhotoOrVideo }}</button>
+			<button class="_button" type="button" :class="$style.secondary" :disabled="reading" @click="openCamera"><i class="ti ti-camera"></i> {{ i18n.ts._chatStatus.shootPhotoOrVideo }}</button>
 			<button class="_button" type="button" :class="$style.secondary" :disabled="reading" @click="openLibrary"><i class="ti ti-photo"></i> {{ i18n.ts._chatStatus.chooseRecent }}</button>
 			<div :class="$style.footer">
 				<span>{{ i18n.ts._chatStatus.mediaOptional }}</span>
@@ -52,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 				<div :class="$style.mini">
 					<video v-if="picked.type === 'video'" :class="$style.miniMedia" :src="picked.url" autoplay muted playsinline @timeupdate="loopSelection" @ended="restartSelection"></video>
 					<img v-else :class="$style.miniMedia" :src="picked.url" alt="">
-					<span :class="$style.miniText">{{ text.trim() }}</span>
+					<span :class="$style.miniText"><span>{{ text.trim() }}</span></span>
 				</div>
 				<div>
 					<div :class="$style.sub">{{ i18n.ts._chatStatus.looksLikeThis }}</div>
@@ -432,6 +433,10 @@ onUnmounted(() => {
 	background: var(--MI_THEME-accent);
 	color: var(--MI_THEME-fgOnAccent);
 	font-size: 16px;
+
+	&:disabled {
+		opacity: 0.4;
+	}
 }
 
 .secondary {
@@ -521,9 +526,9 @@ onUnmounted(() => {
 	position: relative;
 	flex: none;
 	width: 76px;
-	height: 22px;
+	height: 36px;
 	overflow: hidden;
-	border-radius: 999px;
+	border-radius: 14px;
 	isolation: isolate;
 	transform: translateZ(0);
 }
@@ -537,16 +542,24 @@ onUnmounted(() => {
 .miniText {
 	position: absolute;
 	inset: 0;
-	display: block;
-	overflow: clip;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	padding: 0 9px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 0 7px;
 	text-align: center;
 	background: rgba(12, 6, 24, 0.3);
 	color: #fff;
 	font-size: 10px;
-	line-height: 22px;
+	line-height: 14px;
+
+	> span {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
 }
 
 .sub {
