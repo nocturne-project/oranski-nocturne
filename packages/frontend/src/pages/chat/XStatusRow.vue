@@ -5,57 +5,92 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <template>
 <div :class="$style.root">
-	<button class="_button" :class="$style.item" @click="editStatus">
-		<span :class="[$style.bubble, { [$style.empty]: !myStatus }]">{{ myStatus || '一言を追加' }}</span>
-		<MkAvatar :class="$style.avatar" :user="$i" :link="false" :preview="false"/>
-		<span :class="$style.name">自分</span>
-	</button>
-	<MkA v-for="f in withStatus" :key="f.user.id" :class="$style.item" :to="`/chat/profile/${f.user.id}`">
-		<span :class="$style.bubble">{{ f.status }}</span>
+	<div :class="$style.item">
+		<button v-if="latestMine" class="_button" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: i18n.ts._chatStatus.me })" @click="view($i, mine, true)">
+			<XStatusBubble :entry="latestMine"/>
+		</button>
+		<button v-else class="_button" :class="[$style.bubble, $style.empty]" @click="compose"><i class="ti ti-camera"></i><span>{{ i18n.ts._chatStatus.add }}</span></button>
+		<span :class="$style.dot"></span>
+		<button class="_button" :aria-label="i18n.ts._chatStatus.add" @click="compose">
+			<MkAvatar :class="$style.avatar" :user="$i" :link="false" :preview="false"/>
+		</button>
+		<span :class="$style.name">{{ i18n.ts._chatStatus.me }}</span>
+	</div>
+	<button v-for="f in withStatus" :key="f.user.id" class="_button" :class="$style.item" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: f.user.name ?? f.user.username })" @click="view(f.user, f.statuses, false)">
+		<XStatusBubble :entry="f.statuses.at(-1)!"/>
+		<span :class="$style.dot"></span>
 		<MkAvatar :class="$style.avatar" :user="f.user" indicator :link="false" :preview="false"/>
 		<span :class="$style.name">{{ f.user.name ?? f.user.username }}</span>
-	</MkA>
+	</button>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onActivated, onMounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue';
 import * as Misskey from 'misskey-js';
+import XStatusBubble from './status/XStatusBubble.vue';
+import type { StatusEntry } from './status/status-media.js';
 import { ensureSignin } from '@/i.js';
+import { i18n } from '@/i18n.js';
 import { misskeyApi } from '@/utility/misskey-api.js';
 import * as os from '@/os.js';
 
 const $i = ensureSignin();
 
-const myStatus = ref<string | null>(null);
-const friends = ref<{ user: Misskey.entities.UserLite; status: string | null }[]>([]);
-const withStatus = computed(() => friends.value.filter(f => f.status));
+type Friend = { user: Misskey.entities.UserLite; statuses: StatusEntry[] };
+
+const mine = ref<StatusEntry[]>([]);
+const friends = ref<Friend[]>([]);
+const latestMine = computed(() => mine.value.at(-1));
+const withStatus = computed(() => friends.value.filter(f => f.statuses.length > 0));
 
 async function load() {
 	const res = await misskeyApi('chat/friends' as any, { limit: 200 } as any) as any;
-	myStatus.value = res.myStatus;
+	mine.value = res.myStatuses;
 	friends.value = res.friends;
 }
 
-async function editStatus() {
-	const { canceled, result } = await os.inputText({
-		title: '一言(24時間で消えます)',
-		default: myStatus.value ?? '',
-		maxLength: 30,
+function compose() {
+	const { dispose } = os.popup(defineAsyncComponent(() => import('./status/XStatusCompose.vue')), { current: mine.value }, {
+		posted: () => { load(); },
+		closed: () => dispose(),
 	});
-	if (canceled) return;
-	await os.apiWithDialog('chat/profile/update' as any, { status: result ?? '' } as any);
-	await load();
 }
 
-onMounted(load);
-onActivated(load);
+function view(user: Misskey.entities.UserLite, entries: StatusEntry[], own: boolean) {
+	const { dispose } = os.popup(defineAsyncComponent(() => import('./status/XStatusViewer.vue')), {
+		user,
+		entries,
+		own,
+	}, {
+		changed: () => { load(); },
+		closed: () => dispose(),
+	});
+}
+
+// 開いたままでも、期限が過ぎたものは取り直して消す
+let timer: number | null = null;
+
+function start() {
+	load();
+	if (timer == null) timer = window.setInterval(() => { if (window.document.visibilityState === 'visible') load(); }, 60_000);
+}
+
+function stop() {
+	if (timer != null) window.clearInterval(timer);
+	timer = null;
+}
+
+onMounted(start);
+onActivated(start);
+onDeactivated(stop);
+onUnmounted(stop);
 </script>
 
 <style lang="scss" module>
 .root {
 	display: flex;
-	gap: 8px;
+	gap: 5px;
 	overflow-x: auto;
 	padding: 4px 0;
 	-webkit-user-select: none;
@@ -68,31 +103,45 @@ onActivated(load);
 	flex: none;
 	flex-direction: column;
 	align-items: center;
-	gap: 5px;
-	width: 76px;
-	font-size: 11px;
+	gap: 4px;
+	width: 94px;
+	font-size: 13px;
+	text-align: center;
+
+	&:hover {
+		text-decoration: none;
+	}
 }
 
 .bubble {
-	max-width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
 	box-sizing: border-box;
-	overflow: clip;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	padding: 3px 8px;
-	border: solid 1px transparent;
-	border-radius: 999px;
+	width: 90px;
+	height: 54px;
+	border-radius: 16px;
 	background: var(--MI_THEME-panel);
-	font-size: 10px;
+	font-size: 12px;
+	font-weight: bold;
 }
 
 .empty {
-	border: dashed 1px var(--MI_THEME-accent);
+	border: dashed 1.5px var(--MI_THEME-accent);
+}
+
+.dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--MI_THEME-divider);
 }
 
 .avatar {
-	width: 48px;
-	height: 48px;
+	width: 62px;
+	height: 62px;
 }
 
 .name {

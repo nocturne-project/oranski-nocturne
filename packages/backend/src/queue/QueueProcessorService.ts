@@ -51,6 +51,7 @@ import { CleanRemoteNotesProcessorService } from './processors/CleanRemoteNotesP
 import { CloudflarePurgeService } from '@/core/CloudflarePurgeService.js';
 import { PurgeDriveTrashProcessorService } from './processors/PurgeDriveTrashProcessorService.js';
 import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpiredChatMessagesProcessorService.js';
+import { CleanExpiredChatStatusProcessorService } from './processors/CleanExpiredChatStatusProcessorService.js';
 import { QueueLoggerService } from './QueueLoggerService.js';
 import { QUEUE, baseWorkerOptions } from './const.js';
 
@@ -139,6 +140,7 @@ export class QueueProcessorService implements OnApplicationShutdown {
 		private cleanExpiredChatMessagesProcessorService: CleanExpiredChatMessagesProcessorService,
 		private purgeDriveTrashProcessorService: PurgeDriveTrashProcessorService,
 		private cloudflarePurgeService: CloudflarePurgeService,
+		private cleanExpiredChatStatusProcessorService: CleanExpiredChatStatusProcessorService,
 	) {
 		this.logger = this.queueLoggerService.logger;
 
@@ -186,6 +188,7 @@ export class QueueProcessorService implements OnApplicationShutdown {
 					case 'cleanExpiredChatMessages': return this.cleanExpiredChatMessagesProcessorService.process(job);
 					case 'purgeDriveTrash': return this.purgeDriveTrashProcessorService.process();
 					case 'cloudflarePurge': return this.cloudflarePurgeService.send((job.data as { urls: string[] }).urls);
+					case 'cleanExpiredChatStatuses': return this.cleanExpiredChatStatusProcessorService.process();
 					default: throw new Error(`unrecognized job type ${job.name} for system`);
 				}
 			};

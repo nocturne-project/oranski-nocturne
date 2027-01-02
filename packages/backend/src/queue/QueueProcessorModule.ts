@@ -46,6 +46,7 @@ import { ExportFavoritesProcessorService } from './processors/ExportFavoritesPro
 import { RelationshipProcessorService } from './processors/RelationshipProcessorService.js';
 import { PurgeDriveTrashProcessorService } from './processors/PurgeDriveTrashProcessorService.js';
 import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpiredChatMessagesProcessorService.js';
+import { CleanExpiredChatStatusProcessorService } from './processors/CleanExpiredChatStatusProcessorService.js';
 
 @Module({
 	imports: [
@@ -92,6 +93,7 @@ import { CleanExpiredChatMessagesProcessorService } from './processors/CleanExpi
 		CleanRemoteNotesProcessorService,
 		CleanExpiredChatMessagesProcessorService,
 		PurgeDriveTrashProcessorService,
+		CleanExpiredChatStatusProcessorService,
 		QueueProcessorService,
 	],
 	exports: [

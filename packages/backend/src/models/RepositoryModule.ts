@@ -142,6 +142,7 @@ import {
 	PaintChatPublish,
 	PaintChatSetting,
 	MiChatProfile,
+	MiChatStatus,
 	MiPlaylist,
 	MiPlaylistItem,
 	MiTermsVersion,
@@ -649,6 +650,12 @@ const $termsExemptUsersRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $chatStatusesRepository: Provider = {
+	provide: DI.chatStatusesRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChatStatus).extend(miRepository as MiRepository<MiChatStatus>),
+	inject: [DI.db],
+};
+
 const $chatProfilesRepository: Provider = {
 	provide: DI.chatProfilesRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChatProfile).extend(miRepository as MiRepository<MiChatProfile>),
@@ -1122,6 +1129,7 @@ const $paintChatSettingsRepository: Provider = {
 		$paintChatPublishesRepository,
 		$paintChatSettingsRepository,
 		$chatProfilesRepository,
+		$chatStatusesRepository,
 		$playlistsRepository,
 		$playlistItemsRepository,
 		$termsVersionsRepository,
@@ -1263,6 +1271,7 @@ const $paintChatSettingsRepository: Provider = {
 		$paintChatPublishesRepository,
 		$paintChatSettingsRepository,
 		$chatProfilesRepository,
+		$chatStatusesRepository,
 		$playlistsRepository,
 		$playlistItemsRepository,
 		$termsVersionsRepository,

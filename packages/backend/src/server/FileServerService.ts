@@ -7,7 +7,7 @@ import * as fs from 'node:fs';
 import { resolve } from 'node:path';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Config } from '@/config.js';
-import type { DriveFilesRepository, DriveTrashFilesRepository } from '@/models/_.js';
+import type { DriveFilesRepository, DriveTrashFilesRepository, UsersRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
 import { StatusError } from '@/misc/status-error.js';
 import type Logger from '@/logger.js';
@@ -18,7 +18,9 @@ import { ImageProcessingService } from '@/core/ImageProcessingService.js';
 import { VideoProcessingService } from '@/core/VideoProcessingService.js';
 import { LoggerService } from '@/core/LoggerService.js';
 import { bindThis } from '@/decorators.js';
+import { ChatStatusService, CHAT_STATUS_MEDIA_MIME } from '@/core/ChatStatusService.js';
 import { handleRequestRedirectToOmitSearch } from '@/misc/fastify-hook-handlers.js';
+import { handleRangeRequest } from './file/FileServerUtils.js';
 import { FileServerDriveHandler } from './file/FileServerDriveHandler.js';
 import { FileServerDriveTrashHandler } from './file/FileServerDriveTrashHandler.js';
 import { FileServerFileResolver } from './file/FileServerFileResolver.js';
@@ -45,6 +47,10 @@ export class FileServerService {
 		@Inject(DI.driveFilesRepository)
 		private driveFilesRepository: DriveFilesRepository,
 
+		@Inject(DI.usersRepository)
+		private usersRepository: UsersRepository,
+
+		private chatStatusService: ChatStatusService,
 		private fileInfoService: FileInfoService,
 		private downloadService: DownloadService,
 		private imageProcessingService: ImageProcessingService,
@@ -110,6 +116,16 @@ export class FileServerService {
 			done();
 		});
 
+		// チャットの一言の写真・動画。ドライブを通さず、期限内だけ返す(CDN に残さない)
+		fastify.get<{ Params: { key: string; } }>('/chat-status-media/:key', async (request, reply) => {
+			return await this.sendChatStatusMedia(request, reply)
+				.catch(err => {
+					this.logger.error(`${err}`);
+					reply.header('Cache-Control', 'no-store');
+					return reply.code(500).send();
+				});
+		});
+
 		fastify.get<{
 			Params: { url: string; };
 			Querystring: { url?: string; };
@@ -119,6 +135,30 @@ export class FileServerService {
 		});
 
 		done();
+	}
+
+	@bindThis
+	private async sendChatStatusMedia(request: FastifyRequest<{ Params: { key: string } }>, reply: FastifyReply) {
+		const media = await this.chatStatusService.findAliveByKey(request.params.key);
+		const alive = media?.accessKey != null && await this.usersRepository.existsBy({ id: media.userId, isSuspended: false, isDeleted: false });
+		const path = alive ? this.chatStatusService.resolvePath(media.accessKey!) : null;
+		const size = path == null ? null : await fs.promises.stat(path).then(s => s.size, () => null);
+		if (media == null || path == null || size == null) {
+			reply.header('Cache-Control', 'no-store');
+			return reply.code(404).send();
+		}
+
+		const maxAge = Math.max(0, Math.min(3600, Math.floor((media.expiresAt.getTime() - Date.now()) / 1000)));
+		reply.header('Content-Type', CHAT_STATUS_MEDIA_MIME[media.type!]);
+		reply.header('Cache-Control', `private, max-age=${maxAge}`);
+		reply.header('X-Content-Type-Options', 'nosniff');
+
+		// 範囲の指定がおかしいものは、指定なしとして全体を返す
+		const m = request.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+		const start = m == null ? null : Number(m[1]);
+		const end = m == null || m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+		const range = start != null && start <= end ? `bytes=${start}-${end}` : undefined;
+		return reply.send(handleRangeRequest(reply, range, size, path));
 	}
 
 	@bindThis
