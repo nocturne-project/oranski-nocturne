@@ -143,6 +143,8 @@ import {
 	PaintChatSetting,
 	MiChatProfile,
 	MiChatStatus,
+	MiChatStatusReaction,
+	MiChatStatusComment,
 	MiPlaylist,
 	MiPlaylistItem,
 	MiTermsVersion,
@@ -656,6 +658,18 @@ const $chatStatusesRepository: Provider = {
 	inject: [DI.db],
 };
 
+const $chatStatusReactionsRepository: Provider = {
+	provide: DI.chatStatusReactionsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChatStatusReaction).extend(miRepository as MiRepository<MiChatStatusReaction>),
+	inject: [DI.db],
+};
+
+const $chatStatusCommentsRepository: Provider = {
+	provide: DI.chatStatusCommentsRepository,
+	useFactory: (db: DataSource) => db.getRepository(MiChatStatusComment).extend(miRepository as MiRepository<MiChatStatusComment>),
+	inject: [DI.db],
+};
+
 const $chatProfilesRepository: Provider = {
 	provide: DI.chatProfilesRepository,
 	useFactory: (db: DataSource) => db.getRepository(MiChatProfile).extend(miRepository as MiRepository<MiChatProfile>),
@@ -1130,6 +1144,8 @@ const $paintChatSettingsRepository: Provider = {
 		$paintChatSettingsRepository,
 		$chatProfilesRepository,
 		$chatStatusesRepository,
+		$chatStatusReactionsRepository,
+		$chatStatusCommentsRepository,
 		$playlistsRepository,
 		$playlistItemsRepository,
 		$termsVersionsRepository,
@@ -1272,6 +1288,8 @@ const $paintChatSettingsRepository: Provider = {
 		$paintChatSettingsRepository,
 		$chatProfilesRepository,
 		$chatStatusesRepository,
+		$chatStatusReactionsRepository,
+		$chatStatusCommentsRepository,
 		$playlistsRepository,
 		$playlistItemsRepository,
 		$termsVersionsRepository,

@@ -97,6 +97,8 @@ export const DI = {
 	reversiGamesRepository: Symbol('reversiGamesRepository'),
 	chatProfilesRepository: Symbol('chatProfilesRepository'),
 	chatStatusesRepository: Symbol('chatStatusesRepository'),
+	chatStatusReactionsRepository: Symbol('chatStatusReactionsRepository'),
+	chatStatusCommentsRepository: Symbol('chatStatusCommentsRepository'),
 	playlistsRepository: Symbol('playlistsRepository'),
 	playlistItemsRepository: Symbol('playlistItemsRepository'),
 	noteDraftsRepository: Symbol('noteDraftsRepository'),

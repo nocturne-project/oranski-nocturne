@@ -4,32 +4,38 @@ SPDX-License-Identifier: AGPL-3.0-only
 -->
 
 <template>
-<div :class="$style.root" :style="{ zIndex }" role="dialog" aria-modal="true" @click.self="emit('closed')">
+<div :class="[$style.root, { [$style.typing]: typing }]" :style="[{ zIndex }, viewport]" role="dialog" aria-modal="true" @click.self="emit('closed')">
+	<div v-if="entry" :class="$style.head">
+		<component :is="own ? 'div' : MkA" :class="$style.person" v-bind="own ? {} : { to: `/chat/profile/${user.id}` }" @click="own ? undefined : emit('closed')">
+			<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
+			<div :class="$style.who">
+				<div :class="$style.name">{{ own ? i18n.ts._chatStatus.me : user.name ?? user.username }}</div>
+				<div :class="$style.date">{{ chatDateTime(postedAt(entry).toISOString()) }}</div>
+			</div>
+		</component>
+		<button v-if="own" class="_button" :class="$style.iconButton" :aria-label="i18n.ts._chatStatus.deleteThis" :disabled="busy" @click="remove"><i class="ti ti-trash"></i></button>
+		<button class="_button" :class="$style.iconButton" :aria-label="i18n.ts.close" @click="emit('closed')"><i class="ti ti-x"></i></button>
+	</div>
 	<div :class="[$style.dots, { [$style.many]: list.length > 16 }]" role="img" :aria-label="i18n.tsx._chatStatus.position({ total: list.length, n: index + 1 })">
 		<span v-for="(e, i) in list" :key="e.id" :class="[$style.dot, { [$style.current]: i === index }]"></span>
 	</div>
-	<div v-if="entry" :class="$style.card" @pointerdown="onDown" @pointerup="onUp">
+	<div v-if="entry" :class="$style.card" data-status-card @pointerdown="onDown" @pointerup="onUp">
 		<video v-if="entry.media?.type === 'video'" :key="entry.media.url" :class="$style.media" :src="entry.media.url" autoplay muted loop playsinline></video>
 		<img v-else-if="entry.media" :key="entry.media.url" :class="$style.media" :src="entry.media.url" alt="">
-		<span v-if="entry.media" :class="$style.shade"></span>
 		<div :class="$style.text">{{ entry.text }}</div>
 		<button class="_button" :class="[$style.zone, $style.prev]" :aria-label="i18n.ts._chatStatus.older" :disabled="index === 0" @click="tap(-1)"></button>
 		<button class="_button" :class="[$style.zone, $style.next]" :aria-label="i18n.ts._chatStatus.newer" :disabled="index === list.length - 1" @click="tap(1)"></button>
-		<div :class="$style.head">
-			<component :is="own ? 'div' : MkA" :class="$style.person" v-bind="own ? {} : { to: `/chat/profile/${user.id}` }" @click="own ? undefined : emit('closed')">
-				<MkAvatar :class="$style.avatar" :user="user" :link="false" :preview="false"/>
-				<div :class="$style.who">
-					<div :class="$style.name">{{ own ? i18n.ts._chatStatus.me : user.name ?? user.username }}</div>
-					<div :class="$style.date">{{ chatDateTime(postedAt(entry).toISOString()) }}</div>
-				</div>
-			</component>
-			<button v-if="own" class="_button" :class="$style.iconButton" :aria-label="i18n.ts._chatStatus.deleteThis" :disabled="busy" @click="remove"><i class="ti ti-trash"></i></button>
-			<button class="_button" :class="$style.iconButton" :aria-label="i18n.ts.close" @click="emit('closed')"><i class="ti ti-x"></i></button>
-		</div>
-		<div :class="$style.remain" :aria-label="i18n.tsx._chatStatus.remainingAria({ h: hours, m: minutes })">
-			<span>{{ i18n.tsx._chatStatus.remaining({ h: hours, m: minutes }) }}</span>
-			<span>{{ i18n.ts._chatStatus.disappearsIn24h }}</span>
-		</div>
+	</div>
+	<XStatusResponses v-if="own && entry" :key="`own-${entry.id}`" :data="interactions" @leave="emit('closed')"/>
+	<XStatusReply v-else-if="entry" :key="`reply-${entry.id}`" :statusId="entry.id" :user="user" :data="interactions" @changed="onChanged" @typing="onTyping" @leave="emit('closed')"/>
+	<div v-if="entry" :class="$style.remain" role="group" :aria-label="i18n.tsx._chatStatus.remainingAria({ h: hours, m: minutes })">
+		<svg :class="$style.ring" viewBox="0 0 36 36" aria-hidden="true">
+			<circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+			<circle cx="18" cy="18" r="15" fill="none" stroke="#8f73ad" stroke-width="3" pathLength="100" :stroke-dasharray="`${ratio} 100`" transform="rotate(-90 18 18)"/>
+			<text x="18" y="21.5" text-anchor="middle" font-size="9" fill="currentColor">24h</text>
+		</svg>
+		<span :class="$style.remainText">{{ i18n.tsx._chatStatus.remaining({ h: hours, m: minutes }) }}</span>
+		<span :class="$style.until">{{ i18n.tsx._chatStatus.disappearsAtTime({ time: chatDateTime(entry.expiresAt) }) }}</span>
 	</div>
 	<div :class="$style.strip">
 		<div :class="$style.thumbs">
@@ -50,11 +56,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import * as Misskey from 'misskey-js';
 import { STATUS_LIFETIME_MS, postedAt, shortTime } from './status-media.js';
-import type { StatusEntry } from './status-media.js';
+import type { StatusEntry, StatusInteractions } from './status-media.js';
+import XStatusReply from './XStatusReply.vue';
+import XStatusResponses from './XStatusResponses.vue';
 import { chatDateTime } from '../chat-util.js';
 import MkA from '@/components/global/MkA.vue';
 import { i18n } from '@/i18n.js';
 import * as os from '@/os.js';
+import { misskeyApi } from '@/utility/misskey-api.js';
 
 const props = defineProps<{
 	user: Misskey.entities.UserLite;
@@ -78,6 +87,52 @@ const entry = computed(() => list.value[index.value]);
 const remain = computed(() => Math.max(0, new Date(entry.value?.expiresAt ?? 0).getTime() - now.value));
 const hours = computed(() => Math.floor(remain.value / 3600000));
 const minutes = computed(() => Math.floor(remain.value / 60000) % 60);
+const ratio = computed(() => Math.min(100, remain.value / STATUS_LIFETIME_MS * 100));
+
+const interactions = ref<StatusInteractions | null>(null);
+
+async function loadInteractions() {
+	const id = entry.value?.id;
+	if (id == null) return;
+	// 消えた一言などは、欄を出さないだけにする
+	const res = await misskeyApi('chat/status/interactions' as any, { statusId: id } as any).catch(() => null) as StatusInteractions | null;
+	if (entry.value?.id === id) interactions.value = res;
+}
+
+watch(() => entry.value?.id, () => {
+	interactions.value = null;
+	loadInteractions();
+}, { immediate: true });
+
+function onChanged() {
+	loadInteractions();
+	emit('changed');
+}
+
+// コメントを書いている間は、キーボードで隠れないように見えている範囲に合わせる。
+// 通知が来ないキーボードがあるので、入力中は測り続ける
+const typing = ref(false);
+const viewport = ref<{ top?: string; height?: string; bottom?: string }>({});
+let viewportTimer: number | null = null;
+
+function fit() {
+	const vv = window.visualViewport;
+	if (vv == null) return;
+	viewport.value = { top: `${vv.offsetTop}px`, height: `${vv.height}px`, bottom: 'auto' };
+}
+
+function onTyping(value: boolean) {
+	typing.value = value;
+	if (viewportTimer != null) window.clearInterval(viewportTimer);
+	viewportTimer = null;
+	if (value) {
+		fit();
+		viewportTimer = window.setInterval(fit, 250);
+	} else {
+		viewport.value = {};
+		window.scrollTo(0, 0);
+	}
+}
 
 const thumbs: Element[] = [];
 
@@ -134,6 +189,7 @@ async function remove() {
 }
 
 const onKey = (ev: KeyboardEvent) => {
+	if (ev.target instanceof HTMLInputElement) return;
 	if (ev.key === 'Escape') emit('closed');
 	if (ev.key === 'ArrowLeft') move(-1);
 	if (ev.key === 'ArrowRight') move(1);
@@ -159,6 +215,7 @@ onMounted(() => {
 onUnmounted(() => {
 	window.removeEventListener('keydown', onKey);
 	window.clearInterval(timer);
+	if (viewportTimer != null) window.clearInterval(viewportTimer);
 });
 </script>
 
@@ -170,14 +227,27 @@ onUnmounted(() => {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 14px;
+	gap: 9px;
+	box-sizing: border-box;
 	padding: max(12px, env(safe-area-inset-top)) 24px max(12px, env(safe-area-inset-bottom));
-	background: rgba(10, 4, 20, 0.88);
+	background: rgba(14, 6, 26, 0.96);
 	color: #fff;
 	touch-action: manipulation;
 	-webkit-user-select: none;
 	user-select: none;
 	-webkit-touch-callout: none;
+}
+
+// キーボードが出ている間は、下の余白と一覧を外して写真を縮める
+.typing {
+	padding-top: max(6px, env(safe-area-inset-top));
+	padding-bottom: 6px;
+
+	> .dots,
+	> .remain,
+	> .strip {
+		display: none;
+	}
 }
 
 .dots {
@@ -209,11 +279,11 @@ onUnmounted(() => {
 
 .card {
 	position: relative;
-	flex: 0 1 608px;
+	flex: 0 1 470px;
 	min-height: 0;
 	width: min(100%, 342px);
 	overflow: hidden;
-	border-radius: 28px;
+	border-radius: 24px;
 	// 文字だけの一言の背景
 	background: linear-gradient(160deg, #3a2560, #1e1232);
 	isolation: isolate;
@@ -229,15 +299,9 @@ onUnmounted(() => {
 	pointer-events: none;
 }
 
-.shade {
-	position: absolute;
-	inset: 0;
-	background: rgba(12, 6, 24, 0.28);
-}
-
 .text {
 	position: absolute;
-	top: 44%;
+	top: 40%;
 	left: 18px;
 	right: 18px;
 	transform: translateY(-50%);
@@ -250,8 +314,8 @@ onUnmounted(() => {
 
 .zone {
 	position: absolute;
-	top: 84px;
-	bottom: 76px;
+	top: 0;
+	bottom: 0;
 	width: 38%;
 }
 
@@ -264,15 +328,11 @@ onUnmounted(() => {
 }
 
 .head {
-	position: absolute;
-	top: 12px;
-	left: 0;
-	right: 0;
 	display: flex;
+	flex: none;
 	align-items: center;
-	gap: 10px;
-	padding: 10px 14px;
-	background: rgba(12, 6, 24, 0.6);
+	gap: 8px;
+	width: min(100%, 342px);
 }
 
 .person {
@@ -289,8 +349,8 @@ onUnmounted(() => {
 }
 
 .avatar {
-	width: 40px;
-	height: 40px;
+	width: 32px;
+	height: 32px;
 }
 
 .who {
@@ -302,12 +362,14 @@ onUnmounted(() => {
 	overflow: clip;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font-size: 15px;
-	font-weight: bold;
+	font-size: 13px;
+	line-height: 1.4;
 }
 
 .date {
-	font-size: 12px;
+	font-size: 11px;
+	line-height: 1.4;
+	color: #a79db8;
 }
 
 .iconButton {
@@ -315,21 +377,34 @@ onUnmounted(() => {
 	width: 44px;
 	height: 44px;
 	text-align: center;
-	color: #fff;
-	font-size: 20px;
+	color: #b9aec8;
+	font-size: 18px;
 }
 
 .remain {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	right: 0;
 	display: flex;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 10px 18px 14px;
-	background: rgba(12, 6, 24, 0.72);
-	font-size: 12px;
+	flex: none;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: min(100%, 342px);
+	padding: 0 4px;
+	color: #a79db8;
+}
+
+.ring {
+	flex: none;
+	width: 36px;
+	height: 36px;
+}
+
+.remainText {
+	flex: 1;
+	font-size: 13px;
+}
+
+.until {
+	font-size: 11px;
 }
 
 .strip {
@@ -359,10 +434,10 @@ onUnmounted(() => {
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	width: 56px;
-	height: 70px;
+	width: 52px;
+	height: 66px;
 	overflow: hidden;
-	border: solid 3px transparent;
+	border: solid 3px #3d2a66;
 	border-radius: 12px;
 	background: linear-gradient(160deg, #3a2560, #1e1232);
 	isolation: isolate;

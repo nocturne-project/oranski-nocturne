@@ -84,6 +84,7 @@ import { FanoutTimelineService } from './FanoutTimelineService.js';
 import { ChannelFollowingService } from './ChannelFollowingService.js';
 import { ChatService } from './ChatService.js';
 import { ChatStatusService } from './ChatStatusService.js';
+import { ChatStatusInteractionService } from './ChatStatusInteractionService.js';
 import { RegistryApiService } from './RegistryApiService.js';
 import { ReversiService } from './ReversiService.js';
 import { NoqestionService } from './NoqestionService.js';
@@ -245,6 +246,7 @@ const $ChannelFollowingService: Provider = { provide: 'ChannelFollowingService',
 const $ChannelMutingService: Provider = { provide: 'ChannelMutingService', useExisting: ChannelMutingService };
 const $ChatService: Provider = { provide: 'ChatService', useExisting: ChatService };
 const $ChatStatusService: Provider = { provide: 'ChatStatusService', useExisting: ChatStatusService };
+const $ChatStatusInteractionService: Provider = { provide: 'ChatStatusInteractionService', useExisting: ChatStatusInteractionService };
 const $RegistryApiService: Provider = { provide: 'RegistryApiService', useExisting: RegistryApiService };
 const $ReversiService: Provider = { provide: 'ReversiService', useExisting: ReversiService };
 const $NoqestionService: Provider = { provide: 'NoqestionService', useExisting: NoqestionService };
@@ -407,6 +409,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		ChannelMutingService,
 		ChatService,
 		ChatStatusService,
+		ChatStatusInteractionService,
 		RegistryApiService,
 		ReversiService,
 		PageService,
@@ -567,6 +570,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$ChannelMutingService,
 		$ChatService,
 		$ChatStatusService,
+		$ChatStatusInteractionService,
 		$RegistryApiService,
 		$ReversiService,
 		$PageService,
@@ -727,6 +731,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		ChannelMutingService,
 		ChatService,
 		ChatStatusService,
+		ChatStatusInteractionService,
 		RegistryApiService,
 		ReversiService,
 		PageService,
@@ -885,6 +890,7 @@ const $ApQuestionService: Provider = { provide: 'ApQuestionService', useExisting
 		$ChannelMutingService,
 		$ChatService,
 		$ChatStatusService,
+		$ChatStatusInteractionService,
 		$RegistryApiService,
 		$ReversiService,
 		$PageService,

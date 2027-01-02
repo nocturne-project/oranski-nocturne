@@ -15644,4 +15644,394 @@ export interface Locale extends ILocale {
          */
         "signinRequired": string;
     };
+    "_driveTrash": {
+        /**
+         * ゴミ箱
+         */
+        "title": string;
+        /**
+         * ゴミ箱に移動しました
+         */
+        "movedToTrash": string;
+        /**
+         * ゴミ箱を見る
+         */
+        "openTrash": string;
+        /**
+         * 「{name}」をゴミ箱に移動しますか？30日たつと完全に削除されます。このファイルを使った投稿やアイコンには表示されなくなります。
+         */
+        "moveConfirm": ParameterizedString<"name">;
+        /**
+         * 30日たつと完全に削除されます
+         */
+        "autoDeleteNote": string;
+        /**
+         * あと{n}日
+         */
+        "daysLeft": ParameterizedString<"n">;
+        /**
+         * 選択
+         */
+        "select": string;
+        /**
+         * 選択をやめる
+         */
+        "cancelSelect": string;
+        /**
+         * すべて選択
+         */
+        "selectAll": string;
+        /**
+         * {n}件を選択中
+         */
+        "selectedCount": ParameterizedString<"n">;
+        /**
+         * {n}件
+         */
+        "itemCount": ParameterizedString<"n">;
+        /**
+         * 復元
+         */
+        "restore": string;
+        /**
+         * まとめて復元
+         */
+        "restoreSelected": string;
+        /**
+         * 完全に削除
+         */
+        "deletePermanently": string;
+        /**
+         * 復元しますか？
+         */
+        "restoreTitle": string;
+        /**
+         * {n}件を復元しますか？
+         */
+        "restoreManyTitle": ParameterizedString<"n">;
+        /**
+         * 復元した画像は、このサーバーでは元どおり表示されます。
+         * ほかのサーバーからは見えません。
+         * それでもいいですか？
+         */
+        "restoreDescription": string;
+        /**
+         * この画像を完全に削除しますか？
+         */
+        "deleteImageTitle": string;
+        /**
+         * このファイルを完全に削除しますか？
+         */
+        "deleteFileTitle": string;
+        /**
+         * {n}件を完全に削除しますか？
+         */
+        "deleteManyTitle": ParameterizedString<"n">;
+        /**
+         * 完全に削除すると、元に戻せません。
+         */
+        "deleteDescription": string;
+        /**
+         * 復元しました
+         */
+        "restored": string;
+        /**
+         * 完全に削除しました
+         */
+        "deleted": string;
+        /**
+         * ゴミ箱は空です
+         */
+        "empty": string;
+        /**
+         * 消したファイルは30日間ここに残ります
+         */
+        "emptyDescription": string;
+        /**
+         * 削除した日
+         */
+        "deletedAt": string;
+        /**
+         * 完全に消える日
+         */
+        "expiresAt": string;
+        /**
+         * 添付していたノート
+         */
+        "attachedNotes": string;
+    };
+    "_chatStatus": {
+        /**
+         * 一言を追加
+         */
+        "add": string;
+        /**
+         * 自分
+         */
+        "me": string;
+        /**
+         * 一言
+         */
+        "status": string;
+        /**
+         * 投稿する
+         */
+        "post": string;
+        /**
+         * 投稿中…
+         */
+        "posting": string;
+        /**
+         * この一言を削除
+         */
+        "deleteThis": string;
+        /**
+         * {time}の一言
+         */
+        "entryOf": ParameterizedString<"time">;
+        /**
+         * 昨日 {time}
+         */
+        "yesterdayAt": ParameterizedString<"time">;
+        /**
+         * 今出ている一言（追加しても残ります）
+         */
+        "current": string;
+        /**
+         * この一言を削除しますか？
+         */
+        "deleteConfirm": string;
+        /**
+         * 前の一言
+         */
+        "older": string;
+        /**
+         * 次の一言
+         */
+        "newer": string;
+        /**
+         * {total}件中{n}件目
+         */
+        "position": ParameterizedString<"total" | "n">;
+        /**
+         * 先に一言を入れてください
+         */
+        "enterStatusFirst": string;
+        /**
+         * 写真・動画を撮る
+         */
+        "shootPhotoOrVideo": string;
+        /**
+         * 10分以内に撮ったものから選ぶ
+         */
+        "chooseRecent": string;
+        /**
+         * 写真・動画なしでも投稿できます
+         */
+        "mediaOptional": string;
+        /**
+         * 24時間で消えます
+         */
+        "disappearsIn24h": string;
+        /**
+         * 写真
+         */
+        "photo": string;
+        /**
+         * 動画 2秒
+         */
+        "video2s": string;
+        /**
+         * 撮影する
+         */
+        "shoot": string;
+        /**
+         * カメラを切り替える
+         */
+        "switchCamera": string;
+        /**
+         * 1回押すと2秒で止まります
+         */
+        "stopsIn2s": string;
+        /**
+         * 押すと撮影します
+         */
+        "pressToShoot": string;
+        /**
+         * カメラを使えません。このサイトにカメラの使用を許可してください。
+         */
+        "cameraUnavailable": string;
+        /**
+         * 使う2秒を選ぶ
+         */
+        "chooseSeconds": string;
+        /**
+         * 選んだ2秒がくり返し再生されます
+         */
+        "selectedLoops": string;
+        /**
+         * この2秒を使う
+         */
+        "useTheseSeconds": string;
+        /**
+         * 投稿前の確認
+         */
+        "confirmTitle": string;
+        /**
+         * 一覧ではこう見えます
+         */
+        "looksLikeThis": string;
+        /**
+         * 消える日時
+         */
+        "disappearsAt": string;
+        /**
+         * 撮り直す
+         */
+        "retake": string;
+        /**
+         * 選んだ写真
+         */
+        "selectedPhoto": string;
+        /**
+         * この写真は使えません
+         */
+        "cannotUse": string;
+        /**
+         * 撮ってから
+         */
+        "sinceShot": string;
+        /**
+         * {n}分
+         */
+        "minutes": ParameterizedString<"n">;
+        /**
+         * {n}時間
+         */
+        "hours": ParameterizedString<"n">;
+        /**
+         * {n}日
+         */
+        "days": ParameterizedString<"n">;
+        /**
+         * 使えるのは10分以内です
+         */
+        "within10min": string;
+        /**
+         * 使える時間
+         */
+        "usableTime": string;
+        /**
+         * 撮影時刻
+         */
+        "shotTime": string;
+        /**
+         * {time} いま
+         */
+        "nowAt": ParameterizedString<"time">;
+        /**
+         * 撮影は{taken}。使えるのは{from}から{to}まで
+         */
+        "timelineAria": ParameterizedString<"taken" | "from" | "to">;
+        /**
+         * 今撮る
+         */
+        "shootNow": string;
+        /**
+         * 別の写真を選ぶ
+         */
+        "chooseAnother": string;
+        /**
+         * 撮影日時が分からないものも使えません
+         */
+        "unknownDateRejected": string;
+        /**
+         * ファイルが大きすぎるか、動画が長すぎます
+         */
+        "tooLarge": string;
+        /**
+         * このファイルは使えません
+         */
+        "unsupported": string;
+        /**
+         * 投稿できませんでした
+         */
+        "failed": string;
+        /**
+         * 残り {h}時間{m}分
+         */
+        "remaining": ParameterizedString<"h" | "m">;
+        /**
+         * {time} に消えます
+         */
+        "disappearsAtTime": ParameterizedString<"time">;
+        /**
+         * {emoji}を付ける
+         */
+        "reactWith": ParameterizedString<"emoji">;
+        /**
+         * 絵文字パレットから選ぶ
+         */
+        "openPalette": string;
+        /**
+         * リアクション
+         */
+        "reactions": string;
+        /**
+         * {n}人
+         */
+        "people": ParameterizedString<"n">;
+        /**
+         * コメント
+         */
+        "comment": string;
+        /**
+         * コメント（{name}とのチャットに届きます）
+         */
+        "commentPlaceholder": ParameterizedString<"name">;
+        /**
+         * コメントを送る
+         */
+        "sendComment": string;
+        /**
+         * コメント{n}件
+         */
+        "commentsCount": ParameterizedString<"n">;
+        /**
+         * {name}とのチャットを開く
+         */
+        "openChatWith": ParameterizedString<"name">;
+        /**
+         * チャットで見る
+         */
+        "viewInChat": string;
+        /**
+         * この相手にはコメントできません
+         */
+        "cannotComment": string;
+        /**
+         * リアクションかコメントあり
+         */
+        "hasResponse": string;
+        /**
+         * あなたの一言に返信
+         */
+        "replyToYou": string;
+        /**
+         * {name}の一言に返信
+         */
+        "replyTo": ParameterizedString<"name">;
+        /**
+         * この一言は消えました
+         */
+        "disappeared": string;
+        /**
+         * 残り {h}時間{m}分、24時間で消えます
+         */
+        "remainingAria": ParameterizedString<"h" | "m">;
+        /**
+         * {name}の一言を大きく見る
+         */
+        "viewLarge": ParameterizedString<"name">;
+    };
 }

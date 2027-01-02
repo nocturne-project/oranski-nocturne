@@ -299,8 +299,13 @@ import type {
 	ChatRoomsUpdateRequest,
 	ChatRoomsUpdateResponse,
 	ChatSetSecretModeForUserRequest,
+	ChatStatusCommentRequest,
 	ChatStatusCreateRequest,
 	ChatStatusDeleteRequest,
+	ChatStatusInteractionsRequest,
+	ChatStatusInteractionsResponse,
+	ChatStatusReactRequest,
+	ChatStatusUnreactRequest,
 	ChatUnreadCountsResponse,
 	ClipsAddNoteRequest,
 	ClipsCreateRequest,
@@ -988,8 +993,12 @@ export type Endpoints = {
 	'chat/rooms/show': { req: ChatRoomsShowRequest; res: ChatRoomsShowResponse };
 	'chat/rooms/update': { req: ChatRoomsUpdateRequest; res: ChatRoomsUpdateResponse };
 	'chat/set-secret-mode-for-user': { req: ChatSetSecretModeForUserRequest; res: EmptyResponse };
+	'chat/status/comment': { req: ChatStatusCommentRequest; res: EmptyResponse };
 	'chat/status/create': { req: ChatStatusCreateRequest; res: EmptyResponse };
 	'chat/status/delete': { req: ChatStatusDeleteRequest; res: EmptyResponse };
+	'chat/status/interactions': { req: ChatStatusInteractionsRequest; res: ChatStatusInteractionsResponse };
+	'chat/status/react': { req: ChatStatusReactRequest; res: EmptyResponse };
+	'chat/status/unreact': { req: ChatStatusUnreactRequest; res: EmptyResponse };
 	'chat/unread-counts': { req: EmptyRequest; res: ChatUnreadCountsResponse };
 	'clips/add-note': { req: ClipsAddNoteRequest; res: EmptyResponse };
 	'clips/create': { req: ClipsCreateRequest; res: ClipsCreateResponse };

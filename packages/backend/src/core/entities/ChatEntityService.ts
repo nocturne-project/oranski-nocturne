@@ -5,7 +5,7 @@
 
 import { Inject, Injectable } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
-import type { MiUser, ChatMessagesRepository, MiChatMessage, ChatRoomsRepository, MiChatRoom, MiChatRoomInvitation, ChatRoomInvitationsRepository, MiChatRoomMembership, ChatRoomMembershipsRepository, DriveFilesRepository, MiDriveFile } from '@/models/_.js';
+import type { MiUser, ChatMessagesRepository, MiChatMessage, ChatRoomsRepository, MiChatRoom, MiChatRoomInvitation, ChatRoomInvitationsRepository, MiChatRoomMembership, ChatRoomMembershipsRepository, DriveFilesRepository, MiDriveFile, ChatStatusesRepository, UsersRepository, FollowingsRepository, BlockingsRepository } from '@/models/_.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import type { Packed } from '@/misc/json-schema.js';
 import type { } from '@/models/Blocking.js';
@@ -13,12 +13,13 @@ import { publicChatMeta } from '@/misc/chat-game.js';
 import { isSameConversation, replyIdOf, REPLY_TEXT_MAX, type ChatReplyPreview } from '@/misc/chat-reply.js';
 import { bindThis } from '@/decorators.js';
 import { IdService } from '@/core/IdService.js';
+import { ChatStatusService } from '@/core/ChatStatusService.js';
 import { UserEntityService } from './UserEntityService.js';
 import { DriveFileEntityService } from './DriveFileEntityService.js';
-import { In } from 'typeorm';
+import { In, MoreThan } from 'typeorm';
 
 // 内緒の会話(24 時間で消える)のメッセージは secret を付けて、画面が背景色で見分けられるようにする
-function packMeta(message: MiChatMessage, meId: string | undefined, replies: Map<string, MiChatMessage>, previews: Map<string, ChatReplyPreview>) {
+function packMeta(message: MiChatMessage, meId: string | undefined, { targets: replies, previews, quotes }: ReplyHint) {
 	const replyId = replyIdOf(message.meta);
 	const base = publicChatMeta(message.meta as any, meId);
 	let meta = base;
@@ -28,10 +29,31 @@ function packMeta(message: MiChatMessage, meId: string | undefined, replies: Map
 		// じゃんけん・アンケートは公開用の形に作り直されるので、返信先はここで付け直す
 		meta = { ...base, replyId, reply };
 	}
+	const statusId = statusIdOf(message.meta);
+	if (statusId != null) {
+		// 一言の中身は保存せず、生きている間だけ付ける。相手の一言でなければ出さない
+		const quote = quotes.get(statusId);
+		const visible = quote != null && quote.ownerId === message.toUserId && (meId === quote.ownerId || !quote.hiddenFrom.has(message.fromUserId));
+		meta = { ...meta, statusQuote: visible ? quote.quote : { ownerId: message.toUserId!, deleted: true } };
+	}
 	return message.expiresAt != null && !message.isSystemMessage ? { ...meta, secret: true } : meta;
 }
 
-type ReplyHint = { targets: Map<string, MiChatMessage>; previews: Map<string, ChatReplyPreview> };
+type StatusQuote = {
+	ownerId: string;
+	deleted: boolean;
+	statusId?: string;
+	name?: string;
+	text?: string;
+	expiresAt?: string;
+	media?: { type: 'image' | 'video'; url: string } | null;
+};
+
+type ReplyHint = { targets: Map<string, MiChatMessage>; previews: Map<string, ChatReplyPreview>; quotes: Map<string, { ownerId: string; hiddenFrom: Set<string>; quote: StatusQuote }> };
+
+function statusIdOf(meta: Record<string, any> | null | undefined): string | null {
+	return typeof meta?.statusId === 'string' ? meta.statusId : null;
+}
 
 @Injectable()
 export class ChatEntityService {
@@ -54,14 +76,59 @@ export class ChatEntityService {
 
 		@Inject(DI.driveFilesRepository)
 		private driveFilesRepository: DriveFilesRepository,
+
+		@Inject(DI.chatStatusesRepository)
+		private chatStatusesRepository: ChatStatusesRepository,
+
+		private chatStatusService: ChatStatusService,
+
+		@Inject(DI.usersRepository)
+		private usersRepository: UsersRepository,
+
+		@Inject(DI.followingsRepository)
+		private followingsRepository: FollowingsRepository,
+
+		@Inject(DI.blockingsRepository)
+		private blockingsRepository: BlockingsRepository,
 	) {
+	}
+
+	/** 引用する一言の中身。ブロック・相互フォローの解除・凍結のあとは、書いた側に中身を返さない */
+	@bindThis
+	private async packStatusQuotes(messages: MiChatMessage[]): Promise<ReplyHint['quotes']> {
+		const ids = [...new Set(messages.map(m => statusIdOf(m.meta)).filter(x => x != null))];
+		if (ids.length === 0) return new Map();
+
+		const statuses = await this.chatStatusesRepository.findBy({ id: In(ids), expiresAt: MoreThan(new Date()) });
+		const owners = new Map((await this.userEntityService.packMany([...new Set(statuses.map(s => s.userId))])).map(u => [u.id, u]));
+		return new Map(await Promise.all(statuses.map(async (status): Promise<[string, { ownerId: string; hiddenFrom: Set<string>; quote: StatusQuote }]> => {
+			const { text, expiresAt, media } = this.chatStatusService.pack(status);
+			const owner = owners.get(status.userId);
+			const repliers = [...new Set(messages.filter(m => statusIdOf(m.meta) === status.id && m.toUserId === status.userId).map(m => m.fromUserId))];
+			const hiddenFrom = new Set<string>();
+			for (const userId of repliers) {
+				if (!await this.canStillSee(userId, status.userId)) hiddenFrom.add(userId);
+			}
+			return [status.id, { ownerId: status.userId, hiddenFrom, quote: { ownerId: status.userId, deleted: false, statusId: status.id, name: owner?.name ?? owner?.username, text, expiresAt, media } }];
+		})));
+	}
+
+	@bindThis
+	private async canStillSee(userId: string, ownerId: string): Promise<boolean> {
+		const [gone, follows, blocks] = await Promise.all([
+			this.usersRepository.exists({ where: [{ id: ownerId, isSuspended: true }, { id: ownerId, isDeleted: true }] }),
+			this.followingsRepository.countBy([{ followerId: userId, followeeId: ownerId }, { followerId: ownerId, followeeId: userId }]),
+			this.blockingsRepository.countBy([{ blockerId: userId, blockeeId: ownerId }, { blockerId: ownerId, blockeeId: userId }]),
+		]);
+		return !gone && follows === 2 && blocks === 0;
 	}
 
 	/** 返信先と引用の中身をまとめて用意する。消えたメッセージは入らない */
 	@bindThis
 	private async packReplies(messages: MiChatMessage[]): Promise<ReplyHint> {
+		const quotes = await this.packStatusQuotes(messages);
 		const ids = [...new Set(messages.map(m => replyIdOf(m.meta)).filter(x => x != null))];
-		if (ids.length === 0) return { targets: new Map(), previews: new Map() };
+		if (ids.length === 0) return { targets: new Map(), previews: new Map(), quotes };
 
 		const targets = await this.chatMessagesRepository.find({
 			where: { id: In(ids) },
@@ -87,7 +154,7 @@ export class ChatEntityService {
 			}];
 		}));
 
-		return { targets: new Map(targets.map(t => [t.id, t])), previews: new Map(previews) };
+		return { targets: new Map(targets.map(t => [t.id, t])), previews: new Map(previews), quotes };
 	}
 
 	@bindThis
@@ -137,7 +204,7 @@ export class ChatEntityService {
 			reactions: reactions.filter((r): r is { user: Packed<'UserLite'>; reaction: string; } => r.user != null),
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
-			meta: packMeta(message, me?.id, replies.targets, replies.previews),
+			meta: packMeta(message, me?.id, replies),
 		};
 	}
 
@@ -221,7 +288,7 @@ export class ChatEntityService {
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
 			isPinned: message.isPinned,
-			meta: packMeta(message, options?.meId, replies.targets, replies.previews),
+			meta: packMeta(message, options?.meId, replies),
 		};
 	}
 
@@ -284,7 +351,7 @@ export class ChatEntityService {
 			reads: message.reads || [], // 既読ユーザーIDの配列
 			isSystemMessage: message.isSystemMessage,
 			isPinned: message.isPinned,
-			meta: packMeta(message, options?.meId, replies.targets, replies.previews),
+			meta: packMeta(message, options?.meId, replies),
 		};
 	}
 

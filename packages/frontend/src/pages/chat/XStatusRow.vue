@@ -7,7 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div :class="$style.root" data-status-row="2">
 	<div :class="$style.item">
 		<button v-if="latestMine" class="_button" :class="$style.view" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: i18n.ts._chatStatus.me })" @click="view($i, mine, true)">
-			<XStatusBubble :entry="latestMine"/>
+			<span :class="$style.bubbleWrap">
+				<XStatusBubble :entry="latestMine"/>
+				<i v-if="mine.some(e => e.marked)" class="ti ti-heart-filled" :class="$style.mark" role="img" :aria-label="i18n.ts._chatStatus.hasResponse"></i>
+			</span>
 		</button>
 		<button v-else class="_button" :class="$style.view" @click="compose"><span :class="$style.empty">{{ i18n.ts._chatStatus.add }}</span></button>
 		<button class="_button" :aria-label="i18n.ts._chatStatus.add" @click="compose">
@@ -16,7 +19,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<span :class="$style.name">{{ i18n.ts._chatStatus.me }}</span>
 	</div>
 	<button v-for="f in withStatus" :key="f.user.id" class="_button" :class="$style.item" :aria-label="i18n.tsx._chatStatus.viewLarge({ name: f.user.name ?? f.user.username })" @click="view(f.user, f.statuses, false)">
-		<XStatusBubble :entry="f.statuses.at(-1)!"/>
+		<span :class="$style.bubbleWrap">
+			<XStatusBubble :entry="f.statuses.at(-1)!"/>
+			<i v-if="f.statuses.some(e => e.marked)" class="ti ti-heart-filled" :class="$style.mark" role="img" :aria-label="i18n.ts._chatStatus.hasResponse"></i>
+		</span>
 		<MkAvatar :class="$style.avatar" :user="f.user" indicator :link="false" :preview="false"/>
 		<span :class="$style.name">{{ f.user.name ?? f.user.username }}</span>
 	</button>
@@ -138,6 +144,23 @@ onUnmounted(stop);
 	border-radius: 14px;
 	background: var(--MI_THEME-panel);
 	font-size: 10px;
+}
+
+.bubbleWrap {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	max-width: 100%;
+}
+
+.mark {
+	position: absolute;
+	right: -3px;
+	bottom: -4px;
+	color: #ff6f9f;
+	font-size: 13px;
+	filter: drop-shadow(0 0 1px var(--MI_THEME-bg)) drop-shadow(0 0 1px var(--MI_THEME-bg));
+	pointer-events: none;
 }
 
 .avatar {

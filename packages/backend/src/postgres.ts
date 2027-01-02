@@ -91,6 +91,8 @@ import { MiChatApproval } from '@/models/ChatApproval.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
 import { MiChatProfile } from '@/models/ChatProfile.js';
 import { MiChatStatus } from '@/models/ChatStatus.js';
+import { MiChatStatusReaction } from '@/models/ChatStatusReaction.js';
+import { MiChatStatusComment } from '@/models/ChatStatusComment.js';
 import { MiTermsConsent, MiTermsExemptUser, MiTermsVersion } from '@/models/Terms.js';
 import { MiPlaylist } from '@/models/Playlist.js';
 import { MiPlaylistItem } from '@/models/PlaylistItem.js';
@@ -382,6 +384,8 @@ export const entities = [
 	PaintChatSetting,
 	MiChatProfile,
 	MiChatStatus,
+	MiChatStatusReaction,
+	MiChatStatusComment,
 	MiPlaylist,
 	MiPlaylistItem,
 	MiTermsVersion,

@@ -1444,6 +1444,27 @@ type ChatRoomsUpdateResponse = operations['chat___rooms___update']['responses'][
 type ChatSetSecretModeForUserRequest = operations['chat___set-secret-mode-for-user']['requestBody']['content']['application/json'];
 
 // @public (undocumented)
+type ChatStatusCommentRequest = operations['chat___status___comment']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatStatusCreateRequest = operations['chat___status___create']['requestBody']['content']['multipart/form-data'];
+
+// @public (undocumented)
+type ChatStatusDeleteRequest = operations['chat___status___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatStatusInteractionsRequest = operations['chat___status___interactions']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatStatusInteractionsResponse = operations['chat___status___interactions']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type ChatStatusReactRequest = operations['chat___status___react']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type ChatStatusUnreactRequest = operations['chat___status___unreact']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
 type ChatUnreadCountsResponse = operations['chat___unread-counts']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
@@ -1616,6 +1637,30 @@ type DriveStreamRequest = operations['drive___stream']['requestBody']['content']
 
 // @public (undocumented)
 type DriveStreamResponse = operations['drive___stream']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashDeleteRequest = operations['drive___trash___delete']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashDeleteResponse = operations['drive___trash___delete']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashListRequest = operations['drive___trash___list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashListResponse = operations['drive___trash___list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashRestoreRequest = operations['drive___trash___restore']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashRestoreResponse = operations['drive___trash___restore']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashShowRequest = operations['drive___trash___show']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type DriveTrashShowResponse = operations['drive___trash___show']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type EmailAddressAvailableRequest = operations['email-address___available']['requestBody']['content']['application/json'];
@@ -2067,6 +2112,13 @@ declare namespace entities {
         ChatRoomsUpdateRequest,
         ChatRoomsUpdateResponse,
         ChatSetSecretModeForUserRequest,
+        ChatStatusCommentRequest,
+        ChatStatusCreateRequest,
+        ChatStatusDeleteRequest,
+        ChatStatusInteractionsRequest,
+        ChatStatusInteractionsResponse,
+        ChatStatusReactRequest,
+        ChatStatusUnreactRequest,
         ChatUnreadCountsResponse,
         ClipsAddNoteRequest,
         ClipsCreateRequest,
@@ -2121,6 +2173,14 @@ declare namespace entities {
         DriveFoldersUpdateResponse,
         DriveStreamRequest,
         DriveStreamResponse,
+        DriveTrashDeleteRequest,
+        DriveTrashDeleteResponse,
+        DriveTrashListRequest,
+        DriveTrashListResponse,
+        DriveTrashRestoreRequest,
+        DriveTrashRestoreResponse,
+        DriveTrashShowRequest,
+        DriveTrashShowResponse,
         EmailAddressAvailableRequest,
         EmailAddressAvailableResponse,
         EmojiRequest,

@@ -32,6 +32,8 @@ import { MiChatRoomMembership } from '@/models/ChatRoomMembership.js';
 import { MiChatSecretSettings } from '@/models/ChatSecretSettings.js';
 import { MiChatProfile } from '@/models/ChatProfile.js';
 import { MiChatStatus } from '@/models/ChatStatus.js';
+import { MiChatStatusReaction } from '@/models/ChatStatusReaction.js';
+import { MiChatStatusComment } from '@/models/ChatStatusComment.js';
 import { MiTermsConsent, MiTermsExemptUser, MiTermsVersion } from '@/models/Terms.js';
 import { MiPlaylist } from '@/models/Playlist.js';
 import { MiPlaylistItem } from '@/models/PlaylistItem.js';
@@ -294,6 +296,8 @@ export {
 	PaintChatSetting,
 	MiChatProfile,
 	MiChatStatus,
+	MiChatStatusReaction,
+	MiChatStatusComment,
 	MiPlaylist,
 	MiPlaylistItem,
 	MiTermsVersion,
@@ -385,6 +389,8 @@ export type PlaylistsRepository = Repository<MiPlaylist> & MiRepository<MiPlayli
 export type PlaylistItemsRepository = Repository<MiPlaylistItem> & MiRepository<MiPlaylistItem>;
 export type ChatProfilesRepository = Repository<MiChatProfile> & MiRepository<MiChatProfile>;
 export type ChatStatusesRepository = Repository<MiChatStatus> & MiRepository<MiChatStatus>;
+export type ChatStatusReactionsRepository = Repository<MiChatStatusReaction> & MiRepository<MiChatStatusReaction>;
+export type ChatStatusCommentsRepository = Repository<MiChatStatusComment> & MiRepository<MiChatStatusComment>;
 export type ChatSecretSettingsRepository = Repository<MiChatSecretSettings> & MiRepository<MiChatSecretSettings>;
 export type BubbleGameRecordsRepository = Repository<MiBubbleGameRecord> & MiRepository<MiBubbleGameRecord>;
 export type ReversiGamesRepository = Repository<MiReversiGame> & MiRepository<MiReversiGame>;

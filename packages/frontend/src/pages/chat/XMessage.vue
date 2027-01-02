@@ -32,6 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 	</div>
 	<div :class="$style.col">
 		<MkUserName v-if="!isMe && !grouped && showName && message.fromUser != null" :class="$style.name" :user="message.fromUser"/>
+		<XStatusQuote v-if="meta?.statusQuote != null" :quote="meta.statusQuote"/>
 		<div v-if="reply != null" :class="$style.quote" data-chat-reply-quote>
 			<div :class="$style.quoteBody">
 				<b v-if="!reply.deleted" :class="$style.quoteName">{{ reply.fromUserId === $i.id ? i18n.ts._chat.repliedToSelf : reply.name }}</b>
@@ -93,6 +94,7 @@ import { isLink } from '@@/js/is-link.js';
 import XCard from './XCard.vue';
 import { chatDateTime, chatTime, pinNoticeText } from './chat-util.js';
 import { replyFallbackText } from './reply.js';
+import XStatusQuote from './XStatusQuote.vue';
 import type { ChatReply } from './reply.js';
 import { useReplySwipe } from './use-reply-swipe.js';
 import type { MenuItem } from '@/types/menu.js';

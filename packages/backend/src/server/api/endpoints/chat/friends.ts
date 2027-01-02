@@ -10,6 +10,7 @@ import type { UsersRepository, FollowingsRepository, BlockingsRepository } from 
 import { UserEntityService } from '@/core/entities/UserEntityService.js';
 import { ChatService } from '@/core/ChatService.js';
 import { ChatStatusService } from '@/core/ChatStatusService.js';
+import { ChatStatusInteractionService } from '@/core/ChatStatusInteractionService.js';
 import { sqlLikeEscape } from '@/misc/sql-like-escape.js';
 
 export const meta = {
@@ -45,6 +46,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private userEntityService: UserEntityService,
 		private chatService: ChatService,
 		private chatStatusService: ChatStatusService,
+		private chatStatusInteractionService: ChatStatusInteractionService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
 			await this.chatService.checkChatAvailability(me.id, 'read');
@@ -74,8 +76,13 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			const users = await query.orderBy('user.usernameLower', 'ASC').take(ps.limit).getMany();
 			// 一言の履歴と写真・動画も、一言と同じ相手にだけ返す
 			const alive = await this.chatStatusService.findAlive([...users.map(u => u.id), me.id]);
+			const marked = await this.chatStatusInteractionService.marked(
+				me.id,
+				(alive.get(me.id) ?? []).map(s => s.id),
+				users.flatMap(u => (alive.get(u.id) ?? []).map(s => s.id)),
+			);
 			const item = (userId: string) => {
-				const statuses = (alive.get(userId) ?? []).map(s => this.chatStatusService.pack(s));
+				const statuses = (alive.get(userId) ?? []).map(s => ({ ...this.chatStatusService.pack(s), marked: marked.has(s.id) }));
 				return { status: statuses.at(-1)?.text ?? null, statuses };
 			};
 

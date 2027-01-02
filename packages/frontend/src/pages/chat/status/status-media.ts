@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import type * as Misskey from 'misskey-js';
 import { chatTime } from '../chat-util.js';
 import { i18n } from '@/i18n.js';
 import { apiUrl } from '@@/js/config.js';
@@ -11,7 +12,16 @@ import { handleTermsConsentError } from '@/utility/misskey-api.js';
 
 export type StatusMedia = { type: 'image' | 'video'; url: string };
 export type StatusSource = 'camera' | 'library';
-export type StatusEntry = { id: string; text: string; expiresAt: string; media: StatusMedia | null };
+export type StatusEntry = { id: string; text: string; expiresAt: string; media: StatusMedia | null; marked?: boolean };
+
+/** 一言 1 件のリアクションとコメント。他人の一言では自分の分だけが返る */
+export type StatusInteractions = {
+	own: boolean;
+	canComment: boolean;
+	myReaction: string | null;
+	reactions: { user: Misskey.entities.UserLite; reaction: string }[];
+	comments: { id: string; createdAt: string; user: Misskey.entities.UserLite; text: string }[];
+};
 
 export const STATUS_VIDEO_SECONDS = 2;
 export const LIBRARY_MAX_AGE_MS = 10 * 60 * 1000;
