@@ -496,7 +496,6 @@ onUnmounted(() => {
 	font-size: 30px;
 	font-weight: bold;
 	line-height: 1.4;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.6);
 }
 
 .confirmPanel {
@@ -517,13 +516,16 @@ onUnmounted(() => {
 	gap: 14px;
 }
 
+// 一覧の吹き出し(XStatusBubble)と同じ大きさで見せる
 .mini {
 	position: relative;
 	flex: none;
-	width: 90px;
-	height: 54px;
+	width: 76px;
+	height: 22px;
 	overflow: hidden;
-	border-radius: 16px;
+	border-radius: 999px;
+	isolation: isolate;
+	transform: translateZ(0);
 }
 
 .miniMedia {
@@ -535,19 +537,16 @@ onUnmounted(() => {
 .miniText {
 	position: absolute;
 	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	overflow: hidden;
-	padding: 0 6px;
+	display: block;
+	overflow: clip;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding: 0 9px;
 	text-align: center;
-	overflow-wrap: anywhere;
 	background: rgba(12, 6, 24, 0.3);
 	color: #fff;
-	font-size: 12px;
-	font-weight: bold;
-	line-height: 1.4;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+	font-size: 10px;
+	line-height: 22px;
 }
 
 .sub {

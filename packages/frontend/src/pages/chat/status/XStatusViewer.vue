@@ -246,7 +246,6 @@ onUnmounted(() => {
 	font-size: 30px;
 	font-weight: bold;
 	line-height: 1.4;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 16px rgba(0, 0, 0, 0.85);
 }
 
 .zone {

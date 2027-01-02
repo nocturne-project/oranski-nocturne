@@ -39,7 +39,6 @@ defineProps<{ entry: StatusEntry }>();
 .withMedia {
 	width: 76px;
 	color: #fff;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .media {
